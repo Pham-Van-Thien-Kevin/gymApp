@@ -3,7 +3,9 @@
 // geplande sessies uit je sheet die je nog kan afwerken, en de export naar Excel.
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
-import { getCurrentBlockTab, getPlannedWorkouts, getWorkoutStatuses, getWorkouts } from "@/lib/data";
+import { getCurrentBlockTab, getLoggedExercises, getPlannedWorkouts, getWorkoutStatuses, getWorkouts } from "@/lib/data";
+import { parseHistoryQuery } from "@/lib/history";
+import { HistoryFilters, HistoryPagination } from "@/components/history-filters";
 import { summarizeMonths } from "@/lib/blocks";
 import { MonthOverview } from "@/components/month-overview";
 import { shiftMonth } from "./actions";
@@ -18,16 +20,19 @@ const PAGE_SIZE = 20;
 
 export default async function HistoryPage({ searchParams }: PageProps<"/app/history">) {
   const profile = await requireRole("member");
-  const { pagina } = await searchParams;
-  const page = Math.max(1, Number(pagina) || 1);
+  const { filter, exercise, page } = parseHistoryQuery(await searchParams);
+  const filtered = filter !== "alles" || exercise !== null;
   const today = todayISO();
-  const [{ items, total }, planned, statuses, currentBlock] = await Promise.all([
-    getWorkouts(profile.id, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+  const [{ items, total }, planned, statuses, currentBlock, exercises] = await Promise.all([
+    getWorkouts(profile.id, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, filter, exerciseId: exercise }),
     getPlannedWorkouts(profile.id, 20),
     // Twee maanden terug is genoeg voor "deze maand en de vorige".
     getWorkoutStatuses(profile.id, addDays(today, -70)),
     getCurrentBlockTab(profile.id),
+    getLoggedExercises(profile.id),
   ]);
+  // Het maandoverzicht en de open sessies horen bij de gewone lijst, niet bij een gefilterde.
+  const overview = page === 1 && !filtered;
   const months = summarizeMonths(statuses, today).slice(0, 2);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
@@ -35,9 +40,9 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
     <>
       <PageHeader
         title="Historiek"
-        description={`${total} trainingen`}
+        description={filtered ? `${total} trainingen gevonden` : `${total} trainingen`}
         actions={
-          total > 0 && (
+          (total > 0 || filtered) && (
             // Een gewone <a>: het is een bestand, geen pagina. "download" vraagt de browser het op te slaan.
             <a href="/app/export" download className={buttonClasses("secondary", "sm")}>
               Exporteren (.xlsx)
@@ -45,12 +50,12 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
           )
         }
       />
-      {page === 1 && months.length > 0 && (
+      {overview && months.length > 0 && (
         <Section title="Per maand">
           <MonthOverview months={months} shiftAction={shiftMonth} currentBlock={currentBlock} />
         </Section>
       )}
-      {page === 1 && planned.total > 0 && (
+      {overview && planned.total > 0 && (
         <Section title={`Nog af te werken (${planned.total})`}>
           <p className="-mt-2 mb-4 text-sm text-chalk/60">Uit je sheet, nog niet gelogd. Ze blijven open tot je aan een nieuwer blok begint. Tip: klik op een week hierboven.</p>
           <ul className="divide-y divide-chalk/15 border-y border-chalk/15">
@@ -79,44 +84,38 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
           )}
         </Section>
       )}
-      {total === 0 ? (
-        <EmptyState
-          title="Nog geen trainingen"
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <ButtonLink href="/app/log">Training loggen</ButtonLink>
-              <ButtonLink href="/app/import" variant="secondary">
-                Importeren uit Google Sheets
+      <Section title={overview ? "Alle trainingen" : undefined}>
+        {(total > 0 || filtered) && <HistoryFilters base="/app/history" filter={filter} exercise={exercise} exercises={exercises} />}
+        {total === 0 && filtered ? (
+          <EmptyState
+            title="Geen trainingen gevonden"
+            action={
+              <ButtonLink href="/app/history" variant="secondary">
+                Filters wissen
               </ButtonLink>
-            </div>
-          }
-        >
-          Log je eerste training of importeer je oude trainingen.
-        </EmptyState>
-      ) : (
-        <WorkoutList workouts={items} hrefBase="/app/history" currentBlock={currentBlock} />
-      )}
-      {pages > 1 && (
-        <nav aria-label="Paginering" className="mt-6 flex items-center justify-between gap-4">
-          {page > 1 ? (
-            <ButtonLink href={`/app/history?pagina=${page - 1}`} variant="secondary" size="sm">
-              ← Nieuwer
-            </ButtonLink>
-          ) : (
-            <span />
-          )}
-          <p className="text-sm text-chalk/60">
-            Pagina {page} van {pages}
-          </p>
-          {page < pages ? (
-            <ButtonLink href={`/app/history?pagina=${page + 1}`} variant="secondary" size="sm">
-              Ouder →
-            </ButtonLink>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
+            }
+          >
+            Probeer een andere filter of oefening.
+          </EmptyState>
+        ) : total === 0 ? (
+          <EmptyState
+            title="Nog geen trainingen"
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <ButtonLink href="/app/log">Training loggen</ButtonLink>
+                <ButtonLink href="/app/import" variant="secondary">
+                  Importeren uit Google Sheets
+                </ButtonLink>
+              </div>
+            }
+          >
+            Log je eerste training of importeer je oude trainingen.
+          </EmptyState>
+        ) : (
+          <WorkoutList workouts={items} hrefBase="/app/history" currentBlock={currentBlock} />
+        )}
+        <HistoryPagination base="/app/history" filter={filter} exercise={exercise} page={page} pages={pages} />
+      </Section>
     </>
   );
 }

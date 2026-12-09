@@ -24,7 +24,7 @@ export default async function ClientImportPage({ params }: PageProps<"/trainer/c
         description="Importeer de bestaande trainingen van je cliënt. Nieuwe oefeningen komen in jouw bibliotheek."
       />
       <Section className="max-w-4xl">
-        <ImportFlow memberId={id} historyHref={`/trainer/clients/${id}#historiek`} />
+        <ImportFlow memberId={id} historyHref={`/trainer/clients/${id}?tab=historiek`} />
       </Section>
     </>
   );

@@ -105,6 +105,8 @@ export type WorkoutDetail = {
   id: string;
   member_id: string;
   date: string;
+  /** Tijdstip van aanmaken: de volgorde van twee trainingen op dezelfde dag. */
+  created_at: string;
   title: string | null;
   status: WorkoutStatus;
   duration_minutes: number | null;
@@ -114,6 +116,9 @@ export type WorkoutDetail = {
   workout_feedback: Feedback[];
   import_batch: { sheet_tab: string; block_description: string | null } | null;
 };
+
+/** Een buur in de historiek (vorige of volgende training), voor de pijlen bovenaan. */
+export type AdjacentWorkout = { id: string; date: string; title: string | null };
 
 /** Eén rij uit de view set_log. */
 export type SetLogRow = {

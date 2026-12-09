@@ -1,7 +1,10 @@
-// Server Component: een training van een cliënt bekijken en feedback geven.
+// Server Component: een training van een cliënt nakijken en feedback geven.
+// Volgorde voor het nakijken: wat er gedaan is (met de vorige keer ernaast) en
+// het feedbackformulier eerst; de datum corrigeren is zelden nodig en staat
+// ingeklapt onderaan. Met de pijlen ga je naar de vorige of volgende training.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLiftStats, getWorkoutDetail } from "@/lib/data";
+import { getAdjacentWorkouts, getLiftStats, getPreviousPerformances, getWorkoutDetail } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { isUuid } from "@/lib/parse";
 import { suggestFromTarget } from "@/lib/rpe";
@@ -12,6 +15,7 @@ import { Field, TextareaField } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Card, PageHeader } from "@/components/ui/layout";
 import { WorkoutDetail } from "@/components/workout-detail";
+import { WorkoutPager } from "@/components/workout-pager";
 import { addFeedback, deleteFeedback, moveWorkout, setCoachWeights } from "@/app/trainer/actions";
 
 export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/clients/[id]/workouts/[workoutId]">) {
@@ -27,33 +31,21 @@ export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/
   // wat de app zelf zou voorstellen op basis van het geschatte 1RM van de cliënt.
   const planned = workout.status === "planned";
   const exercises = workout.workout_exercises.filter((we) => we.exercise);
-  const stats = planned ? await getLiftStats(id, exercises.map((we) => we.exercise!.id), todayISO()) : {};
+  const exerciseIds = exercises.map((we) => we.exercise!.id);
+  const [stats, previous, adjacent] = await Promise.all([
+    planned ? getLiftStats(id, exerciseIds, todayISO()) : Promise.resolve({} as Awaited<ReturnType<typeof getLiftStats>>),
+    planned ? Promise.resolve({}) : getPreviousPerformances(id, exerciseIds, workout.date, workout.id),
+    // Zoals de historiek van de cliënt: tot en met vandaag.
+    getAdjacentWorkouts(id, workout, { until: todayISO() }),
+  ]);
 
   return (
     <>
-      <Link href={`/trainer/clients/${id}#historiek`} className="mb-4 inline-block text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+      <Link href={`/trainer/clients/${id}?tab=historiek`} className="mb-4 inline-flex min-h-10 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
         ← {client.full_name}
       </Link>
       <PageHeader eyebrow={client.full_name} title={workout.title ?? "Training"} />
       <div className="max-w-3xl">
-        <Card className="mb-6">
-          <h2 className="mb-3 font-semibold">{workout.status === "planned" ? "Naar een andere dag verplaatsen" : "Datum corrigeren"}</h2>
-          {/* key: na het verplaatsen toont het veld de nieuwe datum (defaultValue telt enkel bij de eerste render). */}
-          <ActionForm key={workout.date} action={moveWorkout.bind(null, workout.id)}>
-            <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-              <Field
-                label="Datum"
-                name="date"
-                type="date"
-                required
-                defaultValue={workout.date}
-                // Een gelogde training kan niet in de toekomst liggen; de database controleert dit ook.
-                max={workout.status === "planned" ? undefined : todayISO()}
-              />
-              <SubmitButton>Datum opslaan</SubmitButton>
-            </div>
-          </ActionForm>
-        </Card>
         {planned && exercises.length > 0 && (
           <Card className="mb-6">
             <h2 className="font-semibold">Voorgestelde gewichten</h2>
@@ -108,7 +100,31 @@ export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/
               <SubmitButton className="self-start">Feedback plaatsen</SubmitButton>
             </ActionForm>
           }
+          previous={previous}
         />
+        <details className="mt-10 rounded-xl border border-chalk/15 p-4 sm:p-5">
+          <summary className="cursor-pointer py-2 font-semibold">
+            {planned ? "Naar een andere dag verplaatsen" : "Datum corrigeren"}
+          </summary>
+          <div className="mt-3">
+            {/* key: na het verplaatsen toont het veld de nieuwe datum (defaultValue telt enkel bij de eerste render). */}
+            <ActionForm key={workout.date} action={moveWorkout.bind(null, workout.id)}>
+              <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                <Field
+                  label="Datum"
+                  name="date"
+                  type="date"
+                  required
+                  defaultValue={workout.date}
+                  // Een gelogde training kan niet in de toekomst liggen; de database controleert dit ook.
+                  max={workout.status === "planned" ? undefined : todayISO()}
+                />
+                <SubmitButton>Datum opslaan</SubmitButton>
+              </div>
+            </ActionForm>
+          </div>
+        </details>
+        <WorkoutPager older={adjacent.older} newer={adjacent.newer} hrefBase={`/trainer/clients/${id}/workouts`} />
       </div>
     </>
   );
