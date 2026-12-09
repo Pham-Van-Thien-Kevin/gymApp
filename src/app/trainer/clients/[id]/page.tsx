@@ -1,8 +1,11 @@
-// Server Component: alles over één cliënt op één pagina. Elk blok hergebruikt
-// dezelfde componenten als de gebruikersapp; RLS zorgt dat de trainer enkel
-// data van eigen cliënten krijgt.
+// Server Component: alles over één cliënt, opgedeeld in tabbladen (?tab=...).
+// Zo blijft elke tab kort genoeg voor een gsm en halen we enkel de data op die
+// de tab nodig heeft. Elk blok hergebruikt dezelfde componenten als de
+// gebruikersapp; RLS zorgt dat de trainer enkel data van eigen cliënten krijgt.
 import Link from "next/link";
-import { getActiveAssignment, getBodyMetrics, getCheckins, getCurrentBlockTab, getImportBatches, getPlannedWorkouts, getProgramLoads, getStrengthTests, getTrainingBlocks, getWorkouts, numericBlock } from "@/lib/data";
+import { getActiveAssignment, getBodyMetrics, getCheckins, getCurrentBlockTab, getImportBatches, getLoggedExercises, getPlannedWorkouts, getProgramLoads, getStrengthTests, getTrainingBlocks, getWorkouts, numericBlock } from "@/lib/data";
+import { historyHref, parseHistoryQuery } from "@/lib/history";
+import { cn } from "@/lib/cn";
 import { addDays, formatDate, formatLongDate, startOfWeek, todayISO } from "@/lib/dates";
 import { clientFlags } from "@/lib/flags";
 import { upcomingProgramDays } from "@/lib/program";
@@ -23,62 +26,33 @@ import { UpcomingList } from "@/components/upcoming-list";
 import { BodyWeightPanel } from "@/components/progress/body-weight-panel";
 import { ProgressPanel } from "@/components/progress/progress-panel";
 import { StrengthTable } from "@/components/progress/strength-table";
+import { HistoryFilters, HistoryPagination } from "@/components/history-filters";
 import { assignProgram, createBlock, deleteBlock } from "../../actions";
 
-const sections = [
-  { id: "schema", label: "Schema" },
-  { id: "blokken", label: "Blokken" },
-  { id: "komend", label: "Komend" },
+const tabs = [
+  { id: "overzicht", label: "Overzicht" },
   { id: "historiek", label: "Historiek" },
   { id: "progressie", label: "Progressie" },
-  { id: "maxima", label: "Maxima" },
-  { id: "gewicht", label: "Gewicht" },
+  { id: "schema", label: "Schema & blokken" },
   { id: "checkins", label: "Check-ins" },
-];
+] as const;
+
+type Tab = (typeof tabs)[number]["id"];
+
+const HISTORY_PAGE_SIZE = 20;
 
 export default async function ClientPage({ params, searchParams }: PageProps<"/trainer/clients/[id]">) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const { trainer, client } = await requireClient(id);
-  const { exercise } = await searchParams;
-  const today = todayISO();
-  const flags = clientFlags(client, today);
-
-  const supabase = await createClient();
-  const [assignment, workouts, planned, tests, metrics, checkins, imports, programs, currentBlock, blocks] = await Promise.all([
-    getActiveAssignment(id),
-    // Tot en met vandaag; de toekomst staat apart onder "Komende trainingen".
-    // ±7 blokweken van 4 sessies: per week opgedeeld blijft dat overzichtelijk.
-    getWorkouts(id, { limit: 30, until: today }),
-    getPlannedWorkouts(id, 200),
-    getStrengthTests(id),
-    getBodyMetrics(id),
-    getCheckins(id, 12),
-    getImportBatches(id),
-    supabase.from("programs").select("id, name").eq("trainer_id", trainer.id).order("name"),
-    getCurrentBlockTab(id),
-    getTrainingBlocks(id),
-  ]);
-  // Voorgestelde gewichten op basis van de geschatte 1RM's van deze cliënt
-  // (RLS laat de trainer de sets van eigen cliënten lezen).
-  const loads = assignment
-    ? await getProgramLoads(id, assignment.program.program_days.flatMap((day) => day.program_exercises), today)
-    : {};
-  // Komend: sessies uit de sheet na vandaag en de schemadagen van de komende twee weken.
-  const upcomingSheet = planned.items.filter((workout) => workout.date > today);
-  const upcomingSchema = assignment
-    ? upcomingProgramDays(assignment.program.program_days, numericBlock(assignment.program), assignment.start_date, today)
-    : [];
-
-  // Voorstel voor het volgende blok: het nummer na het laatste, vanaf de maandag
-  // na het laatste blok (of deze week als er nog geen blok is).
-  const lastBlock = blocks.at(-1);
-  const nextNumber = Math.max(0, ...blocks.map((block) => block.number)) + 1;
-  const nextStart = lastBlock ? addDays(lastBlock.start_date, lastBlock.weeks * 7) : startOfWeek(today);
+  const query = await searchParams;
+  const tab: Tab = tabs.find((item) => item.id === query.tab)?.id ?? "overzicht";
+  const flags = clientFlags(client, todayISO());
+  const base = `/trainer/clients/${id}`;
 
   return (
     <>
-      <Link href="/trainer" className="mb-4 inline-block text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+      <Link href="/trainer" className="mb-4 inline-flex min-h-10 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
         ← Alle cliënten
       </Link>
       <PageHeader
@@ -92,153 +66,272 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
         }
         actions={
           <>
-            <ButtonLink href={`/trainer/clients/${id}/import`} variant="secondary">
+            <ButtonLink href={`${base}/import`} variant="secondary" size="sm">
               Importeren uit Google Sheets
             </ButtonLink>
             {/* Gewone <a>: een bestand, geen pagina. */}
-            <a href={`/trainer/clients/${id}/export`} download className={buttonClasses("secondary")}>
+            <a href={`${base}/export`} download className={buttonClasses("secondary", "sm")}>
               Exporteren (.xlsx)
             </a>
           </>
         }
       />
 
-      <nav aria-label="Secties" className="sticky top-0 z-10 -mx-4 mb-8 overflow-x-auto border-b border-chalk/15 bg-ink px-4 sm:mx-0 sm:px-0">
-        <ul className="flex gap-1 py-2">
-          {sections.map((section) => (
-            <li key={section.id}>
-              <a href={`#${section.id}`} className="flex min-h-10 items-center px-3 text-sm whitespace-nowrap text-chalk/70 hover:bg-chalk/10 hover:text-chalk">
-                {section.label}
-              </a>
+      {/* Onder de kopbalk blijven plakken (die is 3.5rem hoog op gsm en tablet, op desktop is er geen). */}
+      <nav aria-label="Tabbladen" className="sticky top-14 z-20 -mx-4 mb-8 overflow-x-auto border-b border-chalk/15 bg-ink px-4 sm:-mx-8 sm:px-8 lg:top-0 lg:mx-0 lg:px-0">
+        <ul className="flex gap-1">
+          {tabs.map((item) => (
+            <li key={item.id}>
+              <Link
+                href={item.id === "overzicht" ? base : `${base}?tab=${item.id}`}
+                aria-current={item.id === tab ? "page" : undefined}
+                scroll={false}
+                className={cn(
+                  "flex min-h-12 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap",
+                  item.id === tab ? "border-accent text-chalk" : "border-transparent text-chalk/60 hover:text-chalk",
+                )}
+              >
+                {item.label}
+              </Link>
             </li>
           ))}
         </ul>
       </nav>
 
-      <div className="grid gap-x-12 xl:grid-cols-2">
-        <Section id="schema" title="Schema" className="scroll-mt-16 xl:col-span-2">
-          {assignment ? (
-            <>
-              <p className="mb-4 text-chalk/70">
-                <span className="font-semibold text-chalk">{assignment.program.name}</span> · actief sinds{" "}
-                {formatLongDate(assignment.start_date)}
-              </p>
-              <BlockProgress assignment={assignment} />
-              <ProgramView days={assignment.program.program_days} loads={loads} />
-            </>
-          ) : (
-            <p className="mb-4 text-chalk/70">Nog geen actief schema.</p>
-          )}
-          <Card className="mt-6">
-            <h3 className="mb-3 font-semibold">{assignment ? "Ander schema toewijzen" : "Schema toewijzen"}</h3>
-            {programs.data?.length ? (
-              <ActionForm action={assignProgram}>
-                <input type="hidden" name="member_id" value={id} />
-                <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-                  <SelectField label="Schema" name="program_id" required defaultValue="">
-                    <option value="" disabled>
-                      Kies een schema…
-                    </option>
-                    {programs.data.map((program) => (
-                      <option key={program.id} value={program.id}>
-                        {program.name}
-                      </option>
-                    ))}
-                  </SelectField>
-                  <Field label="Startdatum" name="start_date" type="date" defaultValue={todayISO()} />
-                  <SubmitButton>Toewijzen</SubmitButton>
-                </div>
-              </ActionForm>
-            ) : (
-              <ButtonLink href="/trainer/programs" variant="secondary" size="sm">
-                Eerst een schema maken
-              </ButtonLink>
-            )}
-          </Card>
-        </Section>
+      {tab === "overzicht" && <OverviewTab id={id} base={base} />}
+      {tab === "historiek" && <HistoryTab id={id} base={base} query={query} />}
+      {tab === "progressie" && <ProgressTab id={id} exercise={typeof query.exercise === "string" ? query.exercise : undefined} />}
+      {tab === "schema" && <SchemaTab id={id} trainerId={trainer.id} />}
+      {tab === "checkins" && <CheckinsTab id={id} />}
+    </>
+  );
+}
 
-        <Section id="blokken" title="Blokken" className="scroll-mt-16 xl:col-span-2">
-          {blocks.length > 0 ? (
-            <ul className="mb-4 divide-y divide-chalk/15 border-y border-chalk/15">
-              {blocks.map((block) => (
-                <li key={block.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div>
-                    <p className="font-semibold">Blok {block.number}</p>
-                    <p className="text-sm text-chalk/60">
-                      {/* Laatste dag = zondag van de laatste week. */}
-                      {formatDate(block.start_date, { day: "numeric", month: "short", year: "numeric" })} –{" "}
-                      {formatDate(addDays(block.start_date, block.weeks * 7 - 1), { day: "numeric", month: "short", year: "numeric" })} ·{" "}
-                      {block.weeks} {block.weeks === 1 ? "week" : "weken"}
-                    </p>
-                  </div>
-                  <ActionForm action={deleteBlock.bind(null, id, block.id)} confirm={`Blok ${block.number} verwijderen? De trainingen zelf blijven staan.`}>
-                    <SubmitButton variant="secondary" size="sm">
-                      Verwijderen
-                    </SubmitButton>
-                  </ActionForm>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mb-4 text-chalk/70">Nog geen blokken. De historiek toont nu per maand; met blokken zie je &quot;Blok 1 · Week 2&quot;.</p>
-          )}
-          <Card>
-            <h3 className="mb-3 font-semibold">Nieuw blok</h3>
-            {/* Na het aanmaken zet React 19 het formulier terug op de nieuwe defaultValues: het volgende blok. */}
-            <ActionForm action={createBlock.bind(null, id)}>
-              <div className="grid gap-3 sm:grid-cols-[6rem_1fr_6rem_auto] sm:items-end">
-                <Field label="Blok" name="number" type="number" inputMode="numeric" min={1} max={99} required defaultValue={nextNumber} />
-                <Field label="Start (maandag)" name="start_date" type="date" required defaultValue={nextStart} />
-                <Field label="Weken" name="weeks" type="number" inputMode="numeric" min={1} max={16} required defaultValue={4} />
-                <SubmitButton>Blok aanmaken</SubmitButton>
+/** Wat een trainer meestal eerst wil zien: wat komt eraan, wat is er net gebeurd, hoe voelt de cliënt zich. */
+async function OverviewTab({ id, base }: { id: string; base: string }) {
+  const today = todayISO();
+  const [assignment, recent, planned, checkins, currentBlock, blocks] = await Promise.all([
+    getActiveAssignment(id),
+    getWorkouts(id, { limit: 5, until: today }),
+    getPlannedWorkouts(id, 200),
+    getCheckins(id, 2),
+    getCurrentBlockTab(id),
+    getTrainingBlocks(id),
+  ]);
+  // Komend: sessies uit de sheet na vandaag en de schemadagen van de komende twee weken.
+  const upcomingSheet = planned.items.filter((workout) => workout.date > today);
+  const upcomingSchema = assignment
+    ? upcomingProgramDays(assignment.program.program_days, numericBlock(assignment.program), assignment.start_date, today)
+    : [];
+
+  return (
+    <div className="grid gap-x-12 xl:grid-cols-2">
+      <Section
+        title="Laatste trainingen"
+        action={
+          recent.total > recent.items.length && (
+            <Link href={`${base}?tab=historiek`} className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4">
+              Alle {recent.total} →
+            </Link>
+          )
+        }
+      >
+        <WorkoutList workouts={recent.items} hrefBase={`${base}/workouts`} emptyText="Nog geen trainingen." currentBlock={currentBlock} />
+      </Section>
+      <Section title="Komende trainingen">
+        <UpcomingList planned={upcomingSheet} programDays={upcomingSchema} hrefBase={`${base}/workouts`} blocks={blocks} />
+      </Section>
+      <Section
+        title="Laatste check-ins"
+        className="xl:col-span-2"
+        action={
+          <Link href={`${base}?tab=checkins`} className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4">
+            Alle check-ins →
+          </Link>
+        }
+      >
+        <CheckinList checkins={checkins} />
+      </Section>
+    </div>
+  );
+}
+
+/** Alle trainingen tot vandaag, per blokweek, met filters en paginering. */
+async function HistoryTab({ id, base, query }: { id: string; base: string; query: Record<string, string | string[] | undefined> }) {
+  const today = todayISO();
+  const { filter, exercise, page } = parseHistoryQuery(query);
+  const filtered = filter !== "alles" || exercise !== null;
+  const [workouts, exercises, currentBlock, blocks] = await Promise.all([
+    getWorkouts(id, { limit: HISTORY_PAGE_SIZE, offset: (page - 1) * HISTORY_PAGE_SIZE, until: today, filter, exerciseId: exercise }),
+    getLoggedExercises(id),
+    getCurrentBlockTab(id),
+    getTrainingBlocks(id),
+  ]);
+  const pages = Math.max(1, Math.ceil(workouts.total / HISTORY_PAGE_SIZE));
+  const extra = { tab: "historiek" };
+
+  return (
+    <Section title={filtered ? `${workouts.total} trainingen gevonden` : `${workouts.total} trainingen`}>
+      <HistoryFilters base={base} filter={filter} exercise={exercise} exercises={exercises} extra={extra} showNoFeedback />
+      {workouts.total === 0 && filtered ? (
+        <p className="text-chalk/70">
+          Geen trainingen met deze filters.{" "}
+          <Link href={historyHref(base, {}, extra)} className="font-semibold underline underline-offset-4">
+            Filters wissen
+          </Link>
+        </p>
+      ) : (
+        <WorkoutList workouts={workouts.items} hrefBase={`${base}/workouts`} emptyText="Nog geen trainingen." currentBlock={currentBlock} blocks={blocks} byWeek />
+      )}
+      <HistoryPagination base={base} filter={filter} exercise={exercise} page={page} pages={pages} extra={extra} />
+    </Section>
+  );
+}
+
+async function ProgressTab({ id, exercise }: { id: string; exercise?: string }) {
+  const [tests, metrics] = await Promise.all([getStrengthTests(id), getBodyMetrics(id)]);
+  return (
+    <div className="grid gap-x-12 xl:grid-cols-2">
+      <Section title="Progressie" className="xl:col-span-2">
+        <ProgressPanel memberId={id} exerciseId={exercise} />
+      </Section>
+      <Section title="Maxima per blok">
+        <StrengthTable tests={tests} />
+      </Section>
+      <Section title="Lichaamsgewicht">
+        <BodyWeightPanel metrics={metrics} />
+      </Section>
+    </div>
+  );
+}
+
+async function SchemaTab({ id, trainerId }: { id: string; trainerId: string }) {
+  const today = todayISO();
+  const supabase = await createClient();
+  const [assignment, programs, blocks] = await Promise.all([
+    getActiveAssignment(id),
+    supabase.from("programs").select("id, name").eq("trainer_id", trainerId).order("name"),
+    getTrainingBlocks(id),
+  ]);
+  // Voorgestelde gewichten op basis van de geschatte 1RM's van deze cliënt
+  // (RLS laat de trainer de sets van eigen cliënten lezen).
+  const loads = assignment
+    ? await getProgramLoads(id, assignment.program.program_days.flatMap((day) => day.program_exercises), today)
+    : {};
+  // Voorstel voor het volgende blok: het nummer na het laatste, vanaf de maandag
+  // na het laatste blok (of deze week als er nog geen blok is).
+  const lastBlock = blocks.at(-1);
+  const nextNumber = Math.max(0, ...blocks.map((block) => block.number)) + 1;
+  const nextStart = lastBlock ? addDays(lastBlock.start_date, lastBlock.weeks * 7) : startOfWeek(today);
+
+  return (
+    <>
+      <Section title="Schema">
+        {assignment ? (
+          <>
+            <p className="mb-4 text-chalk/70">
+              <span className="font-semibold text-chalk">{assignment.program.name}</span> · actief sinds{" "}
+              {formatLongDate(assignment.start_date)}
+            </p>
+            <BlockProgress assignment={assignment} />
+            <ProgramView days={assignment.program.program_days} loads={loads} />
+          </>
+        ) : (
+          <p className="mb-4 text-chalk/70">Nog geen actief schema.</p>
+        )}
+        <Card className="mt-6">
+          <h3 className="mb-3 font-semibold">{assignment ? "Ander schema toewijzen" : "Schema toewijzen"}</h3>
+          {programs.data?.length ? (
+            <ActionForm action={assignProgram}>
+              <input type="hidden" name="member_id" value={id} />
+              <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+                <SelectField label="Schema" name="program_id" required defaultValue="">
+                  <option value="" disabled>
+                    Kies een schema…
+                  </option>
+                  {programs.data.map((program) => (
+                    <option key={program.id} value={program.id}>
+                      {program.name}
+                    </option>
+                  ))}
+                </SelectField>
+                <Field label="Startdatum" name="start_date" type="date" defaultValue={todayISO()} />
+                <SubmitButton>Toewijzen</SubmitButton>
               </div>
             </ActionForm>
-          </Card>
-        </Section>
-
-        <Section id="komend" title="Komende trainingen" className="scroll-mt-16 xl:col-span-2">
-          <UpcomingList planned={upcomingSheet} programDays={upcomingSchema} hrefBase={`/trainer/clients/${id}/workouts`} blocks={blocks} />
-        </Section>
-
-        <Section id="historiek" title="Historiek" className="scroll-mt-16">
-          <WorkoutList workouts={workouts.items} hrefBase={`/trainer/clients/${id}/workouts`} emptyText="Nog geen trainingen." currentBlock={currentBlock} blocks={blocks} byWeek />
-          {workouts.total > workouts.items.length && (
-            <p className="mt-3 text-sm text-chalk/60">Laatste {workouts.items.length} van {workouts.total} trainingen.</p>
+          ) : (
+            <ButtonLink href="/trainer/programs" variant="secondary" size="sm">
+              Eerst een schema maken
+            </ButtonLink>
           )}
-        </Section>
+        </Card>
+      </Section>
 
-        <Section id="progressie" title="Progressie" className="scroll-mt-16">
-          <ProgressPanel memberId={id} exerciseId={typeof exercise === "string" ? exercise : undefined} />
-        </Section>
-
-        <Section id="maxima" title="Maxima per blok" className="scroll-mt-16">
-          <StrengthTable tests={tests} />
-        </Section>
-
-        <Section id="gewicht" title="Lichaamsgewicht" className="scroll-mt-16">
-          <BodyWeightPanel metrics={metrics} />
-        </Section>
-
-        <Section id="checkins" title="Wekelijkse check-ins" className="scroll-mt-16 xl:col-span-2">
-          <CheckinList checkins={checkins} />
-        </Section>
-
-        {imports.length > 0 && (
-          <Section title="Imports" className="xl:col-span-2">
-            <ul className="divide-y divide-chalk/10 border-y border-chalk/10 text-sm">
-              {imports.map((batch) => (
-                <li key={batch.id} className="flex flex-wrap justify-between gap-2 py-2">
-                  <span className="font-semibold">{batch.sheet_tab}</span>
-                  <span className="text-chalk/60">
-                    {batch.workout_count} trainingen · {batch.source === "link" ? "via link" : "via upload"} ·{" "}
-                    {formatLongDate(batch.created_at.slice(0, 10))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </Section>
+      <Section title="Blokken">
+        {blocks.length > 0 ? (
+          <ul className="mb-4 divide-y divide-chalk/15 border-y border-chalk/15">
+            {blocks.map((block) => (
+              <li key={block.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div>
+                  <p className="font-semibold">Blok {block.number}</p>
+                  <p className="text-sm text-chalk/60">
+                    {/* Laatste dag = zondag van de laatste week. */}
+                    {formatDate(block.start_date, { day: "numeric", month: "short", year: "numeric" })} –{" "}
+                    {formatDate(addDays(block.start_date, block.weeks * 7 - 1), { day: "numeric", month: "short", year: "numeric" })} ·{" "}
+                    {block.weeks} {block.weeks === 1 ? "week" : "weken"}
+                  </p>
+                </div>
+                <ActionForm action={deleteBlock.bind(null, id, block.id)} confirm={`Blok ${block.number} verwijderen? De trainingen zelf blijven staan.`}>
+                  <SubmitButton variant="secondary" size="sm">
+                    Verwijderen
+                  </SubmitButton>
+                </ActionForm>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mb-4 text-chalk/70">Nog geen blokken. De historiek toont nu per maand; met blokken zie je &quot;Blok 1 · Week 2&quot;.</p>
         )}
-      </div>
+        <Card>
+          <h3 className="mb-3 font-semibold">Nieuw blok</h3>
+          {/* Na het aanmaken zet React 19 het formulier terug op de nieuwe defaultValues: het volgende blok. */}
+          <ActionForm action={createBlock.bind(null, id)}>
+            <div className="grid gap-3 sm:grid-cols-[6rem_1fr_6rem_auto] sm:items-end">
+              <Field label="Blok" name="number" type="number" inputMode="numeric" min={1} max={99} required defaultValue={nextNumber} />
+              <Field label="Start (maandag)" name="start_date" type="date" required defaultValue={nextStart} />
+              <Field label="Weken" name="weeks" type="number" inputMode="numeric" min={1} max={16} required defaultValue={4} />
+              <SubmitButton>Blok aanmaken</SubmitButton>
+            </div>
+          </ActionForm>
+        </Card>
+      </Section>
+
+    </>
+  );
+}
+
+async function CheckinsTab({ id }: { id: string }) {
+  const [checkins, imports] = await Promise.all([getCheckins(id, 12), getImportBatches(id)]);
+  return (
+    <>
+      <Section title="Wekelijkse check-ins">
+        <CheckinList checkins={checkins} />
+      </Section>
+      {imports.length > 0 && (
+        <Section title="Imports">
+          <ul className="divide-y divide-chalk/10 border-y border-chalk/10 text-sm">
+            {imports.map((batch) => (
+              <li key={batch.id} className="flex flex-wrap justify-between gap-2 py-2">
+                <span className="font-semibold">{batch.sheet_tab}</span>
+                <span className="text-chalk/60">
+                  {batch.workout_count} trainingen · {batch.source === "link" ? "via link" : "via upload"} ·{" "}
+                  {formatLongDate(batch.created_at.slice(0, 10))}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
     </>
   );
 }

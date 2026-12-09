@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { Badge, Card, Section } from "@/components/ui/layout";
 import { formatDate, formatLongDate } from "@/lib/dates";
 import { formatKg, formatNumber } from "@/lib/stats";
-import type { WorkoutDetail as Workout } from "@/lib/types";
+import { compareTopSets, summarizeSets } from "@/lib/history";
+import type { PreviousPerformance, WorkoutDetail as Workout } from "@/lib/types";
 
 type Props = {
   workout: Workout;
@@ -16,6 +17,8 @@ type Props = {
   currentTrainerId?: string;
   /** Geplande sessie uit een verlopen blok (er is al een nieuwer blok begonnen). */
   expired?: boolean;
+  /** Per oefening (exercise id) de vorige keer, om mee te vergelijken. */
+  previous?: Record<string, PreviousPerformance>;
 };
 
 export function WorkoutDetail({
@@ -25,6 +28,7 @@ export function WorkoutDetail({
   deleteFeedbackAction,
   currentTrainerId,
   expired = false,
+  previous = {},
 }: Props) {
   const performed = workout.workout_exercises.filter((we) => we.performed);
   const totalSets = performed.reduce((sum, we) => sum + we.workout_sets.length, 0);
@@ -126,6 +130,9 @@ export function WorkoutDetail({
                       </tbody>
                     </table>
                   )}
+                  {we.performed && we.exercise && previous[we.exercise.id] && (
+                    <PreviousLine previous={previous[we.exercise.id]} sets={we.workout_sets} />
+                  )}
                   {we.notes && <p className="mt-3 text-sm whitespace-pre-wrap text-chalk/80">“{we.notes}”</p>}
                 </Card>
               </li>
@@ -162,5 +169,25 @@ function SmallStat({ label, value }: { label: string; value: string }) {
       <p className="text-xs text-chalk/60">{label}</p>
       <p className="mt-0.5 text-xl font-bold tabular-nums">{value}</p>
     </div>
+  );
+}
+
+/** "Vorige keer · 12 nov: 3 × 5 @ 140 kg   ▲ +2,5 kg": de zwaarste set vergeleken. */
+function PreviousLine({ previous, sets }: { previous: PreviousPerformance; sets: { reps: number | null; weight: number | null }[] }) {
+  const comparison = compareTopSets(sets, previous.sets);
+  const symbol = comparison ? { up: "▲", down: "▼", same: "=" }[comparison.trend] : null;
+  return (
+    <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-lg bg-chalk/5 px-3 py-2 text-sm">
+      <span className="text-chalk/70">
+        Vorige keer · {formatDate(previous.date)}: <span className="tabular-nums text-chalk">{summarizeSets(previous.sets)}</span>
+      </span>
+      {comparison && (
+        // Symbool + tekst, nooit enkel kleur.
+        <span className={comparison.trend === "up" ? "font-semibold text-accent" : "font-semibold text-chalk/80"}>
+          <span aria-hidden="true">{symbol}</span> <span className="sr-only">Zwaarste set tegenover vorige keer: </span>
+          {comparison.text}
+        </span>
+      )}
+    </p>
   );
 }

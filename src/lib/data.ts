@@ -9,9 +9,11 @@ import { currentBlock, withBlockRpe, type BlockSettings } from "@/lib/program";
 import { currentBlockTab, isExpiredBlock, type StatusRow } from "@/lib/blocks";
 import type { ExportData, ExportWorkout } from "@/lib/export";
 import { suggestFromTarget } from "@/lib/rpe";
+import type { HistoryFilter } from "@/lib/history";
 import { buildProgressSeries, pickReferenceE1rm } from "@/lib/stats";
 import type {
   ActiveAssignment,
+  AdjacentWorkout,
   AppNotification,
   BodyMetric,
   Checkin,
@@ -141,35 +143,104 @@ export async function getWorkoutDates(memberId: string, since: string): Promise<
 
 export async function getWorkouts(
   memberId: string,
-  { limit = 20, offset = 0, until }: { limit?: number; offset?: number; /** Enkel tot en met deze datum (de toekomst apart tonen). */ until?: string } = {},
+  {
+    limit = 20,
+    offset = 0,
+    until,
+    filter = "alles",
+    exerciseId = null,
+  }: {
+    limit?: number;
+    offset?: number;
+    /** Enkel tot en met deze datum (de toekomst apart tonen). */
+    until?: string;
+    /** Filter uit de historiek (zie lib/history.ts). */
+    filter?: HistoryFilter;
+    /** Enkel trainingen waarin deze oefening voorkomt. */
+    exerciseId?: string | null;
+  } = {},
 ): Promise<{ items: WorkoutListItem[]; total: number }> {
   const supabase = await createClient();
   // "workout_exercises(count)" laat PostgREST tellen in plaats van alle rijen op te halen.
-  let query = supabase
-    .from("workouts")
-    .select("id, date, title, status, duration_minutes, import_batch_id, import_batch:import_batches(sheet_tab), workout_exercises(count), workout_feedback(count)", {
-      count: "exact",
-    })
-    .eq("member_id", memberId);
+  // De filters koppelen dezelfde tabellen nog eens onder een eigen naam: "!inner" houdt
+  // enkel trainingen met zo'n rij over, en "is null" enkel trainingen zonder.
+  let select =
+    "id, date, title, status, duration_minutes, import_batch_id, import_batch:import_batches(sheet_tab), workout_exercises(count), workout_feedback(count)";
+  if (exerciseId) select += ", by_exercise:workout_exercises!inner(exercise_id)";
+  if (filter === "feedback") select += ", with_feedback:workout_feedback!inner(id)";
+  if (filter === "zonder-feedback") select += ", without_feedback:workout_feedback(id)";
+
+  let query = supabase.from("workouts").select(select, { count: "exact" }).eq("member_id", memberId);
   if (until) query = query.lte("date", until);
+  if (exerciseId) query = query.eq("by_exercise.exercise_id", exerciseId);
+  if (filter === "gedaan" || filter === "zonder-feedback") query = query.eq("status", "completed");
+  if (filter === "gepland") query = query.eq("status", "planned");
+  if (filter === "zonder-feedback") query = query.is("without_feedback", null);
   const { data, error, count } = await query
     .order("date", { ascending: false })
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) fail("Historiek laden", error);
 
-  const items = data.map((row) => ({
+  // De select-tekst is samengesteld, dus de types van supabase-js gelden niet meer: zelf vastleggen.
+  type Row = {
+    id: string;
+    date: string;
+    title: string | null;
+    status: WorkoutListItem["status"];
+    duration_minutes: number | null;
+    import_batch_id: string | null;
+    import_batch: { sheet_tab: string } | null;
+    workout_exercises: { count: number }[] | null;
+    workout_feedback: { count: number }[] | null;
+  };
+  const items = (data as unknown as Row[]).map((row) => ({
     id: row.id,
     date: row.date,
     title: row.title,
     status: row.status,
     duration_minutes: row.duration_minutes,
     import_batch_id: row.import_batch_id,
-    sheet_tab: (row.import_batch as unknown as { sheet_tab: string } | null)?.sheet_tab ?? null,
+    sheet_tab: row.import_batch?.sheet_tab ?? null,
     exercise_count: row.workout_exercises?.[0]?.count ?? 0,
     feedback_count: row.workout_feedback?.[0]?.count ?? 0,
   }));
   return { items, total: count ?? items.length };
+}
+
+/**
+ * De training net ervoor (ouder) en net erna (nieuwer), in dezelfde volgorde als
+ * de historiek: op datum, en op dezelfde dag op tijdstip van aanmaken.
+ */
+export async function getAdjacentWorkouts(
+  memberId: string,
+  workout: { date: string; created_at: string },
+  { until }: { /** Niets na deze datum (de trainer ziet de toekomst apart). */ until?: string } = {},
+): Promise<{ older: AdjacentWorkout | null; newer: AdjacentWorkout | null }> {
+  const supabase = await createClient();
+  // Waarden met punten en dubbelpunten (een tijdstip) staan tussen aanhalingstekens in or().
+  const { date, created_at } = workout;
+  let newerQuery = supabase
+    .from("workouts")
+    .select("id, date, title")
+    .eq("member_id", memberId)
+    .or(`date.gt.${date},and(date.eq.${date},created_at.gt."${created_at}")`);
+  if (until) newerQuery = newerQuery.lte("date", until);
+  const [older, newer] = await Promise.all([
+    supabase
+      .from("workouts")
+      .select("id, date, title")
+      .eq("member_id", memberId)
+      .or(`date.lt.${date},and(date.eq.${date},created_at.lt."${created_at}")`)
+      .order("date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    newerQuery.order("date").order("created_at").limit(1).maybeSingle(),
+  ]);
+  if (older.error) fail("Vorige training laden", older.error);
+  if (newer.error) fail("Volgende training laden", newer.error);
+  return { older: older.data, newer: newer.data };
 }
 
 /** Je huidige blok: de nieuwste maandtab waarvan je al een sessie afwerkte (zie currentBlockTab). */
@@ -223,7 +294,7 @@ export async function getWorkoutDetail(workoutId: string): Promise<WorkoutDetail
   const { data, error } = await supabase
     .from("workouts")
     .select(
-      `id, member_id, date, title, status, duration_minutes, notes,
+      `id, member_id, date, created_at, title, status, duration_minutes, notes,
        workout_exercises ( id, position, target_sets, target_reps, target_intensity, actual_rpe, notes, optional, performed, raw, coach_weight,
          exercise:exercises ( id, name ),
          workout_sets ( id, set_number, reps, weight, rpe, reps_estimated ) ),
@@ -296,6 +367,8 @@ export async function getPreviousPerformances(
   memberId: string,
   exerciseIds: string[],
   beforeDate?: string,
+  /** Deze training zelf niet meetellen (bij het herbekijken van een training). */
+  excludeWorkoutId?: string,
 ): Promise<Record<string, PreviousPerformance>> {
   if (exerciseIds.length === 0) return {};
   const supabase = await createClient();
@@ -308,6 +381,7 @@ export async function getPreviousPerformances(
     .order("set_number")
     .limit(1000);
   if (beforeDate) query = query.lte("date", beforeDate);
+  if (excludeWorkoutId) query = query.neq("workout_id", excludeWorkoutId);
   const { data, error } = await query;
   if (error) fail("Vorige prestaties laden", error);
 
