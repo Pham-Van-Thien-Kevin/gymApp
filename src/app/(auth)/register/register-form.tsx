@@ -52,7 +52,7 @@ export function RegisterForm() {
         label="E-mailadres"
         name="email"
         type="email"
-        autoComplete="email"
+        autoComplete="username"
         required
         defaultValue={state?.values?.email}
         error={state?.fieldErrors?.email}

@@ -18,3 +18,13 @@ export function parseCode(value: unknown): string | null {
   const code = String(value ?? "").replace(/\s/g, "");
   return /^\d{6}$/.test(code) ? code : null;
 }
+
+/**
+ * Dezelfde sleutel als link voor Apple Wachtwoorden. "apple-otpauth:" opent op iPhone
+ * meteen die app, en met het domein als issuer stelt ze je bewaarde Liftlog-login voor.
+ */
+export function applePasswordsUrl(uri: string, domain: string) {
+  const url = new URL(uri.replace(/^otpauth:/, "apple-otpauth:"));
+  url.searchParams.set("issuer", domain);
+  return url.href;
+}

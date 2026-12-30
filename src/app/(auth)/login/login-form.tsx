@@ -12,7 +12,8 @@ export function LoginForm({ next, initialError }: { next: string; initialError?:
   return (
     <form action={formAction} className="flex flex-col gap-5">
       <input type="hidden" name="next" value={next} />
-      <Field label="E-mailadres" name="email" type="email" autoComplete="email" required defaultValue={state?.values?.email} />
+      {/* "username" + "current-password": zo herkent je telefoon dit als login en biedt ze aan die te bewaren. */}
+      <Field label="E-mailadres" name="email" type="email" autoComplete="username" required defaultValue={state?.values?.email} />
       <Field label="Wachtwoord" name="password" type="password" autoComplete="current-password" required />
       <FormMessage state={state} />
       <SubmitButton size="lg" pendingLabel="Inloggen…">

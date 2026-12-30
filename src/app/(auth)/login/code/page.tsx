@@ -23,7 +23,7 @@ export default async function LoginCodePage({ searchParams }: PageProps<"/login/
     <>
       <h1 className="text-4xl font-bold tracking-tight">Nog één stap</h1>
       <p className="mt-2 mb-8 text-chalk/70">Open je authenticator-app en vul de code van Liftlog in.</p>
-      <CodeForm action={verifyLoginCode} submitLabel="Verder" hidden={{ next: typeof next === "string" ? next : "" }} autoFocus />
+      <CodeForm action={verifyLoginCode} submitLabel="Verder" hidden={{ next: typeof next === "string" ? next : "" }} autoFocus autoSubmit />
       <form action={signOut} className="mt-4">
         <SubmitButton variant="ghost" pendingLabel="Uitloggen…">
           Met een ander account inloggen
