@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { getActiveAssignment, getPreviousPerformances } from "@/lib/data";
 import { programWeights } from "@/lib/next-weight";
-import { formatLongDate, todayISO } from "@/lib/dates";
+import { formatLongDate } from "@/lib/dates";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
 import { ProgramView } from "@/components/program-view";

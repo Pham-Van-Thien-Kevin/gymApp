@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 import { homeForRole, isRole, type Role } from "@/lib/roles";
+import { needsCode } from "@/lib/two-factor";
 
 /**
  * Draait vóór elke pagina (via src/proxy.ts) en doet twee dingen:
@@ -9,7 +10,8 @@ import { homeForRole, isRole, type Role } from "@/lib/roles";
  * 1. Sessie verversen. Een access token is maar ±1 uur geldig. Is hij verlopen,
  *    dan vraagt Supabase met de refresh token een nieuwe aan en schrijven we de
  *    nieuwe cookies op het antwoord. Server Components kunnen dat zelf niet.
- * 2. Routes afschermen: niet ingelogd → /login, verkeerde rol → eigen startpagina.
+ * 2. Routes afschermen: niet ingelogd → /login, authenticator ingesteld maar nog geen
+ *    code ingevuld → /login/code, verkeerde rol → eigen startpagina.
  *
  * Dit is de eerste verdedigingslinie. De layouts van /app en /trainer
  * controleren de rol nog eens (zie src/lib/auth.ts), en RLS in de database is
@@ -68,8 +70,21 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
-  // De rol staat in profiles. RLS laat je altijd je eigen profiel lezen.
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).maybeSingle();
+  // De rol staat in profiles. RLS laat je altijd je eigen profiel lezen. Tegelijk vragen
+  // we (enkel als er nog geen code ingevuld is) of dit account een authenticator heeft.
+  const aal = data?.claims.aal;
+  const [{ data: profile }, user] = await Promise.all([
+    supabase.from("profiles").select("role").eq("id", userId).maybeSingle(),
+    aal === "aal2" ? null : supabase.auth.getUser(),
+  ]);
+  if (user && !user.data.user) {
+    // Supabase kent deze sessie niet meer (bv. elders uitgelogd): opnieuw inloggen.
+    return inMemberArea || inTrainerArea ? redirectTo(`/login?next=${encodeURIComponent(path)}`) : response;
+  }
+  if (user && needsCode(aal, user.data.user?.factors)) {
+    const next = onAuthPage ? (request.nextUrl.searchParams.get("next") ?? "") : path;
+    return redirectTo(`/login/code?next=${encodeURIComponent(next)}`);
+  }
   const role: Role | null = isRole(profile?.role) ? profile.role : null;
 
   if (!role) {

@@ -6,15 +6,23 @@ import { signOut } from "@/app/(auth)/actions";
 import { ThemePicker } from "@/components/theme/theme-picker";
 import { Card, PageHeader, Section } from "@/components/ui/layout";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { createClient } from "@/lib/supabase/server";
+import { activeAuthenticator } from "@/lib/two-factor";
+import { TwoFactor } from "./two-factor";
 
-/** Titel bovenaan, dan Profiel, Weergave, de blokken van die rol en Uitloggen onderaan. */
-export function SettingsPage({ profile, children }: { profile: ReactNode; children: ReactNode }) {
+/** Titel bovenaan, dan Profiel, Weergave, Beveiliging, de blokken van die rol en Uitloggen onderaan. */
+export async function SettingsPage({ profile, children }: { profile: ReactNode; children: ReactNode }) {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Instellingen" />
       <SettingsGroup title="Profiel">{profile}</SettingsGroup>
       <SettingsGroup title="Weergave">
         <ThemePicker />
+      </SettingsGroup>
+      <SettingsGroup title="Beveiliging">
+        <TwoFactor enabled={activeAuthenticator(data.user?.factors) !== undefined} />
       </SettingsGroup>
       {children}
       <form action={signOut}>

@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { homeForRole, isRole } from "@/lib/roles";
+import { needsCode } from "@/lib/two-factor";
 import type { ActionState } from "@/components/ui/form";
 
 /** Enkel doorsturen naar een pad binnen de eigen sectie: voorkomt "open redirects". */
@@ -36,6 +37,9 @@ export async function signIn(_prev: ActionState, formData: FormData): Promise<Ac
       values,
     };
   }
+
+  // Authenticator ingesteld? Dan eerst nog de code. (De proxy dwingt dat ook af.)
+  if (needsCode("aal1", data.user.factors)) redirect(`/login/code?next=${encodeURIComponent(next)}`);
 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
   if (!isRole(profile?.role)) {

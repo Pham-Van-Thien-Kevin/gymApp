@@ -3,6 +3,7 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { homeForRole, isRole, type Role } from "@/lib/roles";
+import { needsCode } from "@/lib/two-factor";
 
 export type Profile = {
   id: string;
@@ -26,11 +27,13 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("id, full_name, role, trainer_id, invite_code")
-    .eq("id", claims.sub)
-    .maybeSingle();
+  const [{ data: profile }, user] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, role, trainer_id, invite_code").eq("id", claims.sub).maybeSingle(),
+    // Zonder code ingelogd? Vraag aan Supabase zelf of dat voor dit account volstaat.
+    // De lijst in de cookie vertrouwen we niet: die kan je in je browser aanpassen.
+    claims.aal === "aal2" ? null : supabase.auth.getUser(),
+  ]);
+  if (user && (!user.data.user || needsCode(claims.aal, user.data.user.factors))) return null;
 
   if (!profile || !isRole(profile.role)) return null;
   return { ...profile, email: typeof claims.email === "string" ? claims.email : null };
