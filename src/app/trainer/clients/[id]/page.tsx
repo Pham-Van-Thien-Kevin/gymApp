@@ -7,12 +7,14 @@ import { getActiveAssignment, getBodyMetrics, getCheckins, getCurrentBlockTab, g
 import { historyHref, parseHistoryQuery } from "@/lib/history";
 import { addDays, formatDate, formatLongDate, startOfWeek, todayISO } from "@/lib/dates";
 import { clientFlags } from "@/lib/flags";
-import { followupHref } from "@/lib/followup";
+import { parseFollowup, type FollowupQuery } from "@/lib/followup";
 import { upcomingProgramDays } from "@/lib/program";
 import { isUuid } from "@/lib/parse";
+import type { MemberActivity } from "@/lib/types";
 import { requireClient } from "@/lib/trainer";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
+import { DownloadIcon, UploadIcon } from "lucide-react";
 import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, SelectField } from "@/components/ui/form";
@@ -28,6 +30,8 @@ import { BodyWeightPanel } from "@/components/progress/body-weight-panel";
 import { ProgressPanel } from "@/components/progress/progress-panel";
 import { StrengthTable } from "@/components/progress/strength-table";
 import { HistoryFilters, HistoryPagination } from "@/components/history-filters";
+import { loadClient, loadOptions } from "../../opvolging/load";
+import { FollowupPanel } from "../../opvolging/followup-panel";
 import { ClientTabs } from "./client-tabs";
 import { assignProgram, createBlock, deleteBlock } from "../../actions";
 
@@ -68,23 +72,22 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
         }
         actions={
           <>
-            <ButtonLink href={followupHref({ view: "week", date: todayISO(), client: id })} size="sm">
-              Dag, week en blok opvolgen
-            </ButtonLink>
-            <ButtonLink href={`${base}/import`} variant="secondary" size="sm">
-              Importeren uit Google Sheets
-            </ButtonLink>
             {/* Gewone <a>: een bestand, geen pagina. */}
-            <a href={`${base}/export`} download className={buttonVariants({ variant: "secondary", size: "sm" })}>
+            <a href={`${base}/export`} download className={buttonVariants()}>
+              <DownloadIcon aria-hidden="true" />
               Exporteren (.xlsx)
             </a>
+            <ButtonLink href={`${base}/import`} variant="secondary">
+              <UploadIcon aria-hidden="true" />
+              Importeren
+            </ButtonLink>
           </>
         }
       />
 
       {/* Elke tab is een eigen pagina-adres, dus delen en de terugknop werken. */}
       <ClientTabs tabs={tabs.map(({ id: value, label }) => ({ value, label, href: value === "overzicht" ? base : `${base}?tab=${value}` }))} current={tab}>
-        {tab === "overzicht" && <OverviewTab id={id} base={base} />}
+        {tab === "overzicht" && <OverviewTab client={client} base={base} query={{ ...parseFollowup(query, todayISO()), client: null }} />}
         {tab === "historiek" && <HistoryTab id={id} base={base} query={query} />}
         {tab === "progressie" && <ProgressTab id={id} exercise={typeof query.exercise === "string" ? query.exercise : undefined} />}
         {tab === "schema" && <SchemaTab id={id} trainerId={trainer.id} />}
@@ -94,10 +97,15 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
   );
 }
 
-/** Wat een trainer meestal eerst wil zien: wat komt eraan, wat is er net gebeurd, hoe voelt de cliënt zich. */
-async function OverviewTab({ id, base }: { id: string; base: string }) {
+/**
+ * Wat een trainer eerst wil zien, zonder te klikken: het opvolgpaneel (Dag, Week of
+ * Blok, met deze week al open). Daaronder de laatste en de komende trainingen.
+ */
+async function OverviewTab({ client, base, query }: { client: MemberActivity; base: string; query: FollowupQuery }) {
+  const id = client.member_id;
   const today = todayISO();
-  const [assignment, recent, planned, checkins, currentBlock, blocks] = await Promise.all([
+  const [followup, assignment, recent, planned, checkins, currentBlock, blocks] = await Promise.all([
+    loadClient(client, loadOptions(query, true)),
     getActiveAssignment(id),
     getWorkouts(id, { limit: 5, until: today }),
     getPlannedWorkouts(id, 200),
@@ -113,6 +121,9 @@ async function OverviewTab({ id, base }: { id: string; base: string }) {
 
   return (
     <div className="grid gap-x-12 xl:grid-cols-2">
+      <Section className="xl:col-span-2">
+        <FollowupPanel query={query} clients={[followup]} today={today} base={base} />
+      </Section>
       <Section
         title="Laatste trainingen"
         action={

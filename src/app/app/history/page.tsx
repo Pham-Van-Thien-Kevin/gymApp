@@ -2,6 +2,7 @@
 // via de URL (?pagina=2), zodat elke pagina een deelbare link heeft. Bovenaan:
 // geplande sessies uit je sheet die je nog kan afwerken, en de export naar Excel.
 import type { Metadata } from "next";
+import { DownloadIcon } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { getCurrentBlockTab, getLoggedExercises, getPlannedWorkouts, getWorkoutStatuses, getWorkouts } from "@/lib/data";
 import { parseHistoryQuery } from "@/lib/history";
@@ -50,7 +51,8 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
         actions={
           (total > 0 || filtered) && (
             // Een gewone <a>: het is een bestand, geen pagina. "download" vraagt de browser het op te slaan.
-            <a href="/app/export" download className={buttonVariants({ variant: "secondary", size: "sm" })}>
+            <a href="/app/export" download className={buttonVariants()}>
+              <DownloadIcon aria-hidden="true" />
               Exporteren (.xlsx)
             </a>
           )

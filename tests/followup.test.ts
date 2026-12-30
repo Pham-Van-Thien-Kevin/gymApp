@@ -6,7 +6,7 @@ const schema = { start: "2026-12-09", weekdays: [0, 2, 4] };
 
 describe("opvolging: URL", () => {
   it("valt terug op vandaag bij onbekende of foute waarden", () => {
-    expect(parseFollowup({ weergave: "jaar", datum: "2026-13-40" }, today)).toEqual({ view: "dag", date: today, client: null });
+    expect(parseFollowup({ weergave: "jaar", datum: "2026-13-40" }, today)).toEqual({ view: "week", date: today, client: null });
   });
   it("leest zijn eigen links terug", () => {
     const query = { view: "week", date: "2026-12-21", client: "abc" } as const;

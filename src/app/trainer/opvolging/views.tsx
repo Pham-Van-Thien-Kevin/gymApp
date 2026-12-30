@@ -5,7 +5,7 @@ import { CheckIcon } from "lucide-react";
 import { formatWeekRange } from "@/lib/blocks";
 import { cn } from "@/lib/cn";
 import { formatDate, relativeDays, weekdayIndex } from "@/lib/dates";
-import { daysOfWeek, followupHref, isSchemaDay, weekPhase, weekScore, type Period, type SchemaInfo } from "@/lib/followup";
+import { daysOfWeek, isSchemaDay, weekPhase, weekScore, type Period, type SchemaInfo } from "@/lib/followup";
 import { summarizeSets } from "@/lib/history";
 import type { Checkin, ProgramDay, WorkoutDetail, WorkoutListItem } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
@@ -25,6 +25,10 @@ export type ClientData = {
   schemaDays: ProgramDay[];
 };
 
+/** Bouwt de link naar een dag of week van een cliënt, op de pagina waar je nu bent. */
+export type LinkTo = (client: string, view: "dag" | "week", date: string) => string;
+type ViewProps = { clients: ClientData[]; today: string; linkTo: LinkTo; /** Naam van de cliënt tonen? */ named: boolean };
+
 const workoutHref = (client: string, workout: string) => `/trainer/clients/${client}/workouts/${workout}`;
 
 function ClientName({ client }: { client: ClientData }) {
@@ -39,7 +43,7 @@ function ClientName({ client }: { client: ClientData }) {
 // --- Dag -----------------------------------------------------------------------
 
 /** Per cliënt wat er die dag gebeurde. Wie trainde staat bovenaan. */
-export function DayView({ clients, date, today }: { clients: ClientData[]; date: string; today: string }) {
+export function DayView({ clients, date, today, named }: Omit<ViewProps, "linkTo"> & { date: string }) {
   const trained = (client: ClientData) => client.details.some((detail) => detail.status === "completed");
   const active = clients.filter((client) => client.details.length > 0).toSorted((a, b) => Number(trained(b)) - Number(trained(a)));
   const quiet = clients.filter((client) => client.details.length === 0);
@@ -48,9 +52,11 @@ export function DayView({ clients, date, today }: { clients: ClientData[]; date:
     <div className="flex flex-col gap-3">
       {active.map((client) => (
         <Card key={client.id}>
-          <h3>
-            <ClientName client={client} />
-          </h3>
+          {named && (
+            <h3>
+              <ClientName client={client} />
+            </h3>
+          )}
           {client.details.map((detail) => (
             <DaySession key={detail.id} client={client} detail={detail} today={today} />
           ))}
@@ -59,7 +65,7 @@ export function DayView({ clients, date, today }: { clients: ClientData[]; date:
 
       {quiet.length > 0 && (
         <Card>
-          <h3 className="mb-1 font-semibold">{active.length > 0 ? "Geen training op deze dag" : "Niemand trainde op deze dag"}</h3>
+          <h3 className="mb-1 font-semibold">{active.length > 0 || !named ? "Geen training op deze dag" : "Niemand trainde op deze dag"}</h3>
           <ul className="divide-y divide-tint/10">
             {quiet.map((client) => {
               // Enkel vandaag en later: of een schemadag in het verleden gemist is of
@@ -67,8 +73,8 @@ export function DayView({ clients, date, today }: { clients: ClientData[]; date:
               const expected = date >= today && isSchemaDay(date, client.schema) ? client.schemaDays.find((day) => day.weekday === weekdayIndex(date)) : null;
               return (
                 <li key={client.id} className="flex items-center justify-between gap-3 py-2">
-                  <ClientName client={client} />
-                  <span className="shrink-0 text-right text-sm text-chalk/70">
+                  {named && <ClientName client={client} />}
+                  <span className="text-right text-sm text-chalk/70">
                     {expected ? (
                       <>
                         Op het schema: <span className="block font-semibold text-chalk">{expected.name}</span>
@@ -93,7 +99,7 @@ function DaySession({ client, detail, today }: { client: ClientData; detail: Wor
   const done = detail.status === "completed";
   const exercises = detail.workout_exercises.filter((we) => !done || we.performed);
   return (
-    <article className="mt-3 border-t border-tint/10 pt-3">
+    <article className="mt-3 border-t border-tint/10 pt-3 first:mt-0 first:border-0 first:pt-0">
       <div className="flex flex-wrap items-center gap-2">
         <h4 className="text-lg font-bold">{detail.title ?? "Training"}</h4>
         {detail.duration_minutes ? <span className="text-sm text-chalk/60">{detail.duration_minutes} min</span> : null}
@@ -122,43 +128,47 @@ function DaySession({ client, detail, today }: { client: ClientData; detail: Wor
 // --- Week ----------------------------------------------------------------------
 
 /** Een raster: per cliënt zeven dagen, met de score en check-in van die week. */
-export function WeekView({ clients, monday, today }: { clients: ClientData[]; monday: string; today: string }) {
-  const days = daysOfWeek(monday);
+export function WeekView({ clients, monday, today, linkTo, named }: ViewProps & { monday: string }) {
   return (
     <div className="flex flex-col gap-3">
-      {clients.map((client) => {
-        const score = weekScore(client.sessions, monday, client.schema);
-        const checkin = client.checkins.find((item) => item.week_start === monday);
-        return (
-          <Card key={client.id}>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h3 className="min-w-0">
-                <ClientName client={client} />
-              </h3>
-              <Score {...score} />
-            </div>
-            <ol className="grid grid-cols-7 gap-1">
-              {days.map((day) => (
-                <DayCell key={day} client={client} day={day} today={today} />
-              ))}
-            </ol>
-            <div className="mt-3 border-t border-tint/10 pt-3 text-sm">
-              {checkin ? (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <span className="font-semibold">Check-in{checkin.score !== null && ` ${checkin.score}/10`}</span>
-                  <Rated label="Training" value={checkin.training} kind="gevoel" />
-                  <Rated label="Motivatie" value={checkin.motivation} kind="gevoel" />
-                  <Rated label="Pijn" value={checkin.pain} kind="pijn" />
-                  {checkin.feedback && <p className="w-full text-chalk/80">“{checkin.feedback}”</p>}
-                </div>
-              ) : (
-                <p className="text-chalk/60">{monday > today ? "Deze week moet nog komen" : "Geen check-in voor deze week"}</p>
-              )}
-            </div>
-          </Card>
-        );
-      })}
+      {clients.map((client) => (
+        <Card key={client.id}>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            {/* Zonder naam blijft de kop bestaan, zodat de score rechts staat en benoemd is. */}
+            <h3 className="min-w-0 font-semibold">{named ? <ClientName client={client} /> : "Trainingen"}</h3>
+            <Score {...weekScore(client.sessions, monday, client.schema)} />
+          </div>
+          <ClientWeek client={client} monday={monday} today={today} linkTo={linkTo} />
+        </Card>
+      ))}
     </div>
+  );
+}
+
+/** De week van één cliënt: zeven dagen en de check-in. */
+function ClientWeek({ client, monday, today, linkTo }: { client: ClientData; monday: string; today: string; linkTo: LinkTo }) {
+  const checkin = client.checkins.find((item) => item.week_start === monday);
+  return (
+    <>
+      <ol className="grid grid-cols-7 gap-1">
+        {daysOfWeek(monday).map((day) => (
+          <DayCell key={day} client={client} day={day} today={today} linkTo={linkTo} />
+        ))}
+      </ol>
+      <div className="mt-3 border-t border-tint/10 pt-3 text-sm">
+        {checkin ? (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="font-semibold">Check-in{checkin.score !== null && ` ${checkin.score}/10`}</span>
+            <Rated label="Training" value={checkin.training} kind="gevoel" />
+            <Rated label="Motivatie" value={checkin.motivation} kind="gevoel" />
+            <Rated label="Pijn" value={checkin.pain} kind="pijn" />
+            {checkin.feedback && <p className="w-full text-chalk/80">“{checkin.feedback}”</p>}
+          </div>
+        ) : (
+          <p className="text-chalk/60">{monday > today ? "Deze week moet nog komen" : "Geen check-in voor deze week"}</p>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -170,7 +180,7 @@ function Rated({ label, value, kind }: { label: string; value: Checkin["pain"]; 
   );
 }
 
-function DayCell({ client, day, today }: { client: ClientData; day: string; today: string }) {
+function DayCell({ client, day, today, linkTo }: { client: ClientData; day: string; today: string; linkTo: LinkTo }) {
   const sessions = client.sessions.filter((session) => session.date === day);
   const session = sessions.find((item) => item.status === "completed") ?? sessions[0];
   const done = session?.status === "completed";
@@ -193,7 +203,7 @@ function DayCell({ client, day, today }: { client: ClientData; day: string; toda
     <li aria-current={day === today ? "date" : undefined}>
       {/* Eén sessie: meteen naar die training. Meer op één dag: naar de dagweergave met allemaal. */}
       <Link
-        href={sessions.length === 1 ? workoutHref(client.id, session.id) : followupHref({ view: "dag", date: day, client: client.id })}
+        href={sessions.length === 1 ? workoutHref(client.id, session.id) : linkTo(client.id, "dag", day)}
         aria-label={text}
         title={text}
         className={cn(box, done ? "hover:bg-primary/85" : "hover:bg-tint/10")}
@@ -216,14 +226,16 @@ function Score({ done, total }: { done: number; total: number }) {
 // --- Blok ----------------------------------------------------------------------
 
 /** Per cliënt elke week van het blok: gedaan tegenover voorzien, cijfer en pijn. */
-export function BlockView({ clients, today }: { clients: ClientData[]; today: string }) {
+export function BlockView({ clients, today, linkTo, named }: ViewProps) {
   return (
     <div className="flex flex-col gap-3">
       {clients.map((client) => (
         <Card key={client.id}>
-          <h3>
-            <ClientName client={client} />
-          </h3>
+          {named && (
+            <h3>
+              <ClientName client={client} />
+            </h3>
+          )}
           {!client.hasBlocks && (
             <p className="mt-1 text-sm text-chalk/70">
               Nog geen blokken, dus je ziet de weken per maand.{" "}
@@ -233,7 +245,7 @@ export function BlockView({ clients, today }: { clients: ClientData[]; today: st
             </p>
           )}
           {client.periods.map((period) => (
-            <PeriodWeeks key={period.key} client={client} period={period} today={today} />
+            <PeriodWeeks key={period.key} client={client} period={period} today={today} linkTo={linkTo} />
           ))}
         </Card>
       ))}
@@ -241,12 +253,12 @@ export function BlockView({ clients, today }: { clients: ClientData[]; today: st
   );
 }
 
-function PeriodWeeks({ client, period, today }: { client: ClientData; period: Period; today: string }) {
+function PeriodWeeks({ client, period, today, linkTo }: { client: ClientData; period: Period; today: string; linkTo: LinkTo }) {
   const weeks = period.mondays.map((monday) => ({ monday, phase: weekPhase(monday, today), ...weekScore(client.sessions, monday, client.schema) }));
   // Het totaal telt enkel weken die al begonnen zijn, anders lijkt elk lopend blok achter te lopen.
   const started = weeks.filter((week) => week.phase !== "later");
   return (
-    <section className="mt-3 border-t border-tint/10 pt-3">
+    <section className="mt-3 border-t border-tint/10 pt-3 first:mt-0 first:border-0 first:pt-0">
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <h4 className="font-semibold first-letter:uppercase">{period.label}</h4>
         <Score done={started.reduce((sum, week) => sum + week.done, 0)} total={started.reduce((sum, week) => sum + week.total, 0)} />
@@ -257,7 +269,8 @@ function PeriodWeeks({ client, period, today }: { client: ClientData; period: Pe
           return (
             <li key={monday} aria-current={phase === "bezig" ? "step" : undefined}>
               <Link
-                href={followupHref({ view: "week", date: monday, client: client.id })}
+                href={linkTo(client.id, "week", monday)}
+                scroll={false}
                 className={cn("block h-full rounded-xl bg-tint/5 p-3 hover:bg-tint/10", phase === "bezig" && "outline-2 outline-primary")}
               >
                 <span className="flex items-baseline justify-between gap-2 text-sm">

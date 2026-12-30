@@ -4,14 +4,15 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getMemberActivity, getPlannedSessionsPerWeek } from "@/lib/data";
-import { formatDate, formatWeek, relativeDays, todayISO } from "@/lib/dates";
+import { addDays, formatDate, formatWeek, relativeDays, startOfWeek, todayISO } from "@/lib/dates";
+import { followupHref } from "@/lib/followup";
 import { clientFlags, INACTIVE_AFTER_DAYS, type ClientFlags } from "@/lib/flags";
 import type { MemberActivity } from "@/lib/types";
 import { Badge, Card, PageHeader, Section, Stat } from "@/components/ui/layout";
 import { RATING_LABELS, RatingBadge } from "@/components/rating";
-import { CalendarCheckIcon } from "lucide-react";
-import { ButtonLink } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
+import { loadClient } from "./opvolging/load";
+import { WeekView } from "./opvolging/views";
 import { InviteCode } from "./invite-code";
 
 export default async function TrainerOverview() {
@@ -25,21 +26,15 @@ export default async function TrainerOverview() {
     .map((client) => ({ client, flags: clientFlags(client, today) }))
     .sort((a, b) => Number(b.flags.needsAttention) - Number(a.flags.needsAttention) || a.client.full_name.localeCompare(b.client.full_name));
 
+  const monday = startOfWeek(today);
+  const week = await Promise.all(clients.map(({ client }) => loadClient(client, { from: monday, until: addDays(monday, 6) })));
+
   const attention = clients.filter((c) => c.flags.needsAttention).length;
   const trainedThisWeek = clients.filter((c) => c.client.workouts_this_week > 0).length;
 
   return (
     <>
-      <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title="Cliënten"
-        actions={
-          clients.length > 0 && (
-            <ButtonLink href="/trainer/opvolging">
-              <CalendarCheckIcon aria-hidden="true" />
-              Dag, week en blok opvolgen
-            </ButtonLink>
-          )
-        }
-      />
+      <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title="Cliënten" />
 
       {clients.length === 0 ? (
         // Enkel nu groot in beeld: heb je cliënten, dan vind je de code bij Instellingen.
@@ -129,6 +124,18 @@ export default async function TrainerOverview() {
                 </li>
               ))}
             </ul>
+          </Section>
+
+          {/* Meteen zichtbaar, zonder klik: wie trainde welke dag van deze week. */}
+          <Section
+            title="Deze week, dag per dag"
+            action={
+              <Link href="/trainer/opvolging?weergave=week" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
+                Andere weken en blokken →
+              </Link>
+            }
+          >
+            <WeekView clients={week} monday={monday} today={today} named linkTo={(client, view, date) => followupHref({ client, view, date })} />
           </Section>
 
           <Section title="Samenvatting">

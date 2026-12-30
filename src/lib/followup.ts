@@ -18,16 +18,17 @@ export type FollowupQuery = { view: View; date: string; client: string | null };
 export function parseFollowup(params: Record<string, string | string[] | undefined>, today: string): FollowupQuery {
   const text = (key: string) => (typeof params[key] === "string" ? params[key] : "");
   return {
-    view: VIEWS.find((view) => view.value === text("weergave"))?.value ?? "dag",
+    view: VIEWS.find((view) => view.value === text("weergave"))?.value ?? "week",
     date: isValidISODate(text("datum")) ? text("datum") : today,
     client: text("client") || null,
   };
 }
 
-export function followupHref({ view, date, client }: FollowupQuery): string {
+/** base: de opvolgpagina zelf, of de pagina van één cliënt (dan staat de cliënt al in het pad). */
+export function followupHref({ view, date, client }: FollowupQuery, base = "/trainer/opvolging"): string {
   const params = new URLSearchParams({ weergave: view, datum: date });
   if (client) params.set("client", client);
-  return `/trainer/opvolging?${params}`;
+  return `${base}?${params}`;
 }
 
 /** De zeven dagen vanaf een maandag. */
