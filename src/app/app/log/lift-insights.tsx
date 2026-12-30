@@ -34,7 +34,7 @@ export function SuggestionLine({ suggestion, exerciseName, onFill }: { suggestio
         type="button"
         onClick={onFill}
         aria-label={`Voorstel van ${formatNumber(suggestion.weight, 2)} kg invullen bij ${exerciseName}`}
-        className="min-h-9 rounded-md border border-chalk/40 px-2 text-xs font-semibold hover:border-chalk hover:bg-chalk/10"
+        className="min-h-11 rounded-md border border-chalk/40 px-2 text-xs font-semibold hover:border-chalk hover:bg-chalk/10"
       >
         Invullen
       </button>
@@ -56,7 +56,7 @@ export function PlatesLine({ weight }: { weight: number }) {
         <span className="font-semibold tabular-nums text-chalk">{result.plates.map((plate) => formatNumber(plate, 2)).join(" · ")}</span>
       )}
       {result && result.rest > 0 && <span> (+ {formatNumber(result.rest, 2)} kg past niet met schijven)</span>}
-      <span className="text-chalk/50"> · stang {BAR_WEIGHT} kg</span>
+      <span className="text-chalk/60"> · stang {BAR_WEIGHT} kg</span>
     </p>
   );
 }
@@ -94,7 +94,7 @@ export function TargetPicker({
       <span className="text-chalk/60">Doel</span>
       <select
         aria-label={`Aantal reps voor het voorstel bij ${exerciseName}`}
-        className="min-h-9 rounded-md border border-chalk/30 px-1 tabular-nums"
+        className="min-h-11 rounded-md border border-chalk/30 px-1 tabular-nums"
         value={reps}
         onChange={(event) => onChange(Number(event.target.value), rpe)}
       >
@@ -107,7 +107,7 @@ export function TargetPicker({
       <span className="text-chalk/60">reps @ RPE</span>
       <select
         aria-label={`RPE voor het voorstel bij ${exerciseName}`}
-        className="min-h-9 rounded-md border border-chalk/30 px-1 tabular-nums"
+        className="min-h-11 rounded-md border border-chalk/30 px-1 tabular-nums"
         value={rpe}
         onChange={(event) => onChange(reps, Number(event.target.value))}
       >

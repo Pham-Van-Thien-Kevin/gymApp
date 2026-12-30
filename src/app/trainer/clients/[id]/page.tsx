@@ -52,7 +52,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
 
   return (
     <>
-      <Link href="/trainer" className="mb-4 inline-flex min-h-10 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+      <Link href="/trainer" className="mb-4 inline-flex min-h-11 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
         ← Alle cliënten
       </Link>
       <PageHeader
@@ -130,7 +130,7 @@ async function OverviewTab({ id, base }: { id: string; base: string }) {
         title="Laatste trainingen"
         action={
           recent.total > recent.items.length && (
-            <Link href={`${base}?tab=historiek`} className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4">
+            <Link href={`${base}?tab=historiek`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
               Alle {recent.total} →
             </Link>
           )
@@ -145,7 +145,7 @@ async function OverviewTab({ id, base }: { id: string; base: string }) {
         title="Laatste check-ins"
         className="xl:col-span-2"
         action={
-          <Link href={`${base}?tab=checkins`} className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4">
+          <Link href={`${base}?tab=checkins`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
             Alle check-ins →
           </Link>
         }
@@ -269,7 +269,7 @@ async function SchemaTab({ id, trainerId }: { id: string; trainerId: string }) {
 
       <Section title="Blokken">
         {blocks.length > 0 ? (
-          <ul className="mb-4 divide-y divide-chalk/15 border-y border-chalk/15">
+          <ul className="mb-4 divide-y divide-chalk/10 rounded-xl bg-card px-4">
             {blocks.map((block) => (
               <li key={block.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
@@ -319,7 +319,7 @@ async function CheckinsTab({ id }: { id: string }) {
       </Section>
       {imports.length > 0 && (
         <Section title="Imports">
-          <ul className="divide-y divide-chalk/10 border-y border-chalk/10 text-sm">
+          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4 text-sm">
             {imports.map((batch) => (
               <li key={batch.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span className="font-semibold">{batch.sheet_tab}</span>

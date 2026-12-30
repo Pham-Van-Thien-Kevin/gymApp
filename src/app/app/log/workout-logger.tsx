@@ -494,11 +494,11 @@ export function WorkoutLogger(props: Props) {
                   {/* Houd de naam ingedrukt om je stats van deze oefening te zien. */}
                   <HoldForStats popoverId={`stats-${exercise.key}`} label={`Stats van ${exercise.name} (ingedrukt houden)`}>
                     <h2 className="text-xl font-bold">
-                      <span className="mr-2 text-chalk/40 tabular-nums">{index + 1}</span>
+                      <span className="mr-2 text-chalk/60 tabular-nums">{index + 1}</span>
                       {exercise.name}
                       {exercise.optional && <span className="ml-2 text-sm font-normal text-chalk/60">optioneel</span>}
                     </h2>
-                    <p className="text-xs text-chalk/50">Ingedrukt houden voor je stats</p>
+                    <p className="text-xs text-chalk/60">Ingedrukt houden voor je stats</p>
                   </HoldForStats>
                   {!exercise.customTarget && (exercise.targetSets || exercise.targetReps || exercise.targetIntensity) && (
                     <p className="mt-1 text-sm">

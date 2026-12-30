@@ -29,7 +29,7 @@ function PagerLink({ workout, href, direction }: { workout: AdjacentWorkout; hre
       href={href}
       rel={older ? "prev" : "next"}
       className={
-        "flex min-h-16 min-w-0 flex-col justify-center rounded-xl border border-chalk/15 px-4 py-3 hover:border-chalk/40 hover:bg-chalk/5 " +
+        "flex min-h-16 min-w-0 flex-col justify-center rounded-xl bg-card px-4 py-3 hover:bg-card-hover " +
         (older ? "items-start text-left" : "items-end text-right")
       }
     >

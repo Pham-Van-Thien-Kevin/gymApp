@@ -4,6 +4,7 @@
 import { useActionState, useState } from "react";
 import { signUp } from "../actions";
 import { Field, FormMessage } from "@/components/ui/form";
+import { SEGMENT, SEGMENTS } from "@/components/ui/segments";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { cn } from "@/lib/cn";
 
@@ -19,14 +20,11 @@ export function RegisterForm() {
     <form action={formAction} className="flex flex-col gap-5">
       <fieldset>
         <legend className="label">Ik ben</legend>
-        <div className="grid overflow-hidden rounded-lg grid-cols-2 border border-chalk/30">
+        <div className={cn(SEGMENTS, "grid-cols-2")}>
           {(["member", "trainer"] as const).map((option) => (
             <label
               key={option}
-              className={cn(
-                "flex min-h-12 cursor-pointer items-center justify-center font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary",
-                role === option ? "bg-primary text-on-primary" : "text-chalk/80 hover:bg-chalk/10",
-              )}
+              className={SEGMENT}
             >
               <input
                 type="radio"

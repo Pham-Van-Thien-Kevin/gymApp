@@ -24,12 +24,12 @@
   /* Wis het standaardpalet: alleen onze eigen kleuren bestaan nog. Een class als
      `bg-red-500` doet dan gewoon niets, zo kan er geen andere kleur insluipen. */
   --color-*: initial;
-  --color-ink: #0f0f0f;
-  --color-card: #1a1a1a;
-  --color-card-hover: #242424;
-  --color-chalk: #ecece4;
-  --color-primary: #d7ff3a;
-  --color-on-primary: #0f0f0f;
+  --color-ink: #0e1116;
+  --color-card: #181d25;
+  --color-card-hover: #212834;
+  --color-chalk: #f1f3f6;
+  --color-primary: #6c9bff;
+  --color-on-primary: #0b1020;
   --color-danger: #ff7b7b;
   --color-scrim: #000000;
 
@@ -83,11 +83,11 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --color-ink: #f6f6f1;
+    --color-ink: #f5f7fa;
     --color-card: #ffffff;
-    --color-card-hover: #ecece6;
-    --color-chalk: #141414;
-    --color-primary: #4d6b00;
+    --color-card-hover: #ebeff5;
+    --color-chalk: #14181f;
+    --color-primary: #2456d6;
     --color-on-primary: #ffffff;
     --color-danger: #c62f2f;
     --color-lift-squat: #5f7a00;
@@ -97,11 +97,11 @@
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-ink: #f6f6f1;
+  --color-ink: #f5f7fa;
   --color-card: #ffffff;
-  --color-card-hover: #ecece6;
-  --color-chalk: #141414;
-  --color-primary: #4d6b00;
+  --color-card-hover: #ebeff5;
+  --color-chalk: #14181f;
+  --color-primary: #2456d6;
   --color-on-primary: #ffffff;
   --color-danger: #c62f2f;
   --color-lift-squat: #5f7a00;
@@ -205,9 +205,13 @@
 @layer components {
   /* Eén stijl voor alle formuliervelden, zodat elke pagina er hetzelfde uitziet. */
   .field {
-    @apply block min-h-12 w-full rounded-lg border border-chalk/25 px-3 py-2 text-base outline-none transition-colors;
+    @apply block min-h-12 w-full rounded-lg border border-input bg-ink px-3 py-2 text-base outline-none transition-colors;
     /* Het veld waarin je typt krijgt een accentrand: het enige accent in een formulier. */
     @apply hover:border-chalk/50 focus-visible:border-primary;
+  }
+  /* Een veld met een fout: rode rand, samen met de tekst eronder. */
+  .field[aria-invalid="true"] {
+    @apply border-danger;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-chalk/70;

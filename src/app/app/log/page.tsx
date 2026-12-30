@@ -161,7 +161,7 @@ function ChoosePlanned({ sessions }: { sessions: WorkoutListItem[] }) {
               className={
                 index === 0
                   ? "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-primary px-5 font-semibold text-on-primary"
-                  : "flex min-h-16 items-center justify-between gap-4 rounded-xl border border-chalk/20 px-5 font-semibold hover:border-chalk"
+                  : "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-card px-5 font-semibold hover:bg-card-hover"
               }
             >
               <span>{session.title ?? "Training"}</span>
@@ -199,7 +199,7 @@ function ChooseSession({ programName, days, nextId }: { programName: string; day
               className={
                 day.id === nextId
                   ? "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-primary px-5 font-semibold text-on-primary"
-                  : "flex min-h-16 items-center justify-between gap-4 rounded-xl border border-chalk/20 px-5 font-semibold hover:border-chalk"
+                  : "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-card px-5 font-semibold hover:bg-card-hover"
               }
             >
               <span>{day.name}</span>

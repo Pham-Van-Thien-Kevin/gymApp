@@ -38,7 +38,7 @@ export function ImportPreviewView({ preview, choices, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-8">
-      <section aria-labelledby="preview-title" className="rounded-xl border border-chalk/30 p-5">
+      <section aria-labelledby="preview-title" className="rounded-xl bg-card p-5">
         <h2 id="preview-title" className="text-xl font-bold">
           Voorbeeld van {preview.label}
         </h2>
@@ -83,15 +83,15 @@ export function ImportPreviewView({ preview, choices, onChange }: Props) {
             Maxima per blok en de oefeningenlijst importeren
           </label>
           <dl className="grid gap-3 text-sm sm:grid-cols-3">
-            <div className="rounded-xl border border-chalk/15 p-3">
+            <div className="rounded-xl bg-card p-3">
               <dt className="text-chalk/60">Startdatum</dt>
               <dd className="font-semibold">{workbook.info.startDate ? formatDate(workbook.info.startDate, { day: "numeric", month: "long", year: "numeric" }) : "–"}</dd>
             </div>
-            <div className="rounded-xl border border-chalk/15 p-3">
+            <div className="rounded-xl bg-card p-3">
               <dt className="text-chalk/60">Oefeningen</dt>
               <dd className="font-semibold">{workbook.info.exercises.length} in de lijst</dd>
             </div>
-            <div className="rounded-xl border border-chalk/15 p-3">
+            <div className="rounded-xl bg-card p-3">
               <dt className="text-chalk/60">Maxima</dt>
               <dd className="font-semibold">
                 {workbook.info.strengthTests.map((t) => `${t.label}: ${formatNumber((t.squat ?? 0) + (t.bench ?? 0) + (t.deadlift ?? 0))} kg`).join(" · ") || "–"}
@@ -109,7 +109,7 @@ export function ImportPreviewView({ preview, choices, onChange }: Props) {
           <p className="mb-3 text-sm text-chalk/70">
             Deze namen staan niet (exact) in de bibliotheek. Koppel ze aan een bestaande oefening of maak ze nieuw aan.
           </p>
-          <ul className="divide-y divide-chalk/10 border-y border-chalk/15">
+          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
             {unknown.map((name) => {
               const choice = choices.names[name.key];
               const selectValue = choice?.kind === "existing" ? choice.exerciseId : "new";
@@ -200,7 +200,7 @@ function MonthPreview({
   onChange: (tab: { include: boolean; week1: string }) => void;
 }) {
   return (
-    <section aria-labelledby={`month-${month.tab}`} className={cn("overflow-hidden rounded-xl border border-chalk/15", !include && "opacity-60")}>
+    <section aria-labelledby={`month-${month.tab}`} className={cn("overflow-hidden rounded-xl bg-card", !include && "opacity-60")}>
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-chalk/15 p-4">
         <div>
           <label className="flex min-h-11 items-center gap-3">
@@ -240,7 +240,7 @@ function MonthPreview({
                   ` · ${formatDate(sessionDate(week1, week.number, week.sessions[0].dayOffset), { weekday: "short", day: "numeric", month: "short" })} – ${formatDate(sessionDate(week1, week.number, week.sessions.at(-1)!.dayOffset), { weekday: "short", day: "numeric", month: "short" })}`}
               </span>
               {week.checkin && <Badge>Recap</Badge>}
-              <span aria-hidden="true" className="ml-auto text-chalk/50 group-open:rotate-90">
+              <span aria-hidden="true" className="ml-auto text-chalk/60 group-open:rotate-90">
                 ›
               </span>
             </summary>
@@ -305,12 +305,12 @@ function MonthPreview({
 function ExerciseRow({ exercise, isNew }: { exercise: ParsedExercise; isNew: boolean }) {
   const first = exercise.sets[0];
   return (
-    <tr className={cn("border-t border-chalk/10", !exercise.performed && "text-chalk/50")}>
+    <tr className={cn("border-t border-chalk/10", !exercise.performed && "text-chalk/60")}>
       <th scope="row" className="py-1 pr-2 font-normal">
         {exercise.name}
         {exercise.optional && <span className="ml-1 text-chalk/60">(opt.)</span>}
         {isNew && <span className="ml-1 text-xs font-semibold">NIEUW</span>}
-        <span className="ml-1 font-mono text-xs text-chalk/40">{exercise.cell}</span>
+        <span className="ml-1 font-mono text-xs text-chalk/60">{exercise.cell}</span>
       </th>
       <td className="pr-2">
         {exercise.targetSets ?? "?"} × {exercise.targetReps ?? "?"}

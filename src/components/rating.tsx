@@ -7,7 +7,7 @@ import { RATINGS, type Rating } from "@/lib/types";
 const symbols: Record<Rating, string> = { AMAZING: "▲", NEUTRAAL: "●", BAD: "▼" };
 
 export function RatingBadge({ value, label }: { value: Rating | null; label?: string }) {
-  if (!value) return <span className="text-chalk/40">–</span>;
+  if (!value) return <span className="text-chalk/60">–</span>;
   return (
     <span
       className={cn(

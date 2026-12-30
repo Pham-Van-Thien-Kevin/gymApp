@@ -63,12 +63,12 @@ export function WorkoutList({
 
 function Rows({ workouts, hrefBase, currentBlock }: { workouts: WorkoutListItem[]; hrefBase: string; currentBlock: string | null }) {
   return (
-    <ul className="divide-y divide-chalk/15 border-y border-chalk/15">
+    <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
       {workouts.map((workout) => (
         <li key={workout.id}>
           <Link
             href={`${hrefBase}/${workout.id}`}
-            className="group flex min-h-16 items-center gap-4 py-3 hover:bg-chalk/5 sm:px-2"
+            className="group flex min-h-16 items-center gap-4 py-3"
           >
             <div className="w-14 shrink-0 text-center">
               <p className="text-2xl font-bold leading-none tabular-nums">{formatDate(workout.date, { day: "numeric" })}</p>
@@ -86,7 +86,7 @@ function Rows({ workouts, hrefBase, currentBlock }: { workouts: WorkoutListItem[
               {workout.import_batch_id && <Badge>Import</Badge>}
               {workout.feedback_count > 0 && <Badge strong>Feedback</Badge>}
             </div>
-            <span aria-hidden="true" className="text-chalk/40 group-hover:text-chalk">
+            <span aria-hidden="true" className="text-chalk/60 group-hover:text-chalk">
               →
             </span>
           </Link>

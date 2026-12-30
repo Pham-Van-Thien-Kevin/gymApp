@@ -22,7 +22,7 @@ export function MonthOverview({
   return (
     <div className="flex flex-col gap-4">
       {months.map((month) => (
-        <section key={month.tab} aria-label={monthLabel(month)} className="rounded-xl border border-chalk/15 p-4 sm:p-5">
+        <section key={month.tab} aria-label={monthLabel(month)} className="rounded-xl bg-card p-4 sm:p-5">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h3 className="font-semibold capitalize">{monthLabel(month)}</h3>
             <p className="text-sm text-chalk/60 tabular-nums">
@@ -45,10 +45,10 @@ export function MonthOverview({
               <span className="text-chalk/60">Datums van dit blok verschuiven:</span>
               {/* Gewone formulieren met een Server Action: werkt ook zonder JavaScript. */}
               <form action={shiftAction.bind(null, month.importTab, -7)}>
-                <button type="submit" className="font-semibold underline underline-offset-4">1 week eerder</button>
+                <button type="submit" className="min-h-11 font-semibold underline underline-offset-4">1 week eerder</button>
               </form>
               <form action={shiftAction.bind(null, month.importTab, 7)}>
-                <button type="submit" className="font-semibold underline underline-offset-4">1 week later</button>
+                <button type="submit" className="min-h-11 font-semibold underline underline-offset-4">1 week later</button>
               </form>
             </div>
           )}
@@ -75,8 +75,8 @@ function WeekCell({ week, href, expired }: { week: WeekSummary; href: string | n
       <p className={cn("mt-1 text-xs", open > 0 && !expired ? "font-semibold" : "text-chalk/60")}>{status}</p>
     </>
   );
-  const box = cn("block rounded-lg border p-3", open > 0 && !expired ? "border-primary" : "border-chalk/15");
-  return <li>{href ? <Link href={href} className={cn(box, "hover:border-chalk")} aria-label={`Week ${week.week}: ${week.done} van ${week.total} gedaan, ${status}`}>{content}</Link> : <div className={box}>{content}</div>}</li>;
+  const box = "block rounded-lg bg-chalk/5 p-3";
+  return <li>{href ? <Link href={href} className={cn(box, "hover:bg-chalk/10")} aria-label={`Week ${week.week}: ${week.done} van ${week.total} gedaan, ${status}`}>{content}</Link> : <div className={box}>{content}</div>}</li>;
 }
 
 const monthLabel = (month: MonthSummary) =>

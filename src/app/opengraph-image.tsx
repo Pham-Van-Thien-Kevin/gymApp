@@ -10,16 +10,16 @@ export const contentType = "image/png";
 export default function OpengraphImage() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#0f0f0f", color: "#ecece4" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#0e1116", color: "#f1f3f6" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 30, fontWeight: 700, letterSpacing: 10 }}>
-          <div style={{ width: 26, height: 26, borderRadius: 6, background: "#d7ff3a" }} />
+          <div style={{ width: 26, height: 26, borderRadius: 6, background: "#6c9bff" }} />
           {APP_NAME.toUpperCase()}
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, maxWidth: 950 }}>Train volgens schema. Zie wat je echt kan.</div>
           <div style={{ marginTop: 28, fontSize: 32, opacity: 0.7 }}>Squat · Bench · Deadlift · RPE · Coach</div>
         </div>
-        <div style={{ display: "flex", height: 14, width: 260, borderRadius: 7, background: "#d7ff3a" }} />
+        <div style={{ display: "flex", height: 14, width: 260, borderRadius: 7, background: "#6c9bff" }} />
       </div>
     ),
     size,

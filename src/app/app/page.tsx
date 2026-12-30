@@ -174,7 +174,7 @@ export default async function MemberHome() {
               )
             }
           />
-          <div className="col-span-2 rounded-xl border border-chalk/15 p-4 sm:col-span-1">
+          <div className="col-span-2 rounded-xl bg-card p-4 sm:col-span-1">
             <p className="text-sm text-chalk/60">Check-in</p>
             {checkinThisWeek ? (
               <>

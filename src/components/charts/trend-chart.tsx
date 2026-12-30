@@ -10,12 +10,12 @@ export type TrendSeries = {
   key: string;
   label: string;
   /**
-   * Met maar één kleur onderscheiden we reeksen via doorzichtigheid en het
+   * Reeksen verschillen niet enkel in kleur maar ook in
    * lijnpatroon: een SVG stroke-dasharray, bv. "6 4" (streepjes) of "1 5" (stippen).
    */
   dash?: string;
   opacity?: number;
-  /** CSS-kleur van de lijn, standaard de accentkleur. Bv. "var(--color-lift-squat)". */
+  /** CSS-kleur van de lijn, standaard de hoofdkleur. Bv. "var(--color-lift-squat)". */
   color?: string;
   /** Sleutel met een tekst per punt (bv. "140 kg × 3 @ RPE 9") die de tooltip toont in plaats van enkel het getal. */
   detailKey?: string;
@@ -23,9 +23,9 @@ export type TrendSeries = {
 
 type Point = { date: string } & Record<string, number | string | null | undefined>;
 
-// Assen, raster en labels zijn chalk (currentColor); de datalijnen hebben de accentkleur (lime of, in light mode, olijfgroen), tenzij een reeks een eigen kleur meekrijgt.
+// Assen, raster en labels zijn chalk (currentColor); de datalijnen hebben de hoofdkleur (primary), tenzij een reeks een eigen kleur meekrijgt.
 // Een CSS-variabele werkt ook als SVG-attribuut, zo blijft de kleur in globals.css staan.
-const ACCENT = "var(--color-primary)";
+const PRIMARY = "var(--color-primary)";
 
 export function TrendChart({
   data,
@@ -59,7 +59,7 @@ export function TrendChart({
                   y1="4"
                   x2="24"
                   y2="4"
-                  stroke={s.color ?? ACCENT}
+                  stroke={s.color ?? PRIMARY}
                   strokeWidth="2"
                   strokeOpacity={s.opacity ?? 1}
                   strokeDasharray={s.dash}
@@ -107,7 +107,7 @@ export function TrendChart({
                 if (!active || !payload?.length) return null;
                 const point = payload[0].payload as Point;
                 return (
-                  <div className="rounded-lg border border-chalk/40 bg-ink px-3 py-2 text-sm text-chalk">
+                  <div className="rounded-lg border bg-card px-3 py-2 text-sm text-chalk">
                     <p className="font-semibold">{formatDate(point.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p>
                     {series.map((s) => {
                       const detail = s.detailKey ? point[s.detailKey] : undefined;
@@ -129,13 +129,13 @@ export function TrendChart({
                 type="monotone"
                 dataKey={s.key}
                 name={s.label}
-                stroke={s.color ?? ACCENT}
+                stroke={s.color ?? PRIMARY}
                 strokeWidth={2}
                 strokeOpacity={s.opacity ?? 1}
                 strokeDasharray={s.dash}
                 strokeLinecap="round"
-                dot={{ r: 4, fill: "var(--color-ink)", stroke: s.color ?? ACCENT, strokeWidth: 2, strokeOpacity: s.opacity ?? 1 }}
-                activeDot={{ r: 6, fill: s.color ?? ACCENT, stroke: "var(--color-ink)", strokeWidth: 2 }}
+                dot={{ r: 4, fill: "var(--color-ink)", stroke: s.color ?? PRIMARY, strokeWidth: 2, strokeOpacity: s.opacity ?? 1 }}
+                activeDot={{ r: 6, fill: s.color ?? PRIMARY, stroke: "var(--color-ink)", strokeWidth: 2 }}
                 connectNulls
                 isAnimationActive={false}
               >

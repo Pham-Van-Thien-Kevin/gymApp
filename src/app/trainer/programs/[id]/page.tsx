@@ -78,7 +78,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
         <div className="min-w-0">
           <Section title="Dagen">
             {program.block_weeks !== null && (
-              <p className="-mt-2 mb-4 rounded-lg border border-primary px-3 py-2 text-sm">
+              <p className="-mt-2 mb-4 rounded-lg bg-chalk/10 px-3 py-2 text-sm">
                 Blokopbouw staat aan: voor squat, bench, deadlift en hun varianten (paused, close grip, tempo, Larsen) wordt de RPE hieronder elke week vervangen door die van de blokweek. Accessoires houden hun RPE.
               </p>
             )}
@@ -89,7 +89,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
                 </li>
               ))}
             </ol>
-            <Card className="mt-6 border-dashed">
+            <Card className="mt-6">
               <h3 className="mb-3 font-semibold">Dag toevoegen</h3>
               <ActionForm action={addDay.bind(null, id)}>
                 <div className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
@@ -115,7 +115,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
           </Section>
           <Section title="Toewijzen">
             {activeAssignments.length > 0 && (
-              <ul className="mb-4 divide-y divide-chalk/10 border-y border-chalk/10 text-sm">
+              <ul className="mb-4 divide-y divide-chalk/10 rounded-xl bg-card px-4 text-sm">
                 {activeAssignments.map((assignment) => {
                   const block = currentBlock(blockSettings, assignment.start_date, todayISO());
                   return (
@@ -221,7 +221,7 @@ function IconAction({ action, label, children }: { action: () => Promise<void>; 
         type="submit"
         aria-label={label}
         title={label}
-        className="flex size-10 items-center justify-center text-chalk/60 hover:bg-chalk/10 hover:text-chalk"
+        className="flex size-11 items-center justify-center text-chalk/60 hover:bg-chalk/10 hover:text-chalk"
       >
         <span aria-hidden="true">{children}</span>
       </button>
@@ -318,14 +318,14 @@ function ExerciseRow({ programId, row, index, total }: { programId: string; row:
   return (
     <details className="group">
       <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3">
-        <span className="w-5 text-sm text-chalk/40 tabular-nums">{index + 1}</span>
+        <span className="w-5 text-sm text-chalk/60 tabular-nums">{index + 1}</span>
         <span className="min-w-0 flex-1">
           <span className="font-medium">{row.exercise?.name ?? "Onbekende oefening"}</span>
           {row.optional && <span className="ml-2 text-sm text-chalk/60">(optioneel)</span>}
           <span className="block text-sm tabular-nums text-chalk/70 sm:inline sm:before:content-['_·_']">{formatTarget(row)}</span>
         </span>
-        <span className="text-sm text-chalk/50 group-open:hidden">Bewerken</span>
-        <span className="hidden text-sm text-chalk/50 group-open:inline">Sluiten</span>
+        <span className="text-sm text-chalk/60 group-open:hidden">Bewerken</span>
+        <span className="hidden text-sm text-chalk/60 group-open:inline">Sluiten</span>
       </summary>
       <div className="flex flex-wrap items-start gap-4 pt-2 pb-4">
         <ActionForm action={updateProgramExercise.bind(null, programId, row.id)} className="min-w-0 flex-1">

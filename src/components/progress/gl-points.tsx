@@ -4,6 +4,8 @@
 // bij het renderen (initialSex), en tonen server en browser meteen hetzelfde.
 import { useState } from "react";
 import { GL_SEX_COOKIE, glPoints, type Sex } from "@/lib/gl";
+import { SEGMENT } from "@/components/ui/segments";
+import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/stats";
 
 /** Buiten de component: een cookie schrijven is een neveneffect, geen onderdeel van het renderen. */
@@ -22,10 +24,10 @@ export function GlPoints({ total, bodyweight, initialSex }: { total: number; bod
   }
 
   return (
-    <div className="rounded-xl border border-chalk/15 p-4">
+    <div className="rounded-xl bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="whitespace-nowrap text-sm text-chalk/60">GL-punten</p>
-        <div role="radiogroup" aria-label="Categorie voor GL-punten" className="flex overflow-hidden rounded-md border border-chalk/30 text-xs font-semibold">
+        <div role="radiogroup" aria-label="Categorie voor GL-punten" className="-my-2 -mr-2 grid grid-cols-2 gap-1">
           {(["M", "V"] as const).map((option) => (
             <button
               key={option}
@@ -34,7 +36,7 @@ export function GlPoints({ total, bodyweight, initialSex }: { total: number; bod
               aria-checked={sex === option}
               aria-label={option === "M" ? "Mannen" : "Vrouwen"}
               onClick={() => choose(option)}
-              className={sex === option ? "bg-primary px-2 py-1 text-on-primary" : "px-2 py-1 text-chalk/70 hover:bg-chalk/10"}
+              className={cn(SEGMENT, "min-w-11")}
             >
               {option}
             </button>

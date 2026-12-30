@@ -14,7 +14,7 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <header className="mb-8 flex flex-col gap-4 border-b border-chalk/15 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && <p className="mb-1 text-sm font-medium uppercase tracking-widest text-chalk/60">{eyebrow}</p>}
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
@@ -51,13 +51,14 @@ export function Section({
   );
 }
 
+/** Een kaart heeft een eigen achtergrondvlak, geen rand. */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-xl border border-chalk/15 p-4 sm:p-5", className)}>{children}</div>;
+  return <div className={cn("rounded-xl bg-card p-4 sm:p-5", className)}>{children}</div>;
 }
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-chalk/15 p-4">
+    <div className="rounded-xl bg-card p-4">
       <p className="text-sm text-chalk/60">{label}</p>
       <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{value}</p>
       {hint && <p className="mt-1 text-sm text-chalk/60">{hint}</p>}
@@ -70,7 +71,8 @@ export function Badge({ children, strong = false }: { children: ReactNode; stron
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide",
-        strong ? "bg-primary text-on-primary" : "border border-chalk/40 text-chalk/80",
+        // strong = omgekeerde kleuren: valt op, maar de felle kleur blijft voor knoppen.
+        strong ? "bg-chalk text-ink" : "bg-chalk/10 text-chalk/80",
       )}
     >
       {children}
@@ -80,7 +82,7 @@ export function Badge({ children, strong = false }: { children: ReactNode; stron
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-chalk/30 p-8 text-center">
+    <div className="rounded-xl bg-card p-8 text-center">
       <p className="text-lg font-semibold">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-chalk/70">{children}</div>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}

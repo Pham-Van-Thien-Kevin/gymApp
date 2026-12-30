@@ -20,12 +20,13 @@ type Option = { id: string; name: string; count: number };
 
 const LIFT_LABEL: Record<BigThreeLift, string> = { squat: "Squat", bench: "Bench", deadlift: "Deadlift" };
 
-// Elke lift zijn eigen kleur (tokens in globals.css). De kleur hoort bij de
+// Elke lift zijn eigen kleur (tokens in globals.css) én lijnpatroon, zodat je ze
+// ook zonder kleur uit elkaar houdt. De kleur hoort bij de
 // lift, niet bij de plaats in de lijst: zonder squat-data blijft bench blauw.
-const LIFT_STYLE: Record<BigThreeLift, Pick<TrendSeries, "color">> = {
+const LIFT_STYLE: Record<BigThreeLift, Pick<TrendSeries, "color" | "dash">> = {
   squat: { color: "var(--color-lift-squat)" },
-  bench: { color: "var(--color-lift-bench)" },
-  deadlift: { color: "var(--color-lift-deadlift)" },
+  bench: { color: "var(--color-lift-bench)", dash: "7 5" },
+  deadlift: { color: "var(--color-lift-deadlift)", dash: "1 5" },
 };
 
 export async function ProgressPanel({ memberId, exerciseId }: { memberId: string; exerciseId?: string }) {

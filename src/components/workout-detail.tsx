@@ -56,7 +56,7 @@ export function WorkoutDetail({
         <Section title={feedbackTitle}>
           <ul className="flex flex-col gap-3">
             {workout.workout_feedback.map((feedback) => (
-              <li key={feedback.id} className="rounded-r-xl border-l-4 border-primary bg-chalk/5 p-4">
+              <li key={feedback.id} className="rounded-xl bg-card p-4">
                 <p className="whitespace-pre-wrap">{feedback.message}</p>
                 <div className="mt-2 flex items-center justify-between gap-2 text-sm text-chalk/60">
                   <p>
@@ -65,7 +65,7 @@ export function WorkoutDetail({
                   {deleteFeedbackAction && feedback.trainer_id === currentTrainerId && (
                     // .bind() koppelt het feedback-id aan de Server Action, zonder verborgen veld.
                     <form action={deleteFeedbackAction.bind(null, feedback.id)}>
-                      <button type="submit" className="min-h-10 px-2 underline underline-offset-4 hover:text-chalk">
+                      <button type="submit" className="min-h-11 px-2 underline underline-offset-4 hover:text-chalk">
                         Verwijderen
                       </button>
                     </form>
@@ -85,7 +85,7 @@ export function WorkoutDetail({
           <ol className="flex flex-col gap-4">
             {workout.workout_exercises.map((we) => (
               <li key={we.id}>
-                <Card className={we.performed ? undefined : "border-dashed"}>
+                <Card>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-lg font-bold">
                       {we.exercise?.name ?? "Onbekende oefening"}
@@ -143,7 +143,7 @@ export function WorkoutDetail({
 
       {workout.cardio_entries.length > 0 && (
         <Section title="Cardio">
-          <ul className="divide-y divide-chalk/10 border-y border-chalk/10">
+          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
             {workout.cardio_entries.map((entry) => (
               <li key={entry.id} className="flex justify-between py-2">
                 <span>{entry.type}</span>
@@ -165,7 +165,7 @@ export function WorkoutDetail({
 
 function SmallStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-chalk/15 p-3">
+    <div className="rounded-xl bg-card p-3">
       <p className="text-xs text-chalk/60">{label}</p>
       <p className="mt-0.5 text-xl font-bold tabular-nums">{value}</p>
     </div>

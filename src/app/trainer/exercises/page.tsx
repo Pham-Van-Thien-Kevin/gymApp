@@ -35,8 +35,8 @@ export default async function ExercisesPage({ searchParams }: PageProps<"/traine
                     href={category ? `/trainer/exercises?categorie=${category}` : "/trainer/exercises"}
                     aria-current={filter === category ? "page" : undefined}
                     className={cn(
-                      "flex min-h-10 items-center rounded-full border px-3 text-sm font-medium",
-                      filter === category ? "border-primary bg-primary text-on-primary" : "border-chalk/30 text-chalk/80 hover:border-chalk",
+                      "flex min-h-11 items-center rounded-full px-3 text-sm font-medium",
+                      filter === category ? "bg-primary text-on-primary" : "bg-chalk/10 text-chalk/80 hover:bg-chalk/20",
                     )}
                   >
                     {category ?? "Alle"}
@@ -49,7 +49,7 @@ export default async function ExercisesPage({ searchParams }: PageProps<"/traine
           {exercises.length === 0 ? (
             <EmptyState title="Geen oefeningen in deze categorie" />
           ) : (
-            <ul className="divide-y divide-chalk/10 border-y border-chalk/15">
+            <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
               {exercises.map((exercise) => (
                 <li key={exercise.id}>
                   <ExerciseItem exercise={exercise} editable={exercise.created_by === trainer.id} />
@@ -86,7 +86,7 @@ function ExerciseItem({ exercise, editable }: { exercise: Exercise; editable: bo
     return (
       <div className="flex min-h-14 items-center gap-3">
         {summary}
-        <span className="w-20 text-right text-xs text-chalk/50">{exercise.created_by ? "van cliënt" : "standaard"}</span>
+        <span className="w-20 text-right text-xs text-chalk/60">{exercise.created_by ? "van cliënt" : "standaard"}</span>
       </div>
     );
   }

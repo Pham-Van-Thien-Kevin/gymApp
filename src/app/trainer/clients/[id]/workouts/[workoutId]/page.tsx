@@ -41,7 +41,7 @@ export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/
 
   return (
     <>
-      <Link href={`/trainer/clients/${id}?tab=historiek`} className="mb-4 inline-flex min-h-10 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+      <Link href={`/trainer/clients/${id}?tab=historiek`} className="mb-4 inline-flex min-h-11 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
         ← {client.full_name}
       </Link>
       <PageHeader eyebrow={client.full_name} title={workout.title ?? "Training"} />
@@ -102,7 +102,7 @@ export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/
           }
           previous={previous}
         />
-        <details className="mt-10 rounded-xl border border-chalk/15 p-4 sm:p-5">
+        <details className="mt-10 rounded-xl bg-card p-4 sm:p-5">
           <summary className="cursor-pointer py-2 font-semibold">
             {planned ? "Naar een andere dag verplaatsen" : "Datum corrigeren"}
           </summary>

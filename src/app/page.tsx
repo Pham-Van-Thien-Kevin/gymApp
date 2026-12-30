@@ -46,7 +46,7 @@ export default function LandingPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5">
       <header className="flex h-16 items-center justify-between">
         <Brand />
-        <Link href="/login" className="text-sm font-semibold underline underline-offset-4">
+        <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
           Inloggen
         </Link>
       </header>
@@ -75,7 +75,7 @@ export default function LandingPage() {
           </h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature) => (
-              <li key={feature.title} className="rounded-xl border border-chalk/15 p-5">
+              <li key={feature.title} className="rounded-xl bg-card p-5">
                 <h3 className="font-semibold">{feature.title}</h3>
                 <p className="mt-2 text-sm text-chalk/70">{feature.text}</p>
               </li>
@@ -83,7 +83,7 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="coach-title" className="mb-16 rounded-xl bg-primary p-8 text-on-primary sm:p-12">
+        <section aria-labelledby="coach-title" className="mb-16 rounded-xl bg-card p-8 sm:p-12">
           <h2 id="coach-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
             Coach je sporters?
           </h2>
@@ -91,10 +91,7 @@ export default function LandingPage() {
             Maak een trainersaccount, deel je uitnodigingscode en je sporters verschijnen in je dashboard, met hun trainingen,
             check-ins en progressie.
           </p>
-          <Link
-            href="/register"
-            className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-on-primary px-5 font-semibold text-primary hover:opacity-90"
-          >
+          <Link href="/register" className={buttonVariants({ variant: "secondary", className: "mt-6" })}>
             Start als trainer
           </Link>
         </section>

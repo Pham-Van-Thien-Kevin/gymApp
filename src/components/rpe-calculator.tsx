@@ -3,6 +3,7 @@
 // pure state in de browser; er is geen server of database voor nodig.
 // Al het rekenwerk komt uit src/lib/rpe.ts (dezelfde functies als de logger).
 import { useState } from "react";
+import { SEGMENT, SEGMENTS } from "@/components/ui/segments";
 import { cn } from "@/lib/cn";
 import { parseDecimal } from "@/lib/parse";
 import {
@@ -43,7 +44,7 @@ export function RpeCalculator({ presets = [] }: { presets?: OneRepMaxPreset[] })
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="radiogroup" aria-label="Wat wil je berekenen?" className="grid overflow-hidden rounded-lg grid-cols-3 border border-chalk/30">
+      <div role="radiogroup" aria-label="Wat wil je berekenen?" className={cn(SEGMENTS, "grid-cols-3")}>
         {MODES.map((option) => (
           <button
             key={option.id}
@@ -51,7 +52,7 @@ export function RpeCalculator({ presets = [] }: { presets?: OneRepMaxPreset[] })
             role="radio"
             aria-checked={mode === option.id}
             onClick={() => setMode(option.id)}
-            className={cn("min-h-12 font-semibold", mode === option.id ? "bg-primary text-on-primary" : "text-chalk/80 hover:bg-chalk/10")}
+            className={SEGMENT}
           >
             {option.label}
           </button>
@@ -117,7 +118,7 @@ export function RpeCalculator({ presets = [] }: { presets?: OneRepMaxPreset[] })
       )}
 
       {/* aria-live: een schermlezer leest het nieuwe resultaat voor zodra je iets aanpast. */}
-      <section aria-live="polite" aria-label="Resultaat" className="rounded-xl border border-chalk/20 p-5">
+      <section aria-live="polite" aria-label="Resultaat" className="rounded-xl bg-card p-5">
         {mode === "load" && <LoadResult max={max} reps={reps} rpe={rpe} />}
         {mode === "max" && <MaxResult weight={load} reps={reps} rpe={rpe} />}
         {mode === "rpe" && <RpeResult max={max} weight={load} reps={reps} />}
@@ -213,10 +214,10 @@ function RpeResult({ max, weight, reps }: { max: number | null; weight: number |
   );
 }
 
-/** Alle gewichten voor dit 1RM in één oogopslag; de gekozen combinatie in lime. */
+/** Alle gewichten voor dit 1RM in één oogopslag; de gekozen combinatie gemarkeerd. */
 function LoadChart({ max, reps, rpe }: { max: number; reps: number; rpe: number }) {
   return (
-    <details className="overflow-hidden rounded-xl border border-chalk/15">
+    <details className="overflow-hidden rounded-xl bg-card">
       <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold hover:bg-chalk/5">
         Alle gewichten voor een 1RM van {formatNumber(max, 2)} kg
       </summary>

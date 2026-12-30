@@ -92,7 +92,7 @@ export default async function TrainerOverview() {
                 <li key={client.member_id}>
                   <Link
                     href={`/trainer/clients/${client.member_id}`}
-                    className={flags.needsAttention ? "block rounded-xl border-2 border-primary p-4" : "block rounded-xl border border-chalk/15 p-4"}
+                    className={flags.needsAttention ? "block rounded-xl border-2 border-primary p-4" : "block rounded-xl bg-card p-4"}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-lg font-semibold">{client.full_name}</p>
@@ -170,7 +170,7 @@ function LastCheckin({ client }: { client: MemberActivity }) {
 
 // Markering met symbool + tekst, nooit enkel kleur.
 function Flags({ flags }: { flags: ClientFlags }) {
-  if (!flags.needsAttention) return <span className="text-sm text-chalk/50">OK</span>;
+  if (!flags.needsAttention) return <span className="text-sm text-chalk/60">OK</span>;
   return (
     <span className="inline-flex flex-wrap justify-end gap-1">
       {flags.inactive && (

@@ -45,7 +45,7 @@ export function UpcomingList({
   if (rows.length === 0) return <EmptyState title="Geen komende trainingen">Geen geplande sessies uit de sheet en geen schemadagen met een vaste weekdag.</EmptyState>;
 
   return (
-    <ul className="divide-y divide-chalk/15 border-y border-chalk/15">
+    <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
       {rows.map((row) => {
         const content = (
           <>
@@ -67,14 +67,14 @@ export function UpcomingList({
           <li key={row.key}>
             {/* Enkel een sessie uit de sheet bestaat al als training; een schemadag is nog maar een plan. */}
             {row.source === "sheet" ? (
-              <Link href={row.href} className="group flex min-h-16 items-center gap-4 py-3 hover:bg-chalk/5 sm:px-2">
+              <Link href={row.href} className="group flex min-h-16 items-center gap-4 py-3">
                 {content}
-                <span aria-hidden="true" className="text-chalk/40 group-hover:text-chalk">
+                <span aria-hidden="true" className="text-chalk/60 group-hover:text-chalk">
                   →
                 </span>
               </Link>
             ) : (
-              <div className="flex min-h-16 items-center gap-4 py-3 sm:px-2">{content}</div>
+              <div className="flex min-h-16 items-center gap-4 py-3">{content}</div>
             )}
           </li>
         );

@@ -96,11 +96,10 @@ export function TextareaField({ label, name, error, id, className, ...props }: T
   );
 }
 
-// Er is geen rood in het palet, dus een fout kan niet "rood" zijn. Daarom: een icoon, een
-// duidelijk woord en een dikke rand. Kleur is nooit de enige drager van betekenis.
+// Rood én een kruisje én een duidelijke zin: kleur is nooit de enige drager van betekenis.
 function FieldError({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <p id={id} className="mt-1 text-sm font-semibold">
+    <p id={id} className="mt-1 text-sm font-semibold text-danger">
       <span aria-hidden="true">✕ </span>
       {children}
     </p>
@@ -114,8 +113,8 @@ export function FormMessage({ state }: { state: ActionState }) {
     <p
       role={isError ? "alert" : "status"}
       className={cn(
-        "rounded-lg border px-3 py-2 text-sm",
-        isError ? "border-2 border-primary font-semibold" : "border-chalk/30 bg-chalk/5",
+        "rounded-lg px-3 py-2 text-sm",
+        isError ? "bg-danger/10 font-semibold text-danger" : "bg-chalk/10",
       )}
     >
       <span aria-hidden="true">{isError ? "✕ " : "✓ "}</span>

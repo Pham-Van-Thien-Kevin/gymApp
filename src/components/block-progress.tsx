@@ -1,5 +1,5 @@
 // Server Component: waar zit je in het blok? Elke week met haar RPE, de week
-// van vandaag in de accentkleur. Gebruikt op het schema (sporter) en bij de
+// van vandaag ingekleurd. Gebruikt op het schema (sporter) en bij de
 // cliënt (trainer).
 import { blockRpe, formatRpeTarget } from "@/lib/program";
 import { cn } from "@/lib/cn";
@@ -10,13 +10,13 @@ export function BlockProgress({ assignment }: { assignment: ActiveAssignment }) 
   if (!block) return null;
   const settings = { block_weeks: Number(program.block_weeks), rpe_start: Number(program.rpe_start), rpe_end: Number(program.rpe_end) };
   return (
-    <section aria-label="Blokopbouw" className="mb-6 rounded-xl border border-chalk/15 p-4">
+    <section aria-label="Blokopbouw" className="mb-6 rounded-xl bg-card p-4">
       <p className="font-semibold">
         {block.finished ? (
           <>Blok voltooid · vraag je trainer om een nieuw schema</>
         ) : (
           <>
-            Week {block.week} van {block.weeks} · deze week <span className="text-primary">RPE {formatRpeTarget(block.rpe)}</span>
+            Week {block.week} van {block.weeks} · deze week <span>RPE {formatRpeTarget(block.rpe)}</span>
           </>
         )}
       </p>
@@ -28,8 +28,8 @@ export function BlockProgress({ assignment }: { assignment: ActiveAssignment }) 
               key={week}
               aria-current={current ? "step" : undefined}
               className={cn(
-                "rounded-lg border px-2 py-2 text-center text-sm tabular-nums",
-                current ? "border-primary bg-primary font-semibold text-on-primary" : week < block.week || block.finished ? "border-chalk/15 text-chalk/50" : "border-chalk/15",
+                "rounded-lg px-1 py-2 text-center text-sm tabular-nums",
+                current ? "bg-primary font-semibold text-on-primary" : week < block.week || block.finished ? "bg-chalk/5 text-chalk/60" : "bg-chalk/10",
               )}
             >
               <span className="block text-xs">W{week}</span>

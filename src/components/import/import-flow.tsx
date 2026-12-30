@@ -2,10 +2,10 @@
 // Client Component: de import is een stappenplan met state in de browser
 // (gekozen bestand, preview, aangepaste datums). Het zware werk (downloaden,
 // parsen, opslaan) gebeurt in Server Actions.
-import Link from "next/link";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form";
+import { SEGMENT, SEGMENTS } from "@/components/ui/segments";
 import { cn } from "@/lib/cn";
 import { confirmImport, previewImport, type ImportPreview } from "@/lib/import/actions";
 import type { ImportChoices } from "@/lib/import/matching";
@@ -76,7 +76,7 @@ export function ImportFlow({
 
   if (summary) {
     return (
-      <div role="status" className="border-2 border-primary p-6">
+      <div role="status" className="rounded-xl bg-card p-6">
         <p className="text-sm font-semibold uppercase tracking-widest">✓ Import voltooid</p>
         <p className="mt-2 text-2xl font-bold">
           {summary.workouts} trainingen, {summary.sets} sets geïmporteerd
@@ -85,9 +85,9 @@ export function ImportFlow({
           {summary.checkins} check-ins · {summary.strength_tests} maxima · {summary.new_exercises} nieuwe oefeningen
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link href={historyHref} className="inline-flex min-h-12 items-center rounded-lg bg-primary px-5 font-semibold text-on-primary">
+          <ButtonLink href={historyHref}>
             Bekijk de trainingen
-          </Link>
+          </ButtonLink>
           <Button variant="ghost" onClick={reset}>
             Nog een import
           </Button>
@@ -120,7 +120,7 @@ export function ImportFlow({
 
   return (
     <div className="flex flex-col gap-6">
-      <div role="radiogroup" aria-label="Bron" className="grid overflow-hidden rounded-lg grid-cols-2 border border-chalk/30">
+      <div role="radiogroup" aria-label="Bron" className={cn(SEGMENTS, "grid-cols-2")}>
         {(["link", "upload"] as const).map((option) => (
           <button
             key={option}
@@ -128,7 +128,7 @@ export function ImportFlow({
             role="radio"
             aria-checked={mode === option}
             onClick={() => setMode(option)}
-            className={cn("min-h-12 font-semibold", mode === option ? "bg-primary text-on-primary" : "text-chalk/80 hover:bg-chalk/10")}
+            className={SEGMENT}
           >
             {option === "link" ? "Deellink plakken" : "Bestand uploaden"}
           </button>
@@ -161,7 +161,7 @@ export function ImportFlow({
             id="sheet-file"
             type="file"
             accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="field file:mr-4 file:border-0 file:bg-primary file:px-3 file:py-1 file:font-semibold file:text-on-primary"
+            className="field file:mr-4 file:border-0 file:rounded-md file:bg-chalk/10 file:px-3 file:py-1 file:font-semibold file:text-chalk"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           />
           <p className="mt-1 text-sm text-chalk/60">In Google Sheets: Bestand → Downloaden → Microsoft Excel (.xlsx).</p>

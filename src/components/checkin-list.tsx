@@ -8,7 +8,7 @@ export function CheckinList({ checkins }: { checkins: Checkin[] }) {
   if (checkins.length === 0) return <EmptyState title="Nog geen check-ins" />;
 
   return (
-    <ul className="divide-y divide-chalk/15 border-y border-chalk/15">
+    <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
       {checkins.map((checkin) => (
         <li key={checkin.id} className="py-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

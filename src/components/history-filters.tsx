@@ -45,8 +45,8 @@ export function HistoryFilters({
                   aria-current={active ? "page" : undefined}
                   scroll={false}
                   className={cn(
-                    "flex min-h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap",
-                    active ? "bg-primary text-on-primary" : "border border-chalk/30 text-chalk/80 hover:border-chalk hover:text-chalk",
+                    "flex min-h-11 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap",
+                    active ? "bg-primary text-on-primary" : "bg-chalk/10 text-chalk/80 hover:bg-chalk/20 hover:text-chalk",
                   )}
                 >
                   {option.label}
@@ -84,7 +84,7 @@ export function HistoryFilters({
             </span>
           )}
           {filtered && (
-            <Link href={historyHref(base, {}, extra)} scroll={false} className="inline-flex min-h-10 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+            <Link href={historyHref(base, {}, extra)} scroll={false} className="inline-flex min-h-11 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
               Filters wissen
             </Link>
           )}
@@ -111,7 +111,7 @@ export function HistoryPagination({
   extra?: Record<string, string>;
 }) {
   if (pages <= 1) return null;
-  const link = "flex min-h-10 items-center rounded-lg border border-chalk/40 px-3 text-sm font-semibold hover:border-chalk hover:bg-chalk/10";
+  const link = "flex min-h-11 items-center rounded-lg bg-chalk/10 px-3 text-sm font-semibold hover:bg-chalk/20";
   return (
     <nav aria-label="Paginering" className="mt-6 flex items-center justify-between gap-4">
       {page > 1 ? (
