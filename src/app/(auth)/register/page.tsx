@@ -3,7 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { RegisterForm } from "./register-form";
 
-export const metadata: Metadata = { title: "Registreren" };
+export const metadata: Metadata = {
+  title: "Gratis account maken",
+  description: "Maak een gratis Liftlog-account als powerlifter of als coach: log sets met RPE, volg je squat, bench en deadlift en werk het schema van je coach af.",
+  alternates: { canonical: "/register" },
+};
 
 export default function RegisterPage() {
   return (

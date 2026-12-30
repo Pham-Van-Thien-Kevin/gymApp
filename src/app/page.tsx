@@ -9,10 +9,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Brand } from "@/components/nav/brand";
-import { APP_NAME } from "@/lib/config";
+import { APP_DESCRIPTION, APP_NAME, SITE_URL } from "@/lib/config";
 
 // Canonical enkel hier: in de root layout zou elke pagina zeggen "ik ben de homepage".
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+// Structured data (schema.org): vertelt zoekmachines in vaste velden wat dit is,
+// namelijk een gratis webapp. Bezoekers zien dit niet.
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: APP_NAME,
+  description: APP_DESCRIPTION,
+  url: SITE_URL,
+  inLanguage: "nl",
+  applicationCategory: "HealthApplication",
+  operatingSystem: "Web",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+};
 
 const FEATURES = [
   {
@@ -44,6 +58,7 @@ const FEATURES = [
 export default function LandingPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
       <header className="flex h-16 items-center justify-between">
         <Brand />
         <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">

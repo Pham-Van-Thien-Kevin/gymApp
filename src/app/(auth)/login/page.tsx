@@ -4,7 +4,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Inloggen" };
+export const metadata: Metadata = {
+  title: "Inloggen",
+  description: "Log in op Liftlog om je training te loggen, je progressie te bekijken of je sporters op te volgen.",
+  alternates: { canonical: "/login" },
+};
 
 const errors: Record<string, string> = {
   profile: "Je profiel kon niet geladen worden. Controleer of supabase/schema.sql is uitgevoerd.",
