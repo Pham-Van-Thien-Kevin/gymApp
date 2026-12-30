@@ -3,7 +3,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { getActiveAssignment, getCheckins, getCurrentBlockTab, getProgramLoads, getWorkoutDates, getWorkoutStatuses, getWorkouts } from "@/lib/data";
+import { getActiveAssignment, getCheckins, getCurrentBlockTab, getPreviousPerformances, getWorkoutDates, getWorkoutStatuses, getWorkouts } from "@/lib/data";
+import { programWeights } from "@/lib/next-weight";
 import { addDays, formatDate, relativeDays, startOfWeek, todayISO } from "@/lib/dates";
 import { formatTarget, pickTodaysDay, weekdayLabel } from "@/lib/program";
 import { formatNumber, weeklyStreak } from "@/lib/stats";
@@ -45,7 +46,8 @@ export default async function MemberHome() {
   const checkinThisWeek = checkins[0]?.week_start === startOfWeek(today) ? checkins[0] : null;
   const firstName = profile.full_name.split(" ")[0] || "sporter";
   // Gewichten voor de training van vandaag, zodat je weet wat je laadt.
-  const loads = plan.kind === "training" ? await getProgramLoads(profile.id, plan.day.program_exercises, today) : {};
+  const todaysExercises = plan.kind === "training" ? plan.day.program_exercises : [];
+  const loads = programWeights(todaysExercises, await getPreviousPerformances(profile.id, todaysExercises.flatMap((pe) => (pe.exercise ? [pe.exercise.id] : []))));
 
   const plannedSets = plan.kind === "training" ? plan.day.program_exercises.reduce((sum, e) => sum + (e.target_sets ?? 0), 0) : 0;
   // Onder elke tegel een regel die al iets vertelt, zodat je soms niet hoeft door te klikken.

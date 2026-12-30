@@ -1,7 +1,7 @@
 // Centrale plek voor de app-naam: pas hem hier aan en hij verandert overal.
 export const APP_NAME = "Liftlog";
 export const APP_DESCRIPTION =
-  "Powerlift tracker voor sporter en coach: log je sets met RPE-voorstellen en schijvencalculator, volg je squat, bench en deadlift, en werk het schema van je coach af.";
+  "Powerlift tracker voor sporter en coach: log je sets met RPE en schijvencalculator, volg je squat, bench en deadlift, en werk het schema van je coach af.";
 
 /**
  * Publieke URL van de site, voor absolute links in metadata, sitemap en de

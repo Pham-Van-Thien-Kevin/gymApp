@@ -1,7 +1,8 @@
 // Server Component: toont het actieve schema dat de trainer toewees.
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
-import { getActiveAssignment, getProgramLoads } from "@/lib/data";
+import { getActiveAssignment, getPreviousPerformances } from "@/lib/data";
+import { programWeights } from "@/lib/next-weight";
 import { formatLongDate, todayISO } from "@/lib/dates";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
@@ -35,12 +36,9 @@ export default async function SchemaPage() {
   }
 
   const { program } = assignment;
-  // Voorgesteld gewicht per oefening, op basis van je eigen geschat 1RM.
-  const loads = await getProgramLoads(
-    profile.id,
-    program.program_days.flatMap((day) => day.program_exercises),
-    todayISO(),
-  );
+  // Gewicht per oefening, op basis van wat je vorige keer deed.
+  const exercises = program.program_days.flatMap((day) => day.program_exercises);
+  const loads = programWeights(exercises, await getPreviousPerformances(profile.id, exercises.flatMap((pe) => (pe.exercise ? [pe.exercise.id] : []))));
   return (
     <>
       <PageHeader

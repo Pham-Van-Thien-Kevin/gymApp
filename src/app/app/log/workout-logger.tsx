@@ -1,6 +1,6 @@
 "use client";
 // Client Component: dit is het meest interactieve scherm van de app. Sets
-// toevoegen, afvinken, voorstellen invullen en een concept bewaren gebeurt
+// toevoegen, afvinken en een concept bewaren gebeurt
 // allemaal in de browser. Tijdens het loggen bewaart hij automatisch een concept;
 // pas bij "Opslaan" wordt het een echte training. Hier zit de state; hoe één
 // oefening eruitziet, staat in exercise-card.tsx.
@@ -14,10 +14,11 @@ import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
 import { parseDecimal, parseInteger } from "@/lib/parse";
-import type { Exercise, LiftStats, PreviousPerformance, ProgramDay, WorkoutDetail } from "@/lib/types";
+import type { Exercise, Feedback, LiftStats, PreviousPerformance, ProgramDay, WorkoutDetail } from "@/lib/types";
 import { RpeTable } from "@/components/rpe-table";
 import { clearDraft, fetchExerciseHistory, saveDraft, saveWorkout } from "./actions";
 import { AddExercise } from "./add-exercise";
+import { CoachNote } from "./coach-note";
 import { isPrSet, repsFor, suggestionFor, toInput } from "./calculations";
 import { ExerciseCard } from "./exercise-card";
 import { FinishCard } from "./finish-card";
@@ -37,6 +38,8 @@ type Props = {
   serverDraft?: unknown;
   /** Heb je een trainer? Dan zegt de knop "naar coach sturen". */
   hasTrainer?: boolean;
+  /** De laatste training waar je coach feedback op gaf, om bij de hand te houden. */
+  lastFeedback?: { date: string; title: string | null; messages: Feedback[] } | null;
 };
 
 /** Is dit een bruikbaar concept met minstens één oefening of cardio? */
@@ -194,6 +197,11 @@ export function WorkoutLogger(props: Props) {
     if (we.exercise && we.coach_weight !== null) coachWeights[we.exercise.id] = we.coach_weight;
   }
 
+  // Notities van de coach, per oefeningkaart. Ook deze komen uit het schema en niet uit
+  // het concept: zo blijven ze staan als je zelf iets bijschrijft of later verdergaat.
+  const coachNotes: Record<string, string> = {};
+  for (const exercise of initialDraft(props).exercises) coachNotes[exercise.key] = exercise.notes;
+
   // Een niet-opgeslagen training om verder te loggen: de nieuwste van dit toestel
   // (localStorage) en de server.
   let restorable: WorkoutDraft | null = null;
@@ -282,14 +290,13 @@ export function WorkoutLogger(props: Props) {
     }
     // Na de allerlaatste set hoef je niet meer te rusten.
     setRestStart(restOff || doneSets.length + 1 >= allSets.length ? null : currentTime());
-    // Eén tik = "gedaan zoals gepland": lege velden krijgen het doel en het
-    // voorgestelde gewicht (of anders het gewicht van de vorige keer).
-    const lastWeight = previous[exercise.exerciseId]?.sets.at(-1)?.weight;
-    const fallbackWeight = suggestionFor(exercise, stats, coachWeights)?.weight ?? lastWeight;
+    // Typte je niets, dan bevestig je met de tik de grijze getallen die in de velden staan.
+    const last = previous[exercise.exerciseId];
+    const weight = suggestionFor(exercise, exercise.sets.indexOf(set), last, coachWeights)?.weight;
     updateSet(exercise.key, set.key, {
       done: true,
-      reps: repsFor(exercise, set),
-      weight: set.weight || (fallbackWeight != null ? toInput(fallbackWeight) : ""),
+      reps: repsFor(exercise, set, last),
+      weight: set.weight || (weight !== undefined ? toInput(weight) : ""),
     });
   }
 
@@ -363,7 +370,7 @@ export function WorkoutLogger(props: Props) {
         ...draft,
         exercises: draft.exercises.map((e) => ({
           ...e,
-          sets: e.sets.map((s) => (s.done || s.weight.trim() || s.rpe.trim() ? { ...s, reps: repsFor(e, s) } : s)),
+          sets: e.sets.map((s) => (s.done || s.weight.trim() || s.rpe.trim() ? { ...s, reps: repsFor(e, s, previous[e.exerciseId]) } : s)),
         })),
       };
       const result = await saveWorkout(withReps);
@@ -486,6 +493,16 @@ export function WorkoutLogger(props: Props) {
         </div>
       </details>
 
+      {props.lastFeedback && (
+        <div className="mb-3">
+          <CoachNote title={`Feedback op ${props.lastFeedback.title ?? "je training"} (${formatDate(props.lastFeedback.date)})`}>
+            {props.lastFeedback.messages.map((feedback) => (
+              <p key={feedback.id}>{feedback.message}</p>
+            ))}
+          </CoachNote>
+        </div>
+      )}
+
       <ol className="flex flex-col gap-3">
         {draft.exercises.map((exercise, index) => (
           <ExerciseCard
@@ -494,7 +511,8 @@ export function WorkoutLogger(props: Props) {
             exercise={exercise}
             previous={previous[exercise.exerciseId]}
             stats={stats[exercise.exerciseId]}
-            suggestion={suggestionFor(exercise, stats, coachWeights)}
+            suggestions={exercise.sets.map((_, i) => suggestionFor(exercise, i, previous[exercise.exerciseId], coachWeights))}
+            coachNote={coachNotes[exercise.key] ?? ""}
             onChange={(change) => updateExercise(exercise.key, change)}
             onChangeSet={(setKey, change) => updateSet(exercise.key, setKey, change)}
             onToggleDone={(set) => toggleDone(exercise, set)}

@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { formatDate } from "@/lib/dates";
 import { formatLoad, formatNumber } from "@/lib/stats";
 import type { LiftStats, PreviousPerformance } from "@/lib/types";
+import { describeSet } from "./lift-insights";
 
 /** Een gelogde set als getallen; null waar niets is ingevuld. */
 export type LoggedSet = { reps: number | null; weight: number | null; e1rm: number | null; done: boolean };
@@ -31,7 +32,6 @@ export function ExerciseStats({
   const volume = done.reduce((sum, set) => sum + (set.weight ?? 0) * (set.reps ?? 0), 0);
   const heaviest = Math.max(0, ...done.map((set) => set.weight ?? 0));
   const bestToday = Math.max(0, ...done.map((set) => set.e1rm ?? 0));
-  const reference = stats?.reference;
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -64,11 +64,9 @@ export function ExerciseStats({
               {describePrevious(previous)}
             </p>
           )}
-          {reference && (
-            <p>
-              <span className="text-chalk/60">Het voorstel rekent met je geschat 1RM: </span>
-              {formatLoad(reference.e1rm)}, het gemiddelde van je laatste trainingen (tot {formatDate(reference.date)}). Vul je bij een set je RPE in, dan stuurt
-              het voorstel mee bij.
+          {previous && (
+            <p className="text-chalk/60">
+              Klopte je RPE vorige keer met je doel, dan neem je hetzelfde gewicht. Was het zwaarder of lichter, dan past het gewicht zich aan.
             </p>
           )}
         </div>
@@ -79,9 +77,7 @@ export function ExerciseStats({
 
 /** "100×5 @8, 100×5 @8,5": alle sets van de vorige keer. */
 export function describePrevious(previous: PreviousPerformance) {
-  return previous.sets
-    .map((set) => `${set.weight !== null ? formatNumber(set.weight, 2) : "BW"}×${set.reps ?? "?"}${set.rpe !== null ? ` @${formatNumber(set.rpe)}` : ""}`)
-    .join(", ");
+  return previous.sets.map(describeSet).join(", ");
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

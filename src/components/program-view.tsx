@@ -13,7 +13,7 @@ export function ProgramView({
 }: {
   days: ProgramDay[];
   dayAction?: (day: ProgramDay) => ReactNode;
-  /** Voorgesteld gewicht per program_exercise.id (zie getProgramLoads). */
+  /** Gewicht per program_exercise.id (zie programWeights). */
   loads?: Record<string, number>;
 }) {
   if (days.length === 0) return <p className="text-chalk/60">Dit schema heeft nog geen dagen.</p>;

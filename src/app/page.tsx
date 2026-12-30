@@ -30,8 +30,8 @@ const STRUCTURED_DATA = {
 
 const FEATURES = [
   {
-    title: "Loggen met RPE-voorstellen",
-    text: "Vink je set af en je doel staat ingevuld. Het voorgestelde gewicht komt uit je geschat 1RM en de RPE-tabel, afgerond op 2,5 kg.",
+    title: "Zie wat je vorige keer deed",
+    text: "Klopte je RPE, dan neem je hetzelfde gewicht. Was het te zwaar of te licht, dan zie je meteen met hoeveel kilo je verdergaat.",
   },
   {
     title: "Schijvencalculator",
@@ -71,7 +71,7 @@ export default function LandingPage() {
           <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-primary">Powerlift tracker</p>
           <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">Train volgens schema. Zie wat je echt kan.</h1>
           <p className="mt-6 max-w-2xl text-lg text-chalk/75">
-            {APP_NAME} is het trainingslogboek voor powerlifters en hun coach: sets loggen met RPE, voorgestelde gewichten,
+            {APP_NAME} is het trainingslogboek voor powerlifters en hun coach: sets loggen met RPE, je gewichten van vorige keer,
             progressie op squat, bench en deadlift, en het schema van je trainer altijd bij de hand.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">

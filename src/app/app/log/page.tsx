@@ -21,6 +21,7 @@ import {
   getPlannedWorkouts,
   getWorkoutDetail,
   getWorkoutDraft,
+  getWorkouts,
 } from "@/lib/data";
 import { addDays, todayISO } from "@/lib/dates";
 import { isExpiredBlock } from "@/lib/blocks";
@@ -32,6 +33,13 @@ import { PageHeader } from "@/components/ui/layout";
 import { WorkoutLogger } from "./workout-logger";
 
 export const metadata: Metadata = { title: "Training loggen" };
+
+/** De feedback van je coach op je laatste training die er heeft: zo heb je die tips bij de hand. */
+async function getLastFeedback(memberId: string) {
+  const { items } = await getWorkouts(memberId, { limit: 1, filter: "feedback" });
+  const workout = items[0] ? await getWorkoutDetail(items[0].id) : null;
+  return workout && { date: workout.date, title: workout.title, messages: workout.workout_feedback };
+}
 
 export default async function LogPage({ searchParams }: PageProps<"/app/log">) {
   const profile = await requireRole("member");
@@ -78,10 +86,11 @@ export default async function LogPage({ searchParams }: PageProps<"/app/log">) {
   // Eén oefening per naam: je eigen versie (met je geschiedenis) gaat voor.
   const exercises = uniqueByName(allExercises, profile.id);
   const exerciseIds = (programDay?.program_exercises ?? []).flatMap((pe) => (pe.exercise ? [pe.exercise.id] : []));
-  const [previous, stats, serverDraft] = await Promise.all([
+  const [previous, stats, serverDraft, lastFeedback] = await Promise.all([
     getPreviousPerformances(profile.id, exerciseIds),
     getLiftStats(profile.id, exerciseIds, today),
     getWorkoutDraft(profile.id),
+    getLastFeedback(profile.id),
   ]);
 
   return (
@@ -96,6 +105,7 @@ export default async function LogPage({ searchParams }: PageProps<"/app/log">) {
       stats={stats}
       serverDraft={serverDraft}
       hasTrainer={profile.trainer_id !== null}
+      lastFeedback={lastFeedback}
     />
   );
 }
@@ -103,11 +113,12 @@ export default async function LogPage({ searchParams }: PageProps<"/app/log">) {
 /** Een geplande training uit je sheet afwerken: dezelfde logger, met de planning als startpunt. */
 async function LogPlanned({ memberId, today, planned, hasTrainer }: { memberId: string; today: string; planned: WorkoutDetail; hasTrainer: boolean }) {
   const exerciseIds = planned.workout_exercises.flatMap((we) => (we.exercise ? [we.exercise.id] : []));
-  const [allExercises, previous, stats, serverDraft] = await Promise.all([
+  const [allExercises, previous, stats, serverDraft, lastFeedback] = await Promise.all([
     getExercises(),
     getPreviousPerformances(memberId, exerciseIds),
     getLiftStats(memberId, exerciseIds, today),
     getWorkoutDraft(memberId),
+    getLastFeedback(memberId),
   ]);
 
   return (
@@ -122,6 +133,7 @@ async function LogPlanned({ memberId, today, planned, hasTrainer }: { memberId: 
       stats={stats}
       serverDraft={serverDraft}
       hasTrainer={hasTrainer}
+      lastFeedback={lastFeedback}
     />
   );
 }

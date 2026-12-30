@@ -2,7 +2,7 @@
 
 Gym-tracking webapp met twee kanten:
 
-- **Gebruikersapp** (`/app`, mobile-first) voor sporters: training van vandaag volgens het schema, trainingen loggen met doelen, vorige prestatie, **voorgesteld gewicht**, schijvencalculator, PR-meldingen, progressiegrafieken, maxima per blok, lichaamsgewicht, wekelijkse check-in, historiek met trainersfeedback en import uit Google Sheets.
+- **Gebruikersapp** (`/app`, mobile-first) voor sporters: training van vandaag volgens het schema, trainingen loggen met doelen, vorige prestatie, **gewicht van vorige keer**, schijvencalculator, PR-meldingen, progressiegrafieken, maxima per blok, lichaamsgewicht, wekelijkse check-in, historiek met trainersfeedback en import uit Google Sheets.
 - **Trainerdashboard** (`/trainer`, desktop-first) voor coaches: overzicht van alle cliënten (met markering bij 7+ dagen inactief of pijn "BAD"), cliëntdetail, schema's bouwen en toewijzen, oefeningenbibliotheek, feedback op trainingen en import voor een cliënt.
 
 De naam "Liftlog" is een voorlopige naam. Je past hem op één plek aan: [`src/lib/config.ts`](src/lib/config.ts).
@@ -37,7 +37,7 @@ De naam "Liftlog" is een voorlopige naam. Je past hem op één plek aan: [`src/l
 
 > `schema.sql` begint met het opruimen van bestaande tabellen. Opnieuw uitvoeren wist dus alle app-data. Handig tijdens development, niet in productie.
 
-**Demo-accounts uit `seed.sql`** (wachtwoord voor alle drie: `liftlog-demo`, enkel voor lokaal testen):
+**Demo-accounts uit `seed.sql`** (enkel voor lokaal testen; het wachtwoord staat bovenaan in dat bestand):
 
 | E-mail | Rol | Wat zie je |
 | --- | --- | --- |
@@ -176,10 +176,9 @@ Alles staat in [`src/lib/rpe.ts`](src/lib/rpe.ts) (pure functies, getest in [`te
 
 - **RPE-tabel**: het percentage van je 1RM per RPE (10 tot 5) en aantal reps (1 tot 12), overgenomen uit het tabblad `RPE` van de coaching-sheet. In de logger kan je de tabel openklappen, met de betekenis van elke RPE in "reps in reserve".
 - **Geschat 1RM (e1RM)**: gewicht ÷ percentage uit de tabel (100 kg × 5 @ RPE 8 → 100 / 0,81 = 123,5 kg). Zonder RPE, of buiten de tabel, valt de app terug op de Epley-formule. Dit voedt ook de progressiegrafieken.
-- **Voorgesteld gewicht**: geschat 1RM × percentage voor het doel uit het schema, afgerond op 2,5 kg, net als de rekenmachine onder de RPE-tabel in de sheet (bench 105 kg, 4 @ RPE 7 → 85 kg). Bij een bereik zoals "RPE 7-8" rekent de app met de ondergrens.
-  - Je ziet het gewicht al vooraf bij de training van vandaag (Home), in je schema en in het schema van een cliënt (trainer).
-  - In de logger zet "Invullen" het voorstel in alle lege sets; een set afvinken zonder gewicht gebruikt ook het voorstel.
-  - Bij een vrije oefening zonder doel kies je zelf "reps @ RPE" (standaard 5 @ RPE 8).
+- **Gewicht voor vandaag** ([`src/lib/next-weight.ts`](src/lib/next-weight.ts)): hetzelfde als vorige keer als je RPE klopte met je doel, of als je geen RPE noteerde. Was de RPE hoger of lager, of vraagt je schema andere reps, dan rekent de app het gewicht om met de RPE-tabel, afgerond op 2,5 kg (100 kg × 5 @ 9 met doel @ 8 → 97,5 kg). Schrijf je vandaag een andere RPE, dan schuiven je volgende sets mee.
+  - Je ziet dit gewicht ook op Home, in je schema en in het schema van een cliënt (trainer). Een gewicht van je coach gaat altijd voor.
+  - De velden blijven leeg, met het gewicht in het grijs. Vink je een set af zonder iets te typen, dan bevestig je de grijze getallen.
 - **Schijvencalculator**: voor oefeningen met materiaal "Barbell" toont de logger welke schijven je per kant legt (stang 20 kg, schijven 25 tot 1,25 kg).
 - **PR-melding**: verslaat een afgevinkte set je beste geschatte 1RM ooit, dan krijg je een "PR"-label en "Nieuw record!".
 - **RPE-calculator** (`/app/rpe` voor sporters, `/trainer/rpe` voor trainers), met drie standen:

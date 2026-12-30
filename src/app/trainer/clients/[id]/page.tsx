@@ -3,7 +3,8 @@
 // de tab nodig heeft. Elk blok hergebruikt dezelfde componenten als de
 // gebruikersapp; RLS zorgt dat de trainer enkel data van eigen cliënten krijgt.
 import Link from "next/link";
-import { getActiveAssignment, getBodyMetrics, getCheckins, getCurrentBlockTab, getImportBatches, getLoggedExercises, getPlannedWorkouts, getProgramLoads, getStrengthTests, getTrainingBlocks, getWorkouts, numericBlock } from "@/lib/data";
+import { getActiveAssignment, getBodyMetrics, getCheckins, getCurrentBlockTab, getImportBatches, getLoggedExercises, getPlannedWorkouts, getPreviousPerformances, getStrengthTests, getTrainingBlocks, getWorkouts, numericBlock } from "@/lib/data";
+import { programWeights } from "@/lib/next-weight";
 import { historyHref, parseHistoryQuery } from "@/lib/history";
 import { addDays, formatDate, formatLongDate, startOfWeek, todayISO } from "@/lib/dates";
 import { clientFlags } from "@/lib/flags";
@@ -208,11 +209,10 @@ async function SchemaTab({ id, trainerId }: { id: string; trainerId: string }) {
     supabase.from("programs").select("id, name").eq("trainer_id", trainerId).order("name"),
     getTrainingBlocks(id),
   ]);
-  // Voorgestelde gewichten op basis van de geschatte 1RM's van deze cliënt
+  // Gewichten op basis van wat deze cliënt vorige keer deed
   // (RLS laat de trainer de sets van eigen cliënten lezen).
-  const loads = assignment
-    ? await getProgramLoads(id, assignment.program.program_days.flatMap((day) => day.program_exercises), today)
-    : {};
+  const exercises = assignment?.program.program_days.flatMap((day) => day.program_exercises) ?? [];
+  const loads = programWeights(exercises, await getPreviousPerformances(id, exercises.flatMap((pe) => (pe.exercise ? [pe.exercise.id] : []))));
   // Voorstel voor het volgende blok: het nummer na het laatste, vanaf de maandag
   // na het laatste blok (of deze week als er nog geen blok is).
   const lastBlock = blocks.at(-1);

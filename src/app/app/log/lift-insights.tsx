@@ -1,38 +1,31 @@
 // Kleine presentatie-onderdelen van de logger (geen eigen state, geen hooks).
 // Ze worden gebruikt binnen de Client Component WorkoutLogger, maar hebben zelf
 // geen "use client" nodig: wat een Client Component importeert, draait mee in de browser.
-import { Button } from "@/components/ui/button";
+import type { DoneSet, NextWeight } from "@/lib/next-weight";
 import { BAR_WEIGHT, MAX_TABLE_REPS, RPE_TABLE, platesPerSide } from "@/lib/rpe";
 import { formatLoad, formatNumber } from "@/lib/stats";
 
-/** Een voorgesteld gewicht: van je coach, of berekend door de app uit je geschat 1RM. */
-export type Suggestion =
-  | { source: "coach"; weight: number }
-  | { source: "app"; weight: number; reps: number; rpe: number; /** Bijgestuurd met je sets van vandaag? */ adjusted: boolean };
+/** Het gewicht voor je volgende set: van je coach, of op basis van wat je vorige keer deed. */
+export type Suggestion = { source: "coach"; weight: number } | ({ source: "history" } & NextWeight);
 
-/**
- * Eén korte regel: "Voorstel 85 kg voor 5 @ RPE 7" of "Je coach stelt 85 kg voor",
- * met een knop om in te vullen. Waar het voorstel vandaan komt, staat bij de stats.
- */
-export function SuggestionLine({ suggestion, exerciseName, onFill }: { suggestion: Suggestion; exerciseName: string; onFill: () => void }) {
+/** "100×5 @8": één set in het kort. */
+export function describeSet(set: DoneSet) {
+  return `${set.weight !== null ? formatNumber(set.weight, 2) : "BW"}×${set.reps ?? "?"}${set.rpe !== null ? ` @${formatNumber(set.rpe)}` : ""}`;
+}
+
+/** Eén korte regel met het gewicht voor je volgende set en waarom. Er wordt niets ingevuld. */
+export function SuggestionLine({ suggestion }: { suggestion: Suggestion }) {
+  let reason = "van je coach";
+  if (suggestion.source === "history") {
+    const { same, basis } = suggestion;
+    reason = same ? "zelfde als vorige keer" : `${basis.today ? "na je set" : "vorige keer"} ${describeSet(basis)}`;
+  }
   return (
-    <div className="flex items-center justify-between gap-2">
-      <p className="min-w-0 truncate text-sm">
-        <span className="text-chalk/60">{suggestion.source === "coach" ? "Je coach stelt " : suggestion.adjusted ? "Bijgesteld " : "Voorstel "}</span>
-        <span className="font-bold tabular-nums">{formatNumber(suggestion.weight, 2)} kg</span>
-        <span className="text-chalk/60">
-          {suggestion.source === "coach" ? " voor" : ` voor ${suggestion.reps} @ RPE ${formatNumber(suggestion.rpe)}`}
-        </span>
-      </p>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={onFill}
-        aria-label={`Invullen: voorstel van ${formatNumber(suggestion.weight, 2)} kg bij ${exerciseName}`}
-      >
-        Invullen
-      </Button>
-    </div>
+    <p className="text-sm">
+      <span className="text-chalk/60">Neem </span>
+      <span className="font-bold tabular-nums">{formatNumber(suggestion.weight, 2)} kg</span>
+      <span className="text-chalk/60 tabular-nums"> · {reason}</span>
+    </p>
   );
 }
 
@@ -68,6 +61,9 @@ export function PrLine({ e1rm, previousBest }: { e1rm: number; previousBest: num
   );
 }
 
+/** De keuzes, plus je huidige waarde als die er niet bij zit (bv. 15 reps). */
+const withCurrent = (options: number[], value: number) => (options.includes(value) ? options : [...options, value]);
+
 const REP_OPTIONS = Array.from({ length: MAX_TABLE_REPS }, (_, i) => i + 1);
 const RPE_OPTIONS = Object.keys(RPE_TABLE)
   .map(Number)
@@ -89,12 +85,12 @@ export function TargetPicker({
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="text-chalk/60">Doel</span>
       <select
-        aria-label={`Aantal reps voor het voorstel bij ${exerciseName}`}
+        aria-label={`Doel: aantal reps bij ${exerciseName}`}
         className="min-h-11 min-w-14 rounded-lg border border-input bg-ink px-2 tabular-nums"
         value={reps}
         onChange={(event) => onChange(Number(event.target.value), rpe)}
       >
-        {REP_OPTIONS.map((value) => (
+        {withCurrent(REP_OPTIONS, reps).map((value) => (
           <option key={value} value={value}>
             {value}
           </option>
@@ -102,12 +98,12 @@ export function TargetPicker({
       </select>
       <span className="text-chalk/60">reps @ RPE</span>
       <select
-        aria-label={`RPE voor het voorstel bij ${exerciseName}`}
+        aria-label={`Doel: RPE bij ${exerciseName}`}
         className="min-h-11 min-w-14 rounded-lg border border-input bg-ink px-2 tabular-nums"
         value={rpe}
         onChange={(event) => onChange(reps, Number(event.target.value))}
       >
-        {RPE_OPTIONS.map((value) => (
+        {withCurrent(RPE_OPTIONS, rpe).map((value) => (
           <option key={value} value={value}>
             {formatNumber(value)}
           </option>

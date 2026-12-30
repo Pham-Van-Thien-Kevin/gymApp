@@ -4,10 +4,10 @@
 // ingeklapt onderaan. Met de pijlen ga je naar de vorige of volgende training.
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdjacentWorkouts, getLiftStats, getPreviousPerformances, getWorkoutDetail } from "@/lib/data";
+import { getAdjacentWorkouts, getPreviousPerformances, getWorkoutDetail } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
+import { nextWeight } from "@/lib/next-weight";
 import { isUuid } from "@/lib/parse";
-import { suggestFromTarget } from "@/lib/rpe";
 import { formatNumber } from "@/lib/stats";
 import { requireClient } from "@/lib/trainer";
 import { ActionForm } from "@/components/ui/action-form";
@@ -28,13 +28,12 @@ export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/
   if (!workout || workout.member_id !== id) notFound();
 
   // Enkel een geplande sessie krijgt gewichten van de coach. Als hint in elk veld:
-  // wat de app zelf zou voorstellen op basis van het geschatte 1RM van de cliënt.
+  // wat de cliënt anders ziet, op basis van de vorige keer.
   const planned = workout.status === "planned";
   const exercises = workout.workout_exercises.filter((we) => we.exercise);
   const exerciseIds = exercises.map((we) => we.exercise!.id);
-  const [stats, previous, adjacent] = await Promise.all([
-    planned ? getLiftStats(id, exerciseIds, todayISO()) : Promise.resolve({} as Awaited<ReturnType<typeof getLiftStats>>),
-    planned ? Promise.resolve({}) : getPreviousPerformances(id, exerciseIds, workout.date, workout.id),
+  const [previous, adjacent] = await Promise.all([
+    getPreviousPerformances(id, exerciseIds, planned ? undefined : workout.date, workout.id),
     // Zoals de historiek van de cliënt: tot en met vandaag.
     getAdjacentWorkouts(id, workout, { until: todayISO() }),
   ]);
@@ -49,13 +48,13 @@ export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/
         {planned && exercises.length > 0 && (
           <Card className="mb-6">
             <h2 className="font-semibold">Voorgestelde gewichten</h2>
-            <p className="mb-3 text-sm text-chalk/60">Je cliënt ziet deze gewichten in de logger. Leeg laten = de app rekent zelf een voorstel uit (grijs).</p>
+            <p className="mb-3 text-sm text-chalk/60">Je cliënt ziet deze gewichten in de logger. Leeg laten = het gewicht van de vorige keer, aangepast als de RPE niet klopte (grijs).</p>
             {/* Geen key: React 19 zet het formulier na het opslaan terug op de (nieuwe) defaultValues,
                 en zo blijft de melding "Gewichten opgeslagen" staan. */}
             <ActionForm action={setCoachWeights.bind(null, workout.id)}>
               <ul className="flex flex-col gap-3">
                 {exercises.map((we) => {
-                  const auto = suggestFromTarget(stats[we.exercise!.id]?.reference?.e1rm, we.target_reps, we.target_intensity);
+                  const auto = nextWeight(previous[we.exercise!.id], { reps: we.target_reps, rpe: we.target_intensity });
                   return (
                     <li key={we.id} className="grid grid-cols-[1fr_7rem] items-center gap-3">
                       <label htmlFor={`weight-${we.id}`} className="min-w-0">
