@@ -17,10 +17,9 @@ export const WIDGETS = {
     { id: "gewicht", label: "Lichaamsgewicht" },
   ],
   trainer: [
+    { id: "ringen", label: "Ringen" },
     { id: "vandaag", label: "Vandaag" },
-    { id: "week", label: "Deze week" },
     { id: "aandacht", label: "Aandacht nodig" },
-    { id: "checkins", label: "Check-ins" },
   ],
 } as const satisfies Record<Role, readonly { id: string; label: string }[]>;
 
@@ -77,6 +76,44 @@ export function trainerSummary(clients: ClientWeek[], today: string) {
   };
 }
 
+// --- Ringen ----------------------------------------------------------------------------
+
+export type RingValue = { id: "trainingen" | "sets" | "vandaag" | "checkin"; label: string; value: number; total: number };
+
+/** Hoe vol is de ring, van 0 tot 1? Meer dan je doel blijft gewoon een volle ring. */
+export const ringFraction = ({ value, total }: Pick<RingValue, "value" | "total">) => (total > 0 ? Math.min(1, value / total) : 0);
+
+type SetSession = { status: WorkoutStatus; workout_exercises: { target_sets: number | null; workout_sets: unknown[] }[] };
+
+/**
+ * Sets van deze week: gedaan tegenover gepland. Gepland = wat je deed plus wat er nog
+ * klaarstaat, of de sets in het schema van je trainer als dat er meer zijn.
+ */
+export function weekSets(sessions: SetSession[], schemaSets: number) {
+  const exercises = (status: WorkoutStatus) => sessions.filter((session) => session.status === status).flatMap((session) => session.workout_exercises);
+  const done = exercises("completed").reduce((sum, exercise) => sum + exercise.workout_sets.length, 0);
+  const planned = exercises("planned").reduce((sum, exercise) => sum + (exercise.target_sets ?? 0), 0);
+  return { value: done, total: Math.max(done + planned, schemaSets) };
+}
+
+/** De ringen van een sporter. Alle drie gaan over deze week en starten maandag opnieuw. */
+export function memberRings(week: { done: string[]; total: number }, sets: { value: number; total: number }, checkedIn: boolean): RingValue[] {
+  return [
+    { id: "trainingen", label: "Trainingen", value: week.done.length, total: week.total },
+    { id: "sets", label: "Sets", ...sets },
+    { id: "checkin", label: "Check-in", value: checkedIn ? 1 : 0, total: 1 },
+  ];
+}
+
+/** De ringen van een trainer: al je cliënten samen. */
+export function trainerRings(summary: ReturnType<typeof trainerSummary>, clients: number): RingValue[] {
+  return [
+    { id: "trainingen", label: "Deze week", value: summary.done, total: summary.total },
+    { id: "vandaag", label: "Vandaag", value: summary.today.filter((client) => client.done).length, total: summary.today.length },
+    { id: "checkin", label: "Check-ins", value: summary.checkins, total: clients },
+  ];
+}
+
 // --- iPhone-widget --------------------------------------------------------------------
 
 /**
@@ -84,9 +121,8 @@ export function trainerSummary(clients: ClientWeek[], today: string) {
  * het script op je iPhone moet enkel tekenen, en weet niets van schema's of rollen.
  */
 export type PhoneWidget = {
-  value: number;
-  total: number;
-  label: string;
+  /** Van buiten naar binnen. */
+  rings: RingValue[];
   title: string;
   lines: { text: string; detail: string }[];
   days: { label: string; state: "gedaan" | "gepland" | "leeg"; today: boolean }[];

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { SmartphoneIcon } from "lucide-react";
+import { cn } from "@/lib/cn";
 import type { Role } from "@/lib/roles";
 import { hiddenWidgets, widgetCookie, WIDGETS } from "@/lib/widgets";
 import { buttonVariants } from "@/components/ui/button";
@@ -34,7 +35,8 @@ export async function WidgetGrid<R extends Role>({ role, render }: { role: R; re
       {visible.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {visible.map(({ id }) => (
-            <li key={id} className="min-w-0">
+            // De ringen zijn twee vakken breed.
+            <li key={id} className={cn("min-w-0", id === "ringen" && "col-span-2")}>
               {render[id as WidgetId<R>]()}
             </li>
           ))}

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createServerClient } from "@supabase/ssr";
 import { describe, expect, it } from "vitest";
 import type { MemberActivity } from "@/lib/types";
-import { hiddenWidgets, memberWeek, phoneDays, trainerSummary, type ClientWeek, type PhoneWidget } from "@/lib/widgets";
+import { hiddenWidgets, memberRings, memberWeek, phoneDays, ringFraction, trainerRings, trainerSummary, weekSets, type ClientWeek, type PhoneWidget } from "@/lib/widgets";
 
 const today = "2026-12-30"; // woensdag
 
@@ -49,6 +49,28 @@ describe("widgets", () => {
   });
 });
 
+describe("ringen", () => {
+  it("vult nooit meer dan een volle ring, en blijft leeg zonder doel", () => {
+    expect(ringFraction({ value: 1, total: 4 })).toBe(0.25);
+    expect(ringFraction({ value: 6, total: 4 })).toBe(1);
+    expect(ringFraction({ value: 3, total: 0 })).toBe(0);
+  });
+
+  it("telt gedane sets tegenover het schema of wat er klaarstaat", () => {
+    const sessions = [
+      { status: "completed" as const, workout_exercises: [{ target_sets: 5, workout_sets: [1, 2, 3] }, { target_sets: 3, workout_sets: [1, 2] }] },
+      { status: "planned" as const, workout_exercises: [{ target_sets: 4, workout_sets: [] }, { target_sets: null, workout_sets: [] }] },
+    ];
+    expect(weekSets(sessions, 0)).toEqual({ value: 5, total: 9 });
+    expect(weekSets(sessions, 40)).toEqual({ value: 5, total: 40 });
+  });
+
+  it("maakt de ringen van een trainer", () => {
+    const rings = trainerRings({ done: 3, total: 6, checkins: 2, today: [{ id: "a", name: "An", done: true }, { id: "b", name: "Bo", done: false }], attention: [] }, 3);
+    expect(rings.map(({ value, total }) => [value, total])).toEqual([[3, 6], [1, 2], [2, 3]]);
+  });
+});
+
 // Het script draait enkel in Scriptable. Hier bootsen we die app na: genoeg om te
 // controleren wat het ophaalt, bewaart en op het scherm zet.
 describe("iPhone-script", () => {
@@ -57,17 +79,20 @@ describe("iPhone-script", () => {
     .replace("__SUPABASE_URL__", "https://project.supabase.co")
     .replace("__SUPABASE_KEY__", "publiek");
   const data: PhoneWidget = {
-    value: 2, total: 4, label: "trainingen deze week", title: "Dag 2", lines: [{ text: "Squat", detail: "3 × 5" }], days: phoneDays(today, ["2026-12-28"], []), path: "/app",
+    rings: memberRings({ done: ["2026-12-28", "2026-12-29"], total: 4 }, { value: 30, total: 60 }, false), title: "Dag 2", lines: [{ text: "Squat", detail: "3 × 5" }], days: phoneDays(today, ["2026-12-28"], []), path: "/app",
   };
 
   async function run(family: string, store: Record<string, string>, respond: (url: string) => { status: number; json: unknown }) {
     const texts: string[] = [];
+    let images = 0;
     const requests: { url: string; headers: Record<string, string> }[] = [];
     class Stack {
       addText(text: string) { texts.push(text); return { centerAlignText() {} }; }
       addStack() { return new Stack(); }
       addSpacer() {}
+      addImage() { images += 1; return {}; }
       layoutVertically() {}
+      centerAlignContent() {}
     }
     class FakeRequest {
       headers: Record<string, string> = {};
@@ -81,7 +106,14 @@ describe("iPhone-script", () => {
       }
     }
     const scriptable = {
-      Color: Object.assign(class {}, { dynamic: () => ({}) }),
+      Color: class {
+        constructor(hex: string) { if (!/^#[0-9a-f]{6}$/.test(hex)) throw new Error(`Geen kleur: ${hex}`); }
+      },
+      Size: class {},
+      Rect: class {
+        constructor(...sides: number[]) { if (sides.some((side) => !Number.isFinite(side))) throw new Error("Geen getal"); }
+      },
+      DrawContext: class { setStrokeColor() {} setLineWidth() {} strokeEllipse() {} setFillColor() {} fillEllipse() {} getImage() { return {}; } },
       Font: { boldSystemFont: () => ({}), systemFont: () => ({}) },
       Keychain: { contains: (k: string) => k in store, get: (k: string) => store[k], set: (k: string, v: string) => void (store[k] = v), remove: (k: string) => void delete store[k] },
       Data: { fromString: (text: string) => ({ toBase64String: () => Buffer.from(text).toString("base64") }) },
@@ -93,15 +125,19 @@ describe("iPhone-script", () => {
     };
     const AsyncFunction = (async () => {}).constructor as new (...args: string[]) => (...args: unknown[]) => Promise<void>;
     await new AsyncFunction(...Object.keys(scriptable), source)(...Object.values(scriptable));
-    return { texts, requests };
+    return { texts, requests, images };
   }
 
   const session = (secondsLeft: number) => JSON.stringify({ access_token: "a.b.c", refresh_token: "oud", expires_at: Math.floor(Date.now() / 1000) + secondsLeft });
 
-  it.each(["small", "medium", "large", "accessoryInline", "accessoryCircular", "accessoryRectangular"])("tekent %s", async (family) => {
+  it.each(["small", "medium", "large", "accessoryInline", "accessoryRectangular"])("tekent %s", async (family) => {
     const { texts, requests } = await run(family, { "liftlog-session": session(3000) }, () => ({ status: 200, json: data }));
     expect(texts.join("|")).toContain("2/4");
     expect(requests.map((request) => request.url)).toEqual(["https://app.test/widget-data"]);
+  });
+
+  it.each([["small", 1], ["medium", 1], ["accessoryCircular", 1], ["accessoryInline", 0]])("tekent ringen op %s: %i", async (family, count) => {
+    expect((await run(family, { "liftlog-session": session(3000) }, () => ({ status: 200, json: data }))).images).toBe(count);
   });
 
   it("maakt een cookie die de server als sessie herkent", async () => {

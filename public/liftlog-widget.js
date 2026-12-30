@@ -13,10 +13,16 @@ const KEY = "__SUPABASE_KEY__"; // de publieke sleutel, dezelfde als in de app
 const SESSION = "liftlog-session";
 const LAST_DATA = "liftlog-data";
 
-const TEXT = Color.dynamic(new Color("#14181f"), new Color("#eaeef6"));
-const MUTED = Color.dynamic(new Color("#5b6472"), new Color("#a3abba"));
-const CARD = Color.dynamic(new Color("#ffffff"), new Color("#1a2230"));
-const PRIMARY = Color.dynamic(new Color("#2456d6"), new Color("#7aa5ff"));
+// Vaste donkere kleuren, zoals de Conditie-widget van Apple.
+const TEXT = new Color("#ffffff");
+const MUTED = new Color("#aeaeb2");
+const CARD = new Color("#1c1c1e");
+// Per ring, van buiten naar binnen: begin en einde van het verloop, en de tekstkleur.
+const RINGS = [
+  { from: [224, 3, 25], to: [255, 53, 139], text: new Color("#ff375f") },
+  { from: [60, 220, 0], to: [185, 255, 0], text: new Color("#92e82a") },
+  { from: [0, 186, 226], to: [0, 255, 170], text: new Color("#1eeaef") },
+];
 
 const read = (name) => (Keychain.contains(name) ? JSON.parse(Keychain.get(name)) : null);
 const write = (name, value) => Keychain.set(name, JSON.stringify(value));
@@ -127,10 +133,60 @@ function addText(stack, text, size, { color = TEXT, bold = false, lines = 1 } = 
   return item;
 }
 
-const score = (data) => (data.total > 0 ? `${data.value}/${data.total}` : String(data.value));
+const score = ({ value, total }) => (total > 0 ? `${value}/${total}` : String(value));
 
 /** Zeven tekens voor ma t/m zo: gevuld = getraind, open = gepland, streepje = niets. */
 const weekDots = (data) => data.days.map((day) => ({ gedaan: "●", gepland: "○", leeg: "–" })[day.state]).join(" ");
+
+const hex = (rgb) => "#" + rgb.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("");
+
+/**
+ * De drie ringen als afbeelding. Scriptable kan geen boog tekenen, dus zetten we veel
+ * kleine bolletjes naast elkaar langs de cirkel. Zo zijn de uiteinden vanzelf rond en
+ * kan elk bolletje een iets andere kleur krijgen (het verloop). white: voor het toegangsscherm.
+ */
+function drawRings(rings, size, white = false) {
+  const context = new DrawContext();
+  context.size = new Size(size, size);
+  context.opaque = false;
+  context.respectScreenScale = true;
+  const thick = size * 0.11;
+  rings.forEach((ring, index) => {
+    const { from, to } = white ? { from: [255, 255, 255], to: [255, 255, 255] } : RINGS[index];
+    const radius = size * (0.43 - index * 0.12);
+    context.setStrokeColor(new Color(hex(from), 0.25));
+    context.setLineWidth(thick);
+    context.strokeEllipse(new Rect(size / 2 - radius, size / 2 - radius, radius * 2, radius * 2));
+
+    const fraction = ring.total > 0 ? Math.min(1, ring.value / ring.total) : 0;
+    if (fraction === 0) return;
+    const steps = Math.ceil(fraction * 180); // een bolletje per 2 graden
+    for (let step = 0; step <= steps; step++) {
+      const part = step / steps;
+      const angle = part * fraction * 2 * Math.PI - Math.PI / 2; // -90°: bovenaan beginnen
+      const x = size / 2 + radius * Math.cos(angle);
+      const y = size / 2 + radius * Math.sin(angle);
+      context.setFillColor(new Color(hex(from.map((start, i) => start + (to[i] - start) * part))));
+      context.fillEllipse(new Rect(x - thick / 2, y - thick / 2, thick, thick));
+    }
+  });
+  return context.getImage();
+}
+
+function addRings(stack, rings, size, white) {
+  stack.addImage(drawRings(rings, size, white)).imageSize = new Size(size, size);
+}
+
+/** Per ring een regel: "2/4 Trainingen", met het cijfer in de kleur van de ring. */
+function addScores(stack, rings, size) {
+  rings.forEach((ring, index) => {
+    const line = stack.addStack();
+    line.centerAlignContent();
+    addText(line, score(ring), size, { color: RINGS[index].text, bold: true });
+    line.addSpacer(4);
+    addText(line, ring.label, size - 2, { color: MUTED });
+  });
+}
 
 function buildWidget({ data, old }, family) {
   const widget = new ListWidget();
@@ -147,48 +203,37 @@ function buildWidget({ data, old }, family) {
 
   // Toegangsscherm: weinig plaats, en iOS kiest zelf de kleur.
   if (family === "accessoryInline") {
-    widget.addText(`${score(data)} · ${data.title}`);
+    widget.addText(`${score(data.rings[0])} · ${data.title}`);
     return widget;
   }
   if (family === "accessoryCircular") {
-    widget.addAccessoryWidgetBackground = true;
-    const text = widget.addText(score(data));
-    text.font = Font.boldSystemFont(16);
-    text.centerAlignText();
+    addRings(widget, data.rings, 58, true);
     return widget;
   }
   if (family === "accessoryRectangular") {
-    widget.addText(`${score(data)} deze week`).font = Font.boldSystemFont(14);
+    widget.addText(`${score(data.rings[0])} deze week`).font = Font.boldSystemFont(14);
     widget.addText(data.title).font = Font.systemFont(12);
     widget.addText(weekDots(data)).font = Font.systemFont(12);
     return widget;
   }
 
   widget.backgroundColor = CARD;
-  const row = widget.addStack();
-  const left = row.addStack();
-  left.layoutVertically();
-  addText(left, "LIFTLOG", 11, { color: PRIMARY, bold: true });
-  left.addSpacer(4);
-  addText(left, score(data), 32, { bold: true });
-  addText(left, data.label, 11, { color: MUTED, lines: 2 });
-  left.addSpacer();
-  addText(left, weekDots(data), 11, { color: PRIMARY });
-
   if (family === "small") {
-    left.addSpacer(4);
-    addText(left, data.title, 12, { bold: true, lines: 2 });
+    addRings(widget, data.rings, 66);
+    widget.addSpacer(6);
+    addScores(widget, data.rings, 13);
   } else {
+    const row = widget.addStack();
+    row.centerAlignContent();
+    addRings(row, data.rings, 116);
     row.addSpacer(16);
     const right = row.addStack();
     right.layoutVertically();
-    addText(right, data.title, 14, { bold: true, lines: 2 });
-    for (const line of data.lines.slice(0, family === "large" ? 4 : 3)) {
-      right.addSpacer(4);
-      addText(right, line.text, 12);
-      addText(right, line.detail, 10, { color: MUTED });
-    }
-    right.addSpacer();
+    addText(right, data.title, 14, { bold: true });
+    right.addSpacer(4);
+    addScores(right, data.rings, 14);
+    right.addSpacer(4);
+    for (const line of data.lines.slice(0, family === "large" ? 4 : 2)) addText(right, `${line.text} · ${line.detail}`, 11, { color: MUTED });
     row.addSpacer();
   }
   if (old) addText(widget, "Geen verbinding: vorige gegevens", 9, { color: MUTED });

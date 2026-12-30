@@ -1,12 +1,13 @@
 // Server Component: uitleg en voorbeeld van de iPhone-widget, gedeeld door
 // /app/widget (sporter) en /trainer/widget (trainer).
+import type { CSSProperties } from "react";
 import type { Profile } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { getPhoneWidget } from "@/lib/widget-data";
 import type { PhoneWidget } from "@/lib/widgets";
 import { Card, PageHeader, Section } from "@/components/ui/layout";
-import { Bar } from "./widget-grid";
+import { ActivityRings, ringText } from "@/components/ui/activity-rings";
 import { CopyScript } from "./copy-script";
 
 export async function PhoneWidgetPage({ profile }: { profile: Profile }) {
@@ -14,7 +15,7 @@ export async function PhoneWidgetPage({ profile }: { profile: Profile }) {
   const { url, key } = getSupabaseEnv();
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="iPhone-widget" description="Zie op je beginscherm hoe je week ervoor staat, zonder de app te openen." />
+      <PageHeader title="iPhone-widget" description="Zie op je beginscherm of je ringen al vol zijn, zonder de app te openen." />
 
       <Section title="Zo ziet het er ongeveer uit">
         <div className="flex flex-wrap gap-4">
@@ -50,35 +51,37 @@ export async function PhoneWidgetPage({ profile }: { profile: Profile }) {
   );
 }
 
-/** Voorbeeld met je eigen cijfers, in de verhouding van een kleine of middelgrote iOS-widget. */
+/**
+ * Voorbeeld met je eigen cijfers. De iPhone-widget is altijd donker, dus zetten we hier
+ * de donkere tekstkleuren, ook in light mode.
+ */
+const DARK = {
+  "--color-chalk": "#ffffff",
+  "--color-move-text": "#ff375f",
+  "--color-exercise-text": "#92e82a",
+  "--color-stand-text": "#1eeaef",
+} as CSSProperties;
+
 function Preview({ data, wide = false }: { data: PhoneWidget; wide?: boolean }) {
+  const colors = ["text-move-text", "text-exercise-text", "text-stand-text"];
+  const values = data.rings.map((ring, index) => (
+    <p key={ring.id} className="truncate text-xs leading-snug text-chalk/70">
+      <span className={cn("text-sm font-bold tabular-nums", colors[index])}>{ringText(ring)}</span> {ring.label}
+    </p>
+  ));
   return (
-    <div className={cn("flex h-40 gap-4 overflow-hidden rounded-3xl bg-card p-4", wide ? "w-full max-w-84" : "w-40")}>
-      <div className="flex w-32 shrink-0 flex-col">
-        <p className="text-xs font-bold tracking-widest text-primary">LIFTLOG</p>
-        <p className="mt-1 text-3xl font-bold tabular-nums">
-          {data.value}
-          {data.total > 0 && <span className="text-xl text-chalk/60">/{data.total}</span>}
-        </p>
-        <p className="line-clamp-2 text-xs text-chalk/60">{data.label}</p>
-        <div className="mt-auto">
-          <Bar value={data.value} total={data.total} />
-          {!wide && <p className="truncate text-xs font-semibold">{data.title}</p>}
-        </div>
+    <div style={DARK} className={cn("flex h-40 overflow-hidden rounded-3xl bg-[#1c1c1e] p-4 text-chalk", wide ? "w-full max-w-84 items-center gap-4" : "w-40 flex-col justify-between")}>
+      <ActivityRings rings={data.rings} className={wide ? "size-30" : "size-17"} />
+      <div className="min-w-0">
+        {wide && <p className="truncate text-sm font-semibold">{data.title}</p>}
+        {values}
+        {wide &&
+          data.lines.slice(0, 2).map((line, index) => (
+            <p key={index} className="truncate text-xs text-chalk/70">
+              {line.text} · {line.detail}
+            </p>
+          ))}
       </div>
-      {wide && (
-        <div className="min-w-0 flex-1 text-xs">
-          <p className="truncate text-sm font-semibold">{data.title}</p>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            {data.lines.map((line, index) => (
-              <li key={index}>
-                <span className="block truncate">{line.text}</span>
-                <span className="block truncate text-[0.6875rem] text-chalk/60">{line.detail}</span>
-              </li>
-            )).slice(0, 3)}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }

@@ -1,17 +1,20 @@
 // Server Component: haalt alle data op de server op (geen loading-spinners in
 // de browser) en stuurt kant-en-klare HTML. Er is hier geen interactiviteit.
+import { Suspense } from "react";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getActiveAssignment, getCheckins, getCurrentBlockTab, getProgramLoads, getWorkoutDates, getWorkoutStatuses, getWorkouts } from "@/lib/data";
 import { addDays, formatDate, relativeDays, startOfWeek, todayISO } from "@/lib/dates";
 import { formatTarget, pickTodaysDay, weekdayLabel } from "@/lib/program";
 import { formatNumber, weeklyStreak } from "@/lib/stats";
+import type { ProgramDay } from "@/lib/types";
+import { getMemberRings } from "@/lib/widget-data";
 import { memberWeek } from "@/lib/widgets";
 import { NAV_ITEMS } from "@/components/nav/items";
 import { FlameIcon } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Card, EmptyState, PageHeader, Section } from "@/components/ui/layout";
-import { Ring } from "@/components/ui/ring";
+import { Card, EmptyState, PageHeader, Section, Skeleton } from "@/components/ui/layout";
+import { ActivityRings, RingLegend } from "@/components/ui/activity-rings";
 import { WeekStrip } from "@/components/week-strip";
 import { MemberWidgets } from "@/components/widgets/member-widgets";
 import { WorkoutList } from "@/components/workout-list";
@@ -39,8 +42,6 @@ export default async function MemberHome() {
   const doneToday = plan.kind === "training" && recentDates.some((w) => w.date === today && w.program_day_id === plan.day.id);
   const streak = weeklyStreak(dates, today);
   const week = memberWeek(weekStatuses, assignment?.program.program_days.length ?? 0, today);
-  const thisWeek = week.done.length;
-  const plannedThisWeek = week.total;
   const checkinThisWeek = checkins[0]?.week_start === startOfWeek(today) ? checkins[0] : null;
   const firstName = profile.full_name.split(" ")[0] || "sporter";
   // Gewichten voor de training van vandaag, zodat je weet wat je laadt.
@@ -141,31 +142,16 @@ export default async function MemberHome() {
       <Section title="Deze week">
         <Card>
           <WeekStrip today={today} done={week.done} planned={week.planned} />
-          <div className="mt-4 flex items-center gap-4 border-t border-tint/10 pt-4">
-            <Ring value={plannedThisWeek > 0 ? thisWeek / plannedThisWeek : 0} className="size-16">
-              <span className="font-bold tabular-nums">
-                {thisWeek}
-                {plannedThisWeek > 0 && <span className="text-chalk/60">/{plannedThisWeek}</span>}
-              </span>
-            </Ring>
-            <p className="min-w-0 flex-1 text-sm">
-              <span className="block text-base font-semibold">
-                {plannedThisWeek === 0
-                  ? `${thisWeek} ${thisWeek === 1 ? "training" : "trainingen"}`
-                  : thisWeek >= plannedThisWeek
-                    ? "Week volledig!"
-                    : `Nog ${plannedThisWeek - thisWeek} te gaan`}
-              </span>
-              <span className="text-chalk/60">trainingen deze week</span>
-            </p>
-            <p className="flex items-center gap-2 text-sm">
-              <FlameIcon aria-hidden="true" className="size-6 text-primary" />
-              <span>
-                <span className="block text-xl leading-none font-bold tabular-nums">{streak}</span>
-                <span className="text-chalk/60">{streak === 1 ? "week op rij" : "weken op rij"}</span>
-              </span>
-            </p>
-          </div>
+          <Suspense fallback={<Skeleton className="mt-4 h-40" />}>
+            <WeekRings memberId={profile.id} week={week} schema={assignment?.program.program_days ?? []} today={today} />
+          </Suspense>
+          <p className="mt-4 flex items-center gap-2 border-t border-tint/10 pt-4 text-sm">
+            <FlameIcon aria-hidden="true" className="size-6 text-primary" />
+            <span>
+              <span className="block text-xl leading-none font-bold tabular-nums">{streak}</span>
+              <span className="text-chalk/60">{streak === 1 ? "week op rij" : "weken op rij"}</span>
+            </span>
+          </p>
         </Card>
       </Section>
 
@@ -209,5 +195,16 @@ export default async function MemberHome() {
         <WorkoutList workouts={recent.items} hrefBase="/app/history" currentBlock={currentBlock} />
       </Section>
     </>
+  );
+}
+
+/** Eigen component in <Suspense>: de sets tellen vraagt extra queries, en de rest van Home wacht daar niet op. */
+async function WeekRings({ memberId, week, schema, today }: { memberId: string; week: { done: string[]; total: number }; schema: ProgramDay[]; today: string }) {
+  const rings = await getMemberRings(memberId, week, schema, today);
+  return (
+    <div className="mt-4 flex items-center justify-between gap-4 border-t border-tint/10 pt-4">
+      <RingLegend rings={rings} />
+      <ActivityRings rings={rings} className="size-40" />
+    </div>
   );
 }
