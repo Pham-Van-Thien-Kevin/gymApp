@@ -7,8 +7,8 @@ import { getMemberActivity, getPlannedSessionsPerWeek } from "@/lib/data";
 import { formatDate, formatWeek, relativeDays, todayISO } from "@/lib/dates";
 import { clientFlags, INACTIVE_AFTER_DAYS, type ClientFlags } from "@/lib/flags";
 import type { MemberActivity } from "@/lib/types";
-import { Badge, EmptyState, PageHeader, Section, Stat } from "@/components/ui/layout";
-import { RatingBadge } from "@/components/rating";
+import { Badge, Card, PageHeader, Section, Stat } from "@/components/ui/layout";
+import { RATING_LABELS, RatingBadge } from "@/components/rating";
 import { InviteCode } from "./invite-code";
 
 export default async function TrainerOverview() {
@@ -29,27 +29,19 @@ export default async function TrainerOverview() {
     <>
       <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title="Cliënten" />
 
-      <Section>
-        <InviteCode code={trainer.invite_code ?? "------"} />
-      </Section>
-
       {clients.length === 0 ? (
-        <EmptyState title="Nog geen cliënten">
-          Geef je uitnodigingscode aan je sporters. Zodra ze die invullen, verschijnen ze hier.
-        </EmptyState>
+        // Enkel nu groot in beeld: heb je cliënten, dan vind je de code bij Instellingen.
+        <Card>
+          <h2 className="text-lg font-semibold">Nog geen cliënten</h2>
+          <p className="mt-1 mb-5 text-chalk/70">Geef je uitnodigingscode aan je sporters. Zodra ze die invullen, verschijnen ze hier.</p>
+          <InviteCode code={trainer.invite_code ?? "------"} />
+        </Card>
       ) : (
         <>
           <Section>
-            <div className="grid grid-cols-3 gap-3">
-              <Stat label="Cliënten" value={clients.length} />
-              <Stat label="Trainden deze week" value={trainedThisWeek} />
-              <Stat label="Aandacht nodig" value={attention} hint={attention ? "zie markering ▲" : "alles in orde"} />
-            </div>
-          </Section>
-
-          <Section title="Overzicht">
             {/* Desktop: tabel. Mobiel: kaartjes (een brede tabel past niet op een gsm). */}
-            <table className="hidden w-full text-left md:table">
+            <div className="hidden rounded-xl bg-card px-5 md:block">
+            <table className="w-full text-left">
               <caption className="sr-only">Cliënten met laatste training, trainingen deze week en laatste check-in</caption>
               <thead className="text-sm text-chalk/60">
                 <tr className="border-b border-chalk/15">
@@ -64,9 +56,9 @@ export default async function TrainerOverview() {
               </thead>
               <tbody>
                 {clients.map(({ client, flags }) => (
-                  <tr key={client.member_id} className={flags.needsAttention ? "border-b border-chalk/15 bg-primary/5" : "border-b border-chalk/15"}>
-                    <th scope="row" className="py-4 pr-4">
-                      <Link href={`/trainer/clients/${client.member_id}`} className="font-semibold underline-offset-4 hover:underline">
+                  <tr key={client.member_id} className="border-b border-chalk/10 last:border-0">
+                    <th scope="row" className="py-2 pr-4">
+                      <Link href={`/trainer/clients/${client.member_id}`} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
                         {client.full_name}
                       </Link>
                     </th>
@@ -86,13 +78,14 @@ export default async function TrainerOverview() {
                 ))}
               </tbody>
             </table>
+            </div>
 
             <ul className="flex flex-col gap-3 md:hidden">
               {clients.map(({ client, flags }) => (
                 <li key={client.member_id}>
                   <Link
                     href={`/trainer/clients/${client.member_id}`}
-                    className={flags.needsAttention ? "block rounded-xl border-2 border-primary p-4" : "block rounded-xl bg-card p-4"}
+                    className="block rounded-xl bg-card p-4 hover:bg-card-hover"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-lg font-semibold">{client.full_name}</p>
@@ -122,6 +115,14 @@ export default async function TrainerOverview() {
                 </li>
               ))}
             </ul>
+          </Section>
+
+          <Section title="Samenvatting">
+            <div className="grid grid-cols-3 gap-3">
+              <Stat label="Cliënten" value={clients.length} />
+              <Stat label="Trainden deze week" value={trainedThisWeek} />
+              <Stat label="Aandacht nodig" value={attention} hint={attention ? "bovenaan de lijst" : "alles in orde"} />
+            </div>
           </Section>
         </>
       )}
@@ -162,7 +163,7 @@ function LastCheckin({ client }: { client: MemberActivity }) {
   return (
     <span className="flex flex-wrap items-center gap-1.5 text-sm">
       <span className="text-chalk/70 first-letter:uppercase">{formatWeek(client.last_checkin_week)}</span>
-      <RatingBadge value={client.last_checkin_pain} label="Pijn" />
+      <RatingBadge value={client.last_checkin_pain} label="Pijn" kind="pijn" />
       {client.last_checkin_score !== null && <span className="tabular-nums text-chalk/70">· {client.last_checkin_score}/10</span>}
     </span>
   );
@@ -182,7 +183,7 @@ function Flags({ flags }: { flags: ClientFlags }) {
       {flags.pain && (
         <Badge strong>
           <span aria-hidden="true">▲</span>
-          Pijn: BAD
+          Pijn: {RATING_LABELS.pijn.BAD}
         </Badge>
       )}
     </span>

@@ -5,7 +5,6 @@
 import Link from "next/link";
 import { getActiveAssignment, getBodyMetrics, getCheckins, getCurrentBlockTab, getImportBatches, getLoggedExercises, getPlannedWorkouts, getProgramLoads, getStrengthTests, getTrainingBlocks, getWorkouts, numericBlock } from "@/lib/data";
 import { historyHref, parseHistoryQuery } from "@/lib/history";
-import { cn } from "@/lib/cn";
 import { addDays, formatDate, formatLongDate, startOfWeek, todayISO } from "@/lib/dates";
 import { clientFlags } from "@/lib/flags";
 import { upcomingProgramDays } from "@/lib/program";
@@ -18,6 +17,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Field, SelectField } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Badge, Card, PageHeader, Section } from "@/components/ui/layout";
+import { RATING_LABELS } from "@/components/rating";
 import { CheckinList } from "@/components/checkin-list";
 import { ProgramView } from "@/components/program-view";
 import { BlockProgress } from "@/components/block-progress";
@@ -27,6 +27,7 @@ import { BodyWeightPanel } from "@/components/progress/body-weight-panel";
 import { ProgressPanel } from "@/components/progress/progress-panel";
 import { StrengthTable } from "@/components/progress/strength-table";
 import { HistoryFilters, HistoryPagination } from "@/components/history-filters";
+import { ClientTabs } from "./client-tabs";
 import { assignProgram, createBlock, deleteBlock } from "../../actions";
 
 const tabs = [
@@ -60,7 +61,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
         description={
           <span className="flex flex-wrap gap-1.5">
             {flags.inactive && <Badge strong>▲ {flags.daysSinceWorkout === null ? "Nog niet getraind" : `${flags.daysSinceWorkout} dagen niet getraind`}</Badge>}
-            {flags.pain && <Badge strong>▲ Pijn/klachten: BAD</Badge>}
+            {flags.pain && <Badge strong>▲ Pijn/klachten: {RATING_LABELS.pijn.BAD}</Badge>}
             {!flags.needsAttention && <Badge>Alles in orde</Badge>}
           </span>
         }
@@ -77,32 +78,14 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
         }
       />
 
-      {/* Onder de kopbalk blijven plakken (die is 3.5rem hoog op gsm en tablet, op desktop is er geen). */}
-      <nav aria-label="Tabbladen" className="sticky top-14 z-20 -mx-4 mb-8 overflow-x-auto border-b border-chalk/15 bg-ink px-4 sm:-mx-8 sm:px-8 lg:top-0 lg:mx-0 lg:px-0">
-        <ul className="flex gap-1">
-          {tabs.map((item) => (
-            <li key={item.id}>
-              <Link
-                href={item.id === "overzicht" ? base : `${base}?tab=${item.id}`}
-                aria-current={item.id === tab ? "page" : undefined}
-                scroll={false}
-                className={cn(
-                  "flex min-h-12 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap",
-                  item.id === tab ? "border-primary text-chalk" : "border-transparent text-chalk/60 hover:text-chalk",
-                )}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {tab === "overzicht" && <OverviewTab id={id} base={base} />}
-      {tab === "historiek" && <HistoryTab id={id} base={base} query={query} />}
-      {tab === "progressie" && <ProgressTab id={id} exercise={typeof query.exercise === "string" ? query.exercise : undefined} />}
-      {tab === "schema" && <SchemaTab id={id} trainerId={trainer.id} />}
-      {tab === "checkins" && <CheckinsTab id={id} />}
+      {/* Elke tab is een eigen pagina-adres, dus delen en de terugknop werken. */}
+      <ClientTabs tabs={tabs.map(({ id: value, label }) => ({ value, label, href: value === "overzicht" ? base : `${base}?tab=${value}` }))} current={tab}>
+        {tab === "overzicht" && <OverviewTab id={id} base={base} />}
+        {tab === "historiek" && <HistoryTab id={id} base={base} query={query} />}
+        {tab === "progressie" && <ProgressTab id={id} exercise={typeof query.exercise === "string" ? query.exercise : undefined} />}
+        {tab === "schema" && <SchemaTab id={id} trainerId={trainer.id} />}
+        {tab === "checkins" && <CheckinsTab id={id} />}
+      </ClientTabs>
     </>
   );
 }
@@ -176,7 +159,7 @@ async function HistoryTab({ id, base, query }: { id: string; base: string; query
       {workouts.total === 0 && filtered ? (
         <p className="text-chalk/70">
           Geen trainingen met deze filters.{" "}
-          <Link href={historyHref(base, {}, extra)} className="font-semibold underline underline-offset-4">
+          <Link href={historyHref(base, {}, extra)} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
             Filters wissen
           </Link>
         </p>

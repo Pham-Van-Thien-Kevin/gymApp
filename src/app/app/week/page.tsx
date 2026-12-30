@@ -29,7 +29,7 @@ export default async function BlockWeekPage({ searchParams }: PageProps<"/app/we
 
   return (
     <>
-      <Link href="/app/history" className="mb-4 inline-block text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+      <Link href="/app/history" className="mb-2 inline-flex min-h-11 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
         ← Historiek
       </Link>
       <PageHeader
@@ -56,7 +56,7 @@ export default async function BlockWeekPage({ searchParams }: PageProps<"/app/we
                 </p>
               </div>
               {session.status === "completed" ? (
-                <Link href={`/app/history/${session.id}`} className="text-sm font-semibold underline underline-offset-4">
+                <Link href={`/app/history/${session.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">
                   Gedaan · bekijken
                 </Link>
               ) : expired ? (

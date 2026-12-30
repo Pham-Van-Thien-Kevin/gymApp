@@ -15,7 +15,7 @@ export default async function ClientImportPage({ params }: PageProps<"/trainer/c
 
   return (
     <>
-      <Link href={`/trainer/clients/${id}`} className="mb-4 inline-block text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+      <Link href={`/trainer/clients/${id}`} className="mb-2 inline-flex min-h-11 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
         ← {client.full_name}
       </Link>
       <PageHeader

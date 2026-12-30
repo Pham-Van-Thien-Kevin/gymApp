@@ -103,7 +103,7 @@ export default async function ClientWorkoutPage({ params }: PageProps<"/trainer/
           previous={previous}
         />
         <details className="mt-10 rounded-xl bg-card p-4 sm:p-5">
-          <summary className="cursor-pointer py-2 font-semibold">
+          <summary className="flex min-h-11 cursor-pointer items-center py-2 font-semibold">
             {planned ? "Naar een andere dag verplaatsen" : "Datum corrigeren"}
           </summary>
           <div className="mt-3">

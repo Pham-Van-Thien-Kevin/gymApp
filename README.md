@@ -12,7 +12,7 @@ De naam "Liftlog" is een voorlopige naam. Je past hem op één plek aan: [`src/l
 | Onderdeel | Keuze |
 | --- | --- |
 | Framework | Next.js 16 (App Router, Server Components, Server Actions) + React 19 + TypeScript |
-| Styling | Tailwind CSS v4, met design tokens (`ink`, `chalk`, `lime`) in [`src/app/globals.css`](src/app/globals.css) |
+| Styling | Tailwind CSS v4, met design tokens (`ink`, `card`, `chalk`, `primary`) in [`src/app/globals.css`](src/app/globals.css); shadcn/ui (op Base UI) voor menu, dialogen, tabs en meldingen; iconen van lucide-react |
 | Database en auth | Supabase (Postgres, Supabase Auth, Row Level Security) via `@supabase/ssr` |
 | Grafieken | Recharts |
 | Excel inlezen | SheetJS 0.20.3, geïnstalleerd van `cdn.sheetjs.com` (niet de verouderde npm-versie) |
@@ -150,7 +150,7 @@ src/
     auth/confirm/route.ts       Bevestigingslink uit de e-mail
     app/                        URL /app: gebruikersapp (layout controleert rol "member")
       log/                      Training loggen: logger, Server Actions
-      schema/ progress/ checkin/ history/ import/ profile/
+      schema/ progress/ checkin/ history/ import/ instellingen/
     trainer/                    URL /trainer: dashboard (layout controleert rol "trainer")
       clients/[id]/             Cliëntdetail, trainingen + feedback, import
       programs/ exercises/      Schema-editor en oefeningenbibliotheek
@@ -180,7 +180,7 @@ Alles staat in [`src/lib/rpe.ts`](src/lib/rpe.ts) (pure functies, getest in [`te
   - In de logger zet "Invullen" het voorstel in alle lege sets; een set afvinken zonder gewicht gebruikt ook het voorstel.
   - Bij een vrije oefening zonder doel kies je zelf "reps @ RPE" (standaard 5 @ RPE 8).
 - **Schijvencalculator**: voor oefeningen met materiaal "Barbell" toont de logger welke schijven je per kant legt (stang 20 kg, schijven 25 tot 1,25 kg).
-- **PR-melding**: verslaat een afgevinkte set je beste geschatte 1RM ooit, dan krijg je een lime "PR" en "Nieuw record!".
+- **PR-melding**: verslaat een afgevinkte set je beste geschatte 1RM ooit, dan krijg je een "PR"-label en "Nieuw record!".
 - **RPE-calculator** (`/app/rpe` voor sporters, `/trainer/rpe` voor trainers), met drie standen:
   - *Gewicht*: 1RM + reps + RPE → gewicht (afgerond op 2,5 kg) en schijven per kant, plus een tabel met alle gewichten voor dat 1RM. Sporters vullen hun 1RM in met één keuze uit hun eigen oefeningen.
   - *1RM*: gewicht + reps + RPE → geschat 1RM.
@@ -222,7 +222,8 @@ Extra:
 
 - **Cache Components staan uit** (`cacheComponents: false` in [`next.config.ts`](next.config.ts)). Elke pagina hangt af van de ingelogde gebruiker, dus er valt niets statisch te prerenderen. Het klassieke dynamische model is hier eenvoudiger te volgen.
 - **Tailwind v4 heeft geen `tailwind.config.js`**: de configuratie (en dus de kleurtokens) staat in CSS onder `@theme`. Het standaardpalet is gewist, zodat er geen andere kleuren kunnen insluipen.
-- **Drie kleuren in plaats van exact twee.** Met lime als tekstkleur overal was het geheel te fel. Daarom kwam er een neutraal gebroken wit bij (`chalk`, `#ECECE4`) voor tekst en 1px-lijnen. Lime (`#D7FF3A`) is nu enkel nog een accent: primaire knoppen, de actieve tab, markeringen ("aandacht nodig", pijn "BAD"), afgevinkte sets, persoonlijke records, focus en de lijnen in grafieken. Variatie gebeurt nog altijd via opacity, nooit via extra tinten.
+- **Eén kleursysteem, licht en donker.** Kaarten vallen op door hun eigen vlak (`card` op `ink`), niet door een rand. `primary` (blauw) is enkel voor de hoofdknop en de actieve keuze, `danger` voor verwijderen. De kleurnamen van shadcn/ui verwijzen naar dezelfde tokens. Betekenis zit nooit enkel in kleur: er staat altijd tekst, een symbool of een ander lijnpatroon bij.
+- **Andere tekst dan in de database.** De check-in bewaart `AMAZING`, `NEUTRAAL` en `BAD` (net als de sheet en de export). Op het scherm staat "Goed/Neutraal/Slecht", en bij pijn "Geen/Beetje/Veel". De vertaling staat in `src/components/rating.tsx`.
 - **`proxy.ts` in plaats van `middleware.ts`**: zo heet het bestand sinds Next.js 16.
 - **Extra kolommen** die de echte sheet nodig had: `workouts.status` (gepland/uitgevoerd), `workout_exercises.performed`, en in `weekly_checkins` ook `overall_feeling`, `sessions_done` en `raw`.
 - **De oefeningen uit de Info-tab staan in `schema.sql`, niet in `seed.sql`.** Zo krijgt ook een online installatie zonder demodata meteen een bruikbare bibliotheek.

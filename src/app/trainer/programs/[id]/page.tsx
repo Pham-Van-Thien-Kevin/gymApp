@@ -3,6 +3,7 @@
 // (revalidatePath). Zo is er geen client-state die uit sync kan raken.
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Trash2Icon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getExercises, getMemberActivity, sortProgramDays } from "@/lib/data";
@@ -12,6 +13,7 @@ import { currentBlock, formatRpeTarget, formatTarget } from "@/lib/program";
 import { createClient } from "@/lib/supabase/server";
 import type { Exercise, ProgramDay, ProgramExercise } from "@/lib/types";
 import { groupByCategory, uniqueByName } from "@/lib/exercises";
+import { ConfirmAction } from "@/components/ui/confirm-dialog";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, SelectField, TextareaField } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -69,7 +71,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
 
   return (
     <>
-      <Link href="/trainer/programs" className="mb-4 inline-block text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+      <Link href="/trainer/programs" className="mb-2 inline-flex min-h-11 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
         ← Alle schema&apos;s
       </Link>
       <PageHeader title={program.name} description={program.description} />
@@ -121,7 +123,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
                   return (
                     <li key={assignment.id} className="py-3">
                       <div className="flex justify-between gap-2">
-                        <Link href={`/trainer/clients/${assignment.member_id}`} className="font-semibold hover:underline">
+                        <Link href={`/trainer/clients/${assignment.member_id}`} className="inline-flex min-h-11 items-center font-semibold hover:underline">
                           {myClients.find((client) => client.member_id === assignment.member_id)?.full_name ?? "Cliënt"}
                         </Link>
                         <span className="text-chalk/60">sinds {formatLongDate(assignment.start_date)}</span>
@@ -213,7 +215,7 @@ function WeekdaySelect({ name, defaultValue }: { name: string; defaultValue?: nu
   );
 }
 
-/** Kleine vierkante knop die een gebonden Server Action uitvoert (↑ ↓ ✕). */
+/** Kleine vierkante knop die een gebonden Server Action uitvoert (↑ ↓). */
 function IconAction({ action, label, children }: { action: () => Promise<void>; label: string; children: string }) {
   return (
     <form action={action}>
@@ -221,11 +223,26 @@ function IconAction({ action, label, children }: { action: () => Promise<void>; 
         type="submit"
         aria-label={label}
         title={label}
-        className="flex size-11 items-center justify-center text-chalk/60 hover:bg-chalk/10 hover:text-chalk"
+        className="flex size-11 items-center justify-center rounded-lg text-chalk/60 hover:bg-chalk/10 hover:text-chalk"
       >
         <span aria-hidden="true">{children}</span>
       </button>
     </form>
+  );
+}
+
+/** Verwijderen kan niet ongedaan gemaakt worden, dus eerst een vraag met de naam erbij. */
+function DeleteAction({ action, name, description }: { action: () => Promise<void>; name: string; description: string }) {
+  return (
+    <ConfirmAction
+      variant="ghost"
+      size="icon"
+      aria-label={`${name} verwijderen`}
+      action={action}
+      question={{ title: `${name} verwijderen?`, description, confirmLabel: "Verwijderen" }}
+    >
+      <Trash2Icon aria-hidden="true" />
+    </ConfirmAction>
   );
 }
 
@@ -259,7 +276,15 @@ function DayEditor({
           {index < total - 1 && (
             <IconAction action={move.bind(null, programId, "program_days", day.id, "down")} label={`${day.name} omlaag`}>↓</IconAction>
           )}
-          <IconAction action={deleteDay.bind(null, programId, day.id)} label={`${day.name} verwijderen`}>✕</IconAction>
+          <DeleteAction
+            action={deleteDay.bind(null, programId, day.id)}
+            name={day.name}
+            description={
+              day.program_exercises.length > 0
+                ? `De dag en haar ${day.program_exercises.length === 1 ? "oefening" : `${day.program_exercises.length} oefeningen`} verdwijnen uit dit schema.`
+                : "De dag verdwijnt uit dit schema."
+            }
+          />
         </div>
       </div>
 
@@ -288,7 +313,7 @@ function DayEditor({
           </p>
         ) : (
           <details>
-            <summary className="cursor-pointer font-semibold text-chalk/80 hover:text-chalk">+ Oefening toevoegen</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-chalk/80 hover:text-chalk">+ Oefening toevoegen</summary>
             <ActionForm action={addProgramExercise.bind(null, programId, day.id)} className="mt-4">
               <SelectField label="Oefening" name="exercise_id" required defaultValue="" id={`add-ex-${day.id}`}>
                 <option value="" disabled>
@@ -345,9 +370,11 @@ function ExerciseRow({ programId, row, index, total }: { programId: string; row:
               ↓
             </IconAction>
           )}
-          <IconAction action={deleteProgramExercise.bind(null, programId, row.id)} label={`${row.exercise?.name} verwijderen`}>
-            ✕
-          </IconAction>
+          <DeleteAction
+            action={deleteProgramExercise.bind(null, programId, row.id)}
+            name={row.exercise?.name ?? "Onbekende oefening"}
+            description="De oefening verdwijnt van deze dag. Ze blijft in je bibliotheek staan."
+          />
         </div>
       </div>
     </details>

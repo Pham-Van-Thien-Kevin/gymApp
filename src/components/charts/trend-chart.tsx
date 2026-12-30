@@ -2,7 +2,7 @@
 // Client Component: Recharts tekent SVG met JavaScript in de browser (meten van
 // de breedte, hover-tooltip), dus deze grafiek moet een Client Component zijn.
 // De data komt kant-en-klaar van een Server Component.
-import { CartesianGrid, LabelList, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatDate, parseISODate, toISODate } from "@/lib/dates";
 import { formatNumber } from "@/lib/stats";
 
@@ -33,19 +33,25 @@ export function TrendChart({
   unit = "kg",
   height = 260,
   title,
+  ongoingDate,
 }: {
   data: Point[];
   series: TrendSeries[];
   unit?: string;
   height?: number;
   title: string;
+  /** Datum van een periode die nog loopt (bv. deze week): die krijgt het woord "bezig". */
+  ongoingDate?: string;
 }) {
   // Een tijd-as (getallen) i.p.v. tekstlabels: zo staan trainingen die 3 weken
   // uit elkaar liggen ook echt verder uit elkaar dan twee op opeenvolgende dagen.
   const rows = data.map((point) => ({ ...point, t: parseISODate(point.date).getTime() }));
+  const ongoing = rows.find((row) => row.date === ongoingDate);
+  const ongoingText = (date: string) => (date === ongoing?.date ? " (bezig)" : "");
   // Per reeks het laatste punt mét waarde: in een gecombineerde grafiek eindigt
-  // niet elke lift op dezelfde dag.
-  const lastIndex = Object.fromEntries(series.map((s) => [s.key, data.findLastIndex((point) => typeof point[s.key] === "number")]));
+  // niet elke lift op dezelfde dag. Een lopende periode slaan we over: het getal bij
+  // de lijn is dan dat van de laatste volledige week.
+  const lastIndex = Object.fromEntries(series.map((s) => [s.key, data.findLastIndex((point) => typeof point[s.key] === "number" && point.date !== ongoing?.date)]));
 
   return (
     <figure className="text-chalk">
@@ -75,7 +81,7 @@ export function TrendChart({
       {/* role="img" + label: schermlezers krijgen een samenvatting; de details staan in de tabel eronder. */}
       <div role="img" aria-label={`${title}: ${rows.length} metingen`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={{ top: 16, right: 48, bottom: 4, left: 0 }}>
+          <LineChart data={rows} margin={{ top: 20, right: 48, bottom: 4, left: 0 }}>
             <CartesianGrid stroke="currentColor" strokeOpacity={0.1} vertical={false} />
             <XAxis
               dataKey="t"
@@ -108,7 +114,7 @@ export function TrendChart({
                 const point = payload[0].payload as Point;
                 return (
                   <div className="rounded-lg border bg-card px-3 py-2 text-sm text-chalk">
-                    <p className="font-semibold">{formatDate(point.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</p>
+                    <p className="font-semibold">{formatDate(point.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}{ongoingText(point.date)}</p>
                     {series.map((s) => {
                       const detail = s.detailKey ? point[s.detailKey] : undefined;
                       return (
@@ -123,6 +129,15 @@ export function TrendChart({
                 );
               }}
             />
+            {ongoing && (
+              <ReferenceLine
+                x={ongoing.t}
+                stroke="currentColor"
+                strokeOpacity={0.4}
+                strokeDasharray="3 4"
+                label={{ value: "bezig", position: "top", fill: "currentColor", fontSize: 12, fontWeight: 600 }}
+              />
+            )}
             {series.map((s) => (
               <Line
                 key={s.key}
@@ -134,7 +149,8 @@ export function TrendChart({
                 strokeOpacity={s.opacity ?? 1}
                 strokeDasharray={s.dash}
                 strokeLinecap="round"
-                dot={{ r: 4, fill: "var(--color-ink)", stroke: s.color ?? PRIMARY, strokeWidth: 2, strokeOpacity: s.opacity ?? 1 }}
+                // strokeDasharray "0": enkel de lijn is gestreept, niet het bolletje.
+                dot={{ r: 4, strokeDasharray: "0", fill: "var(--color-ink)", stroke: s.color ?? PRIMARY, strokeWidth: 2, strokeOpacity: s.opacity ?? 1 }}
                 activeDot={{ r: 6, fill: s.color ?? PRIMARY, stroke: "var(--color-ink)", strokeWidth: 2 }}
                 connectNulls
                 isAnimationActive={false}
@@ -144,7 +160,7 @@ export function TrendChart({
                   dataKey={s.key}
                   content={({ x, y, value, index }) =>
                     index === lastIndex[s.key] && value != null ? (
-                      <text x={Number(x) + 8} y={Number(y) + 4} fill="currentColor" fontSize={12} fontWeight={600}>
+                      <text x={Number(x) + (ongoing ? 0 : 8)} y={Number(y) + (ongoing ? -10 : 4)} textAnchor={ongoing ? "middle" : "start"} fill="currentColor" fontSize={12} fontWeight={600}>
                         {formatNumber(Number(value), 1)}
                       </text>
                     ) : null
@@ -157,7 +173,7 @@ export function TrendChart({
       </div>
 
       <details className="mt-3 text-sm">
-        <summary className="cursor-pointer text-chalk/70 hover:text-chalk">Toon als tabel</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-chalk/70 hover:text-chalk">Toon als tabel</summary>
         <table className="mt-2 w-full text-left tabular-nums">
           <caption className="sr-only">{title}</caption>
           <thead className="text-chalk/60">
@@ -173,7 +189,7 @@ export function TrendChart({
           <tbody>
             {[...data].reverse().map((point) => (
               <tr key={point.date} className="border-t border-chalk/10">
-                <th scope="row" className="py-1 font-normal">{formatDate(point.date, { day: "numeric", month: "short", year: "numeric" })}</th>
+                <th scope="row" className="py-1 font-normal">{formatDate(point.date, { day: "numeric", month: "short", year: "numeric" })}{ongoingText(point.date)}</th>
                 {series.map((s) => (
                   <td key={s.key}>{formatValue(point[s.key], unit)}</td>
                 ))}

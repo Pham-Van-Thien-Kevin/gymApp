@@ -26,9 +26,9 @@ export function CheckinForm({ weeks, existing }: { weeks: string[]; existing: Re
 
       {/* key={week}: React maakt de velden opnieuw aan, zodat defaultValue de waarden van die week toont. */}
       <div key={week} className="flex flex-col gap-6">
-        <RatingField name="training" legend="Training" defaultValue={current?.training} />
-        <RatingField name="motivation" legend="Motivatie" defaultValue={current?.motivation} />
-        <RatingField name="pain" legend="Pijn / klachten" defaultValue={current?.pain} />
+        <RatingField name="training" legend="Training" kind="gevoel" defaultValue={current?.training} />
+        <RatingField name="motivation" legend="Motivatie" kind="gevoel" defaultValue={current?.motivation} />
+        <RatingField name="pain" legend="Pijn / klachten" kind="pijn" defaultValue={current?.pain} />
         <Field
           label="Cijfer voor deze week (1-10)"
           name="score"

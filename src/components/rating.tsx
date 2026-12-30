@@ -1,41 +1,49 @@
-// Server Components voor de check-in-schaal AMAZING / NEUTRAAL / BAD.
-// Er is geen rood of groen in het palet: symbolen (▲ ● ▼) en vulling dragen de betekenis.
-// "BAD" krijgt een gevulde lime achtergrond zodat het meteen opvalt.
+// Server Components voor de check-in. De database bewaart AMAZING / NEUTRAAL / BAD
+// (zo staat het ook in de sheet en de export); op het scherm tonen we gewone taal.
+// Symbolen (▲ ● ▼) en vulling dragen de betekenis, nooit enkel een kleur.
+import { SEGMENT, SEGMENTS } from "@/components/ui/segments";
 import { cn } from "@/lib/cn";
 import { RATINGS, type Rating } from "@/lib/types";
 
+/** "Pijn: Goed" is dubbelzinnig, daarom heeft pijn eigen woorden. */
+export type RatingKind = "gevoel" | "pijn";
+
+export const RATING_LABELS: Record<RatingKind, Record<Rating, string>> = {
+  gevoel: { AMAZING: "Goed", NEUTRAAL: "Neutraal", BAD: "Slecht" },
+  pijn: { AMAZING: "Geen", NEUTRAAL: "Beetje", BAD: "Veel" },
+};
+
 const symbols: Record<Rating, string> = { AMAZING: "▲", NEUTRAAL: "●", BAD: "▼" };
 
-export function RatingBadge({ value, label }: { value: Rating | null; label?: string }) {
+export function RatingBadge({ value, label, kind }: { value: Rating | null; label?: string; kind: RatingKind }) {
   if (!value) return <span className="text-chalk/60">–</span>;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold",
-        value === "BAD" ? "bg-primary text-on-primary" : "border border-chalk/40",
+        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold",
+        value === "BAD" ? "bg-chalk text-ink" : "bg-chalk/10",
       )}
     >
-      <span aria-hidden="true">{symbols[value]}</span>
+      {/* ▲ en ▼ zeggen iets over goed of slecht; bij pijn zou "▼ Veel" net verwarren. */}
+      {kind === "gevoel" && <span aria-hidden="true">{symbols[value]}</span>}
       {label && <span className="sr-only">{label}: </span>}
-      {value}
+      {RATING_LABELS[kind][value]}
     </span>
   );
 }
 
 /** Drie radioknoppen als één grote, tikbare balk. Werkt zonder JavaScript. */
-export function RatingField({ name, legend, defaultValue }: { name: string; legend: string; defaultValue?: Rating | null }) {
+export function RatingField({ name, legend, kind, defaultValue }: { name: string; legend: string; kind: RatingKind; defaultValue?: Rating | null }) {
   return (
     <fieldset>
       <legend className="label">{legend}</legend>
-      <div className="grid overflow-hidden rounded-lg grid-cols-3 border border-chalk/30">
+      <div className={cn(SEGMENTS, "grid-cols-3")}>
         {RATINGS.map((rating) => (
-          <label
-            key={rating}
-            className="flex min-h-12 cursor-pointer items-center justify-center gap-1.5 text-sm font-semibold text-chalk/80 hover:bg-chalk/10 has-[:checked]:bg-primary has-[:checked]:text-on-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary"
-          >
+          <label key={rating} className={SEGMENT}>
+            {/* value blijft wat de database verwacht; enkel de tekst ernaast is anders. */}
             <input type="radio" name={name} value={rating} defaultChecked={defaultValue === rating} required className="sr-only" />
-            <span aria-hidden="true">{symbols[rating]}</span>
-            {rating}
+            {kind === "gevoel" && <span aria-hidden="true">{symbols[rating]}</span>}
+            {RATING_LABELS[kind][rating]}
           </label>
         ))}
       </div>

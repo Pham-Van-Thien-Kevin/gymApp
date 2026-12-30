@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <LoginForm next={next} initialError={errors[errorKey]} />
       <p className="mt-8 text-chalk/70">
         Nog geen account?{" "}
-        <Link href="/register" className="font-semibold text-primary underline underline-offset-4">
+        <Link href="/register" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">
           Registreer
         </Link>
       </p>

@@ -28,7 +28,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/app/pro
       <Section title="Maxima per blok">
         <StrengthTable tests={tests} />
         <details className="mt-4">
-          <summary className="cursor-pointer font-semibold text-chalk/80 hover:text-chalk">+ Nieuwe max toevoegen</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-chalk/80 hover:text-chalk">+ Nieuwe max toevoegen</summary>
           <div className="mt-4">
             <StrengthTestForm />
           </div>

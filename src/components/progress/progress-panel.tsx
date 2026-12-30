@@ -11,7 +11,7 @@ import { GlPoints } from "./gl-points";
 import { BIG_THREE, BIG_THREE_VIEW, bigThreeLift, type BigThreeLift } from "@/lib/exercises";
 import { roundToIncrement } from "@/lib/rpe";
 import { bestTestedMaxes, buildProgressSeries, combineByDate, formatKg, formatLoad, pickReferenceE1rm, weeklyTonnage, type ProgressPoint } from "@/lib/stats";
-import { formatDate, todayISO } from "@/lib/dates";
+import { formatDate, startOfWeek, todayISO } from "@/lib/dates";
 import { EmptyState, Stat } from "@/components/ui/layout";
 import { TrendChart, type TrendSeries } from "@/components/charts/trend-chart";
 import { ExercisePicker } from "./exercise-picker";
@@ -89,6 +89,11 @@ async function BigThreeChart({ memberId, options }: { memberId: string; options:
   const maxFor = (lift: BigThreeLift) => prs[lift]?.kg ?? (estimates[lift] ? roundToIncrement(estimates[lift]!.e1rm) : null);
   const complete = BIG_THREE.every((lift) => maxFor(lift) !== null);
   const total = BIG_THREE.reduce((sum, lift) => sum + (maxFor(lift) ?? 0), 0);
+  const tonnage = combineByDate(
+    Object.fromEntries(lifts.map((lift) => [lift, weeklyTonnage(rows.filter((row) => idsByLift[lift].includes(row.exercise_id)))])),
+  );
+  // weeklyTonnage gebruikt de maandag als datum, dus zo herkennen we de lopende week.
+  const thisWeek = startOfWeek(today);
   const allTested = BIG_THREE.every((lift) => prs[lift]);
 
   return (
@@ -129,13 +134,15 @@ async function BigThreeChart({ memberId, options }: { memberId: string; options:
       <p className="text-sm text-chalk/60">De grafiek toont je zwaarste set per training. Tik op een punt voor reps en RPE.</p>
 
       <h3 className="mt-4 font-semibold">Volume per week</h3>
-      <p className="-mt-3 text-sm text-chalk/60">Tonnage: gewicht × reps van al je sets, per week opgeteld.</p>
+      <p className="-mt-3 text-sm text-chalk/60">
+        Tonnage: gewicht × reps van al je sets, per week opgeteld.
+        {tonnage.some((week) => week.date === thisWeek) && " Deze week is nog bezig, dus dat punt kan nog stijgen."}
+      </p>
       <TrendChart
         title="Tonnage per week: squat, bench en deadlift"
         height={200}
-        data={combineByDate(
-          Object.fromEntries(lifts.map((lift) => [lift, weeklyTonnage(rows.filter((row) => idsByLift[lift].includes(row.exercise_id)))])),
-        )}
+        data={tonnage}
+        ongoingDate={thisWeek}
         series={lifts.map((lift) => ({ key: lift, label: LIFT_LABEL[lift], ...LIFT_STYLE[lift] }))}
       />
     </>

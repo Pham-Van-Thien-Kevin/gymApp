@@ -184,7 +184,7 @@ export default async function MemberHome() {
                 </p>
               </>
             ) : (
-              <Link href="/app/checkin" className="mt-2 inline-block font-semibold underline underline-offset-4">
+              <Link href="/app/checkin" className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
                 Vul je check-in in →
               </Link>
             )}
@@ -195,7 +195,7 @@ export default async function MemberHome() {
       <Section
         title="Recent"
         action={
-          <Link href="/app/history" className="text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
+          <Link href="/app/history" className="inline-flex min-h-11 items-center text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
             Alle trainingen
           </Link>
         }

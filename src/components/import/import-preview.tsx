@@ -49,7 +49,7 @@ export function ImportPreviewView({ preview, choices, onChange }: Props) {
         </p>
         {workbook.warnings.length > 0 && (
           <details className="mt-4">
-            <summary className="cursor-pointer font-semibold">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
               <span aria-hidden="true">▲ </span>
               {workbook.warnings.length} waarschuwingen: rijen die niet (helemaal) gelezen konden worden
             </summary>

@@ -24,11 +24,11 @@ export function CheckinList({ checkins }: { checkins: Checkin[] }) {
             </div>
           </div>
           <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            <Item label="Training"><RatingBadge value={checkin.training} label="Training" /></Item>
-            <Item label="Motivatie"><RatingBadge value={checkin.motivation} label="Motivatie" /></Item>
-            <Item label="Pijn/klachten"><RatingBadge value={checkin.pain} label="Pijn/klachten" /></Item>
+            <Item label="Training"><RatingBadge value={checkin.training} label="Training" kind="gevoel" /></Item>
+            <Item label="Motivatie"><RatingBadge value={checkin.motivation} label="Motivatie" kind="gevoel" /></Item>
+            <Item label="Pijn/klachten"><RatingBadge value={checkin.pain} label="Pijn/klachten" kind="pijn" /></Item>
             {checkin.overall_feeling && (
-              <Item label="Algemeen"><RatingBadge value={checkin.overall_feeling} label="Algemeen gevoel" /></Item>
+              <Item label="Algemeen"><RatingBadge value={checkin.overall_feeling} label="Algemeen gevoel" kind="gevoel" /></Item>
             )}
             {checkin.sessions_done !== null && <Item label="Sessies">{checkin.sessions_done}</Item>}
           </dl>
