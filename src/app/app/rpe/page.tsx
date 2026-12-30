@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { getLiftStats, getLoggedExercises } from "@/lib/data";
 import { formatDate, todayISO } from "@/lib/dates";
+import { bigThreeLift } from "@/lib/exercises";
 import { PageHeader, Section } from "@/components/ui/layout";
 import { RpeCalculator, type OneRepMaxPreset } from "@/components/rpe-calculator";
 import { RpeTable } from "@/components/rpe-table";
@@ -12,7 +13,9 @@ export const metadata: Metadata = { title: "RPE-calculator" };
 
 export default async function MemberRpePage() {
   const profile = await requireRole("member");
-  const exercises = await getLoggedExercises(profile.id);
+  // Enkel de wedstrijdlifts: een "Paused bench" of "Tempo squat" heeft een ander 1RM
+  // en hoort niet in dit rijtje (zie bigThreeLift in lib/exercises.ts).
+  const exercises = (await getLoggedExercises(profile.id)).filter((exercise) => bigThreeLift(exercise.name) !== null);
   const stats = await getLiftStats(
     profile.id,
     exercises.map((exercise) => exercise.id),

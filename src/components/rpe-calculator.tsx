@@ -96,7 +96,7 @@ export function RpeCalculator({ presets = [] }: { presets?: OneRepMaxPreset[] })
       {mode !== "max" && presets.length > 0 && (
         <div>
           <label htmlFor="calc-preset" className="label">
-            Of neem je geschat 1RM van een oefening
+            Of neem je geschat 1RM van squat, bench of deadlift
           </label>
           <select
             id="calc-preset"
@@ -107,7 +107,7 @@ export function RpeCalculator({ presets = [] }: { presets?: OneRepMaxPreset[] })
               if (preset) setOneRepMax(String(Math.round(preset.e1rm * 10) / 10).replace(".", ","));
             }}
           >
-            <option value="">Kies een oefening…</option>
+            <option value="">Kies een lift…</option>
             {presets.map((preset, index) => (
               <option key={preset.name} value={index}>
                 {preset.name}: {formatLoad(preset.e1rm)} ({preset.note})
