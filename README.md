@@ -118,6 +118,7 @@ Wil je `liftlog.jouwdomein.be` in plaats van `….vercel.app`? De app blijft op 
 | `2026-10-31-concepten.sql` | Training automatisch opslaan op de server tijdens het loggen |
 | `2026-11-04-datum-verplaatsen.sql` | Trainer verplaatst een training naar een andere dag |
 | `2026-11-09-blokken-en-gewichten.sql` | Blokken per cliënt (Blok 1 · Week 2) en voorgestelde gewichten van de coach |
+| `2026-12-30-authenticator-verplicht.sql` | Wie een authenticator instelde, krijgt zijn gegevens pas na de code, ook buiten de app om |
 
 ## Scripts
 

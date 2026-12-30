@@ -10,6 +10,7 @@ Powerlift tracker (Next.js App Router, React, Tailwind v4, Supabase, Vercel). De
 - Een databasewijziging kan enkel met een nieuw script in `supabase/updates/` dat alleen iets **toevoegt**. Vraag eerst toestemming; de eigenaar voert het zelf uit, vóór de code online gaat.
 - Verander nooit opgeslagen waarden (bv. `AMAZING`, `NEUTRAAL`, `BAD`), enkel de tekst op het scherm.
 - Test nooit met echte accounts of tegen de online database. Gebruik een lokale Supabase of nepgegevens. Let op: de logger bewaart al bij één tik.
+- Een nieuwe tabel krijgt RLS én de policy `authenticator verplicht`. Een nieuwe `security definer`-functie controleert zelf `second_factor_ok()` (zie `supabase/updates/2026-12-30-authenticator-verplicht.sql`).
 - Elke tabel is beveiligd met RLS. Elke pagina en Server Action begint met `requireRole()` of `getCurrentProfile()`.
 
 ## 2. Geheimen: de repo is publiek
