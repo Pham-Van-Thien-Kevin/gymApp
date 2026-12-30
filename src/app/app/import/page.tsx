@@ -20,7 +20,7 @@ export default async function ImportPage() {
         description="Laad je bestaande trainingen in vanuit je coaching-sheet. Je ziet eerst een voorbeeld; er wordt pas iets opgeslagen als je bevestigt."
       />
       <Section>
-        <ImportFlow memberId={profile.id} historyHref="/app/history" hasBottomNav />
+        <ImportFlow memberId={profile.id} historyHref="/app/history" />
       </Section>
       {batches.length > 0 && (
         <Section title="Eerdere imports">

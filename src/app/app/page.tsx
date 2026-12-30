@@ -7,9 +7,13 @@ import { nextMonday } from "@/lib/blocks";
 import { addDays, formatDate, startOfWeek, todayISO } from "@/lib/dates";
 import { formatTarget, pickTodaysDay, weekdayLabel } from "@/lib/program";
 import { formatNumber, weeklyStreak } from "@/lib/stats";
+import { NAV_ITEMS } from "@/components/nav/items";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader, Section, Stat } from "@/components/ui/layout";
 import { WorkoutList } from "@/components/workout-list";
+
+const TILES = ["/app/schema", "/app/progress", "/app/history", "/app/checkin"];
+const tiles = NAV_ITEMS.member.filter((item) => TILES.includes(item.href));
 
 export default async function MemberHome() {
   const profile = await requireRole("member");
@@ -45,27 +49,18 @@ export default async function MemberHome() {
     <>
       <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title={`Hoi ${firstName}`} />
 
-      {!profile.trainer_id && (
-        <Card className="mb-8 border-primary">
-          <p className="font-semibold">Nog niet gekoppeld aan een trainer</p>
-          <p className="mt-1 mb-4 text-chalk/70">Vraag je trainer om de uitnodigingscode en vul die in bij je profiel.</p>
-          <ButtonLink href="/app/profile" variant="secondary">
-            Trainer koppelen
-          </ButtonLink>
-        </Card>
-      )}
-
       <Section title="Vandaag">
         {plan.kind === "none" && (
           <EmptyState
             title="Nog geen schema"
             action={
-              <ButtonLink href="/app/log?vrij=1" size="lg">
-                Vrije training loggen
+              // /app/log kiest zelf: een open sessie uit je sheet, of anders een vrije training.
+              <ButtonLink href="/app/log" size="lg">
+                Start training
               </ButtonLink>
             }
           >
-            Zodra je trainer een schema toewijst, zie je hier elke dag je training.
+            Zodra je trainer een schema toewijst, zie je hier elke dag je training. Loggen kan nu ook al.
           </EmptyState>
         )}
 
@@ -95,6 +90,15 @@ export default async function MemberHome() {
               </div>
               {doneToday && <Badge strong>✓ Gedaan</Badge>}
             </div>
+            {/* Boven de lijst: zo kan je starten zonder te scrollen, ook bij een lange training. */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <ButtonLink href={`/app/log?day=${plan.day.id}`} size="lg" className="w-full sm:w-auto">
+                {doneToday ? "Nog een sessie loggen" : "Start training"}
+              </ButtonLink>
+              <ButtonLink href="/app/log?vrij=1" variant="ghost" size="sm" className="sm:min-h-14">
+                Vrije training
+              </ButtonLink>
+            </div>
             <ol className="mt-4 divide-y divide-chalk/10 border-t border-chalk/10">
               {plan.day.program_exercises.map((exercise) => (
                 <li key={exercise.id} className="flex items-baseline justify-between gap-4 py-2">
@@ -111,12 +115,33 @@ export default async function MemberHome() {
                 </li>
               ))}
             </ol>
-            <ButtonLink href={`/app/log?day=${plan.day.id}`} size="lg" className="mt-5 w-full sm:w-auto">
-              {doneToday ? "Nog een sessie loggen" : "Start training"}
-            </ButtonLink>
           </Card>
         )}
       </Section>
+
+      {/* Grote tegels: alles wat je vaak gebruikt is één tik ver, ook zonder balk onderaan. */}
+      <nav aria-label="Snel naar" className="mb-10">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {tiles.map(({ href, label, icon: Icon }) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-24 flex-col justify-between gap-3 rounded-xl bg-card p-4 font-semibold hover:bg-card-hover">
+                <Icon aria-hidden="true" className="size-6 text-chalk/60" />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {!profile.trainer_id && (
+        <Card className="mb-10">
+          <p className="font-semibold">Nog niet gekoppeld aan een trainer</p>
+          <p className="mt-1 mb-4 text-chalk/70">Vraag je trainer om de uitnodigingscode en vul die in bij Instellingen.</p>
+          <ButtonLink href="/app/instellingen" variant="secondary">
+            Trainer koppelen
+          </ButtonLink>
+        </Card>
+      )}
 
       <Section>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

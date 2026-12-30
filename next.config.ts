@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // ingelogde gebruiker (cookies), dus er valt niets statisch te prerenderen.
   // Zonder deze vlag is een pagina die cookies leest gewoon dynamisch.
   cacheComponents: false,
-  // Het zwevende dev-icoontje van Next.js valt op mobiel over de tabbalk en op
+  // Het zwevende dev-icoontje van Next.js valt op
   // desktop over de zijbalk. Fouten verschijnen nog steeds in de dev-overlay.
   devIndicators: false,
   // Enkel in development: Next.js laat zijn dev-scripts standaard alleen via

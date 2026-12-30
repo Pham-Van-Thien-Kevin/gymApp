@@ -8,6 +8,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { Brand } from "@/components/nav/brand";
 import { APP_NAME } from "@/lib/config";
 
 // Canonical enkel hier: in de root layout zou elke pagina zeggen "ik ben de homepage".
@@ -44,10 +45,7 @@ export default function LandingPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5">
       <header className="flex h-16 items-center justify-between">
-        <p className="text-sm font-bold uppercase tracking-[0.3em]">
-          <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-primary align-middle" />
-          {APP_NAME}
-        </p>
+        <Brand />
         <Link href="/login" className="text-sm font-semibold underline underline-offset-4">
           Inloggen
         </Link>

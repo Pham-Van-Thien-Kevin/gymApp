@@ -16,12 +16,9 @@ type Summary = { workouts: number; exercises: number; sets: number; checkins: nu
 export function ImportFlow({
   memberId,
   historyHref,
-  hasBottomNav = false,
 }: {
   memberId: string;
   historyHref: string;
-  /** In de gebruikersapp staat op mobiel een tabbalk onderaan; de actiebalk moet daarboven. */
-  hasBottomNav?: boolean;
 }) {
   const [mode, setMode] = useState<"link" | "upload">("link");
   const [link, setLink] = useState("");
@@ -103,12 +100,7 @@ export function ImportFlow({
     return (
       <div className="flex flex-col gap-6">
         <ImportPreviewView preview={preview} choices={choices} onChange={setChoices} />
-        <div
-          className={cn(
-            "sticky bottom-0 z-10 flex flex-col gap-3 border-t border-chalk/30 bg-ink py-4",
-            hasBottomNav && "bottom-[calc(4rem+env(safe-area-inset-bottom))] md:bottom-0",
-          )}
-        >
+        <div className="sticky bottom-0 z-10 flex flex-col gap-3 border-t border-chalk/15 bg-ink pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <FormMessage state={error ? { error } : null} />
           <p className="text-sm text-chalk/60">
             Al eerder geïmporteerd? Dan wordt de vorige import van dezelfde tab vervangen: geen dubbels.
