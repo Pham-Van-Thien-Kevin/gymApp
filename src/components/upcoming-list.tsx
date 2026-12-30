@@ -45,7 +45,7 @@ export function UpcomingList({
   if (rows.length === 0) return <EmptyState title="Geen komende trainingen">Geen geplande sessies uit de sheet en geen schemadagen met een vaste weekdag.</EmptyState>;
 
   return (
-    <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+    <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
       {rows.map((row) => {
         const content = (
           <>

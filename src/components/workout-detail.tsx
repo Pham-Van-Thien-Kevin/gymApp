@@ -113,7 +113,7 @@ export function WorkoutDetail({
                       </thead>
                       <tbody>
                         {we.workout_sets.map((set) => (
-                          <tr key={set.id} className="border-t border-chalk/10">
+                          <tr key={set.id} className="border-t border-tint/10">
                             <th scope="row" className="py-1.5 font-medium">{set.set_number}</th>
                             <td>
                               {set.reps ?? "–"}
@@ -143,7 +143,7 @@ export function WorkoutDetail({
 
       {workout.cardio_entries.length > 0 && (
         <Section title="Cardio">
-          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+          <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
             {workout.cardio_entries.map((entry) => (
               <li key={entry.id} className="flex justify-between py-2">
                 <span>{entry.type}</span>
@@ -177,7 +177,7 @@ function PreviousLine({ previous, sets }: { previous: PreviousPerformance; sets:
   const comparison = compareTopSets(sets, previous.sets);
   const symbol = comparison ? { up: "▲", down: "▼", same: "=" }[comparison.trend] : null;
   return (
-    <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-lg bg-chalk/5 px-3 py-2 text-sm">
+    <p className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-lg bg-tint/5 px-3 py-2 text-sm">
       <span className="text-chalk/70">
         Vorige keer · {formatDate(previous.date)}: <span className="tabular-nums text-chalk">{summarizeSets(previous.sets)}</span>
       </span>

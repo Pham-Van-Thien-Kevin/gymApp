@@ -99,7 +99,7 @@ export default async function MemberHome() {
                 Vrije training
               </ButtonLink>
             </div>
-            <ol className="mt-4 divide-y divide-chalk/10 border-t border-chalk/10">
+            <ol className="mt-4 divide-y divide-tint/10 border-t border-tint/10">
               {plan.day.program_exercises.map((exercise) => (
                 <li key={exercise.id} className="flex items-baseline justify-between gap-4 py-2">
                   <span className="font-medium">
@@ -162,7 +162,7 @@ export default async function MemberHome() {
               plannedThisWeek > 0 ? (
                 <span className="mt-1 block">
                   {/* Balk = versiering; "1 / 4" zegt het al. */}
-                  <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-chalk/15">
+                  <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-tint/15">
                     <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (thisWeek / plannedThisWeek) * 100)}%` }} />
                   </span>
                   <span className="mt-1 block">{thisWeek >= plannedThisWeek ? "week volledig" : `nog ${plannedThisWeek - thisWeek} te gaan`}</span>

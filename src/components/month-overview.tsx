@@ -69,14 +69,14 @@ function WeekCell({ week, href, expired }: { week: WeekSummary; href: string | n
         <span className="text-base font-normal text-chalk/60"> / {week.total}</span>
       </p>
       {/* Balk = versiering; de tekst erboven en eronder zegt alles. */}
-      <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-chalk/15">
+      <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-tint/15">
         <span className="block h-full rounded-full bg-primary" style={{ width: `${week.total ? (week.done / week.total) * 100 : 0}%` }} />
       </span>
       <p className={cn("mt-1 text-xs", open > 0 && !expired ? "font-semibold" : "text-chalk/60")}>{status}</p>
     </>
   );
-  const box = "block rounded-lg bg-chalk/5 p-3";
-  return <li>{href ? <Link href={href} className={cn(box, "hover:bg-chalk/10")} aria-label={`Week ${week.week}: ${week.done} van ${week.total} gedaan, ${status}`}>{content}</Link> : <div className={box}>{content}</div>}</li>;
+  const box = "block rounded-lg bg-tint/5 p-3";
+  return <li>{href ? <Link href={href} className={cn(box, "hover:bg-tint/10")} aria-label={`Week ${week.week}: ${week.done} van ${week.total} gedaan, ${status}`}>{content}</Link> : <div className={box}>{content}</div>}</li>;
 }
 
 const monthLabel = (month: MonthSummary) =>

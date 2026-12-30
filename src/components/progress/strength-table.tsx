@@ -34,7 +34,7 @@ export function StrengthTable({ tests }: { tests: StrengthTest[] }) {
       <table className="w-full whitespace-nowrap text-left text-sm tabular-nums sm:text-base">
         <caption className="sr-only">Maxima per blok</caption>
         <thead className="text-sm text-chalk/60">
-          <tr className="border-b border-chalk/15">
+          <tr className="border-b border-tint/15">
             <th scope="col" className="py-2 pr-3 font-medium sm:pr-4">Blok</th>
             <th scope="col" className="pr-3 font-medium sm:pr-4">Squat</th>
             <th scope="col" className="pr-3 font-medium sm:pr-4">Bench</th>
@@ -44,7 +44,7 @@ export function StrengthTable({ tests }: { tests: StrengthTest[] }) {
         </thead>
         <tbody>
           {tests.map((test) => (
-            <tr key={test.id} className="border-b border-chalk/10">
+            <tr key={test.id} className="border-b border-tint/10">
               <th scope="row" className="py-2 pr-3 font-semibold sm:pr-4">
                 {test.label}
                 {test.tested_on && <span className="block text-xs font-normal text-chalk/60">{formatDate(test.tested_on, { day: "numeric", month: "short", year: "numeric" })}</span>}

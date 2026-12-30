@@ -14,7 +14,7 @@ export function NotificationList({ notifications }: { notifications: AppNotifica
   return (
     <>
       {unread > 0 && <MarkAllRead />}
-      <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+      <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
         {notifications.map((n) => {
           const day = toISODate(new Date(n.created_at));
           const content = (

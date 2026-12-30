@@ -21,7 +21,7 @@ export function TrainerNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium whitespace-nowrap",
-                  active ? "bg-primary text-on-primary" : "text-chalk/70 hover:bg-chalk/10 hover:text-chalk",
+                  active ? "bg-primary text-on-primary" : "text-chalk/70 hover:bg-tint/10 hover:text-chalk",
                 )}
               >
                 <Icon aria-hidden="true" className="size-5" />

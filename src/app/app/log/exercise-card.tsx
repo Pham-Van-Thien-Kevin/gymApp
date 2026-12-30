@@ -233,7 +233,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
         </thead>
         <tbody>
           {sets.map((set, setIndex) => (
-            <tr key={set.key} className={cn(set.done && "bg-chalk/5")}>
+            <tr key={set.key} className={cn(set.done && "bg-tint/5")}>
               <th scope="row" className="py-1 pl-4 font-semibold tabular-nums">
                 {setIndex + 1}
                 {isPr(set) && (
@@ -286,7 +286,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
                   }}
                   className={cn(
                     "inline-flex size-11 items-center justify-center rounded-lg border-2 align-middle",
-                    set.done ? "border-primary bg-primary text-on-primary" : "border-chalk/50 hover:border-chalk",
+                    set.done ? "border-primary bg-primary text-on-primary" : "border-tint/50 hover:border-chalk",
                   )}
                 >
                   {set.done && <CheckIcon aria-hidden="true" className="size-6" strokeWidth={3} />}

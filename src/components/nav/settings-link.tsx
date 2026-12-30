@@ -14,7 +14,7 @@ export function SettingsLink({ href }: { href: string }) {
       href={href}
       aria-label="Instellingen"
       aria-current={active ? "page" : undefined}
-      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), active && "bg-chalk/10 text-chalk")}
+      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), active && "bg-tint/10 text-chalk")}
     >
       <SettingsIcon aria-hidden="true" />
     </Link>

@@ -38,7 +38,7 @@ export function MobileMenu({ area }: { area: NavArea }) {
                     onClick={() => setOpen(false)}
                     className={cn(
                       "flex min-h-13 items-center gap-4 rounded-lg px-4 text-base font-semibold",
-                      active ? "bg-primary text-on-primary" : "hover:bg-chalk/10",
+                      active ? "bg-primary text-on-primary" : "hover:bg-tint/10",
                     )}
                   >
                     <Icon aria-hidden="true" className="size-5 shrink-0" />

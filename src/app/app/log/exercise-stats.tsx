@@ -85,7 +85,7 @@ export function describePrevious(previous: PreviousPerformance) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-chalk/5 p-3">
+    <div className="rounded-lg bg-tint/5 p-3">
       <dt className="text-xs text-chalk/60">{label}</dt>
       <dd className="mt-1 text-lg font-bold tabular-nums">{value}</dd>
     </div>

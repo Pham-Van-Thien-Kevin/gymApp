@@ -46,7 +46,7 @@ export function HistoryFilters({
                   scroll={false}
                   className={cn(
                     "flex min-h-11 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap",
-                    active ? "bg-primary text-on-primary" : "bg-chalk/10 text-chalk/80 hover:bg-chalk/20 hover:text-chalk",
+                    active ? "bg-primary text-on-primary" : "bg-tint/10 text-chalk/80 hover:bg-tint/20 hover:text-chalk",
                   )}
                 >
                   {option.label}
@@ -111,7 +111,7 @@ export function HistoryPagination({
   extra?: Record<string, string>;
 }) {
   if (pages <= 1) return null;
-  const link = "flex min-h-11 items-center rounded-lg bg-chalk/10 px-3 text-sm font-semibold hover:bg-chalk/20";
+  const link = "flex min-h-11 items-center rounded-lg bg-tint/10 px-3 text-sm font-semibold hover:bg-tint/20";
   return (
     <nav aria-label="Paginering" className="mt-6 flex items-center justify-between gap-4">
       {page > 1 ? (

@@ -9,8 +9,11 @@
  *
  * Rolverdeling (de namen beschrijven een ROL, de waarde hangt af van het thema):
  *  - ink        = achtergrond van de pagina
- *  - card       = vlak van een kaart, menu of dialoog; card-hover als je erover gaat
- *  - chalk      = tekst, en met opacity ook scheidingslijnen (`border-chalk/15`)
+ *  - card       = vlak van een kaart; card-hover als je erover gaat
+ *  - raised     = vlak dat boven de pagina zweeft: menu, dialoog, melding
+ *  - chalk      = tekst
+ *  - tint       = basis voor doorzichtige vlakken en lijnen (`bg-tint/10`, `border-tint/15`).
+ *                 In donker lichtblauw, zodat grijze knoppen niet vaal worden op blauwzwart.
  *  - primary    = de belangrijkste knop en de actieve keuze. Verder zo weinig mogelijk.
  *  - on-primary = tekst óp primary
  *  - danger     = fouten en verwijderen. Altijd samen met een woord of icoon.
@@ -24,14 +27,20 @@
   /* Wis het standaardpalet: alleen onze eigen kleuren bestaan nog. Een class als
      `bg-red-500` doet dan gewoon niets, zo kan er geen andere kleur insluipen. */
   --color-*: initial;
-  --color-ink: #0e1116;
-  --color-card: #181d25;
-  --color-card-hover: #212834;
-  --color-chalk: #f1f3f6;
-  --color-primary: #6c9bff;
+  /* Donker: hoe dichter een vlak bij je ligt, hoe lichter (ink → card → raised).
+     Schaduwen zie je op een donkere achtergrond niet, dus toont lichtheid de diepte. */
+  --color-ink: #0b0f17;
+  --color-card: #1a2230;
+  --color-card-hover: #232d3e;
+  --color-raised: #232d3e;
+  --color-chalk: #eaeef6;
+  --color-tint: #a9c4ff;
+  --color-primary: #7aa5ff;
   --color-on-primary: #0b1020;
-  --color-danger: #ff7b7b;
+  --color-danger: #ff8a8a;
   --color-scrim: #000000;
+  /* Hoe sterk de rand van een invoerveld is: samen minstens 3:1 (WCAG 1.4.11). */
+  --field-line: 48%;
 
   /* Geen schaduwen in dit design. */
   --shadow-*: initial;
@@ -43,9 +52,9 @@
    Deze kleuren lezen we alleen via var(...) in Recharts, dus zonder `static`
    zouden ze wegvallen en waren de lijnen onzichtbaar. */
 @theme static {
-  --color-lift-squat: #86a000;
-  --color-lift-bench: #3b98e0;
-  --color-lift-deadlift: #e5644a;
+  --color-lift-squat: #a8c93a;
+  --color-lift-bench: #4fb3f6;
+  --color-lift-deadlift: #ff8463;
 }
 
 /*
@@ -58,19 +67,19 @@
   --color-background: var(--color-ink);
   --color-foreground: var(--color-chalk);
   --color-card-foreground: var(--color-chalk);
-  --color-popover: var(--color-card);
+  --color-popover: var(--color-raised);
   --color-popover-foreground: var(--color-chalk);
   --color-primary-foreground: var(--color-on-primary);
-  --color-secondary: color-mix(in srgb, var(--color-chalk) 12%, transparent);
+  --color-secondary: color-mix(in srgb, var(--color-tint) 12%, transparent);
   --color-secondary-foreground: var(--color-chalk);
-  --color-muted: color-mix(in srgb, var(--color-chalk) 10%, transparent);
+  --color-muted: color-mix(in srgb, var(--color-tint) 10%, transparent);
   --color-muted-foreground: color-mix(in srgb, var(--color-chalk) 70%, transparent);
   /* "accent" is bij shadcn/ui het vlak onder je muis of focus in een menu, geen felle kleur. */
-  --color-accent: color-mix(in srgb, var(--color-chalk) 10%, transparent);
+  --color-accent: color-mix(in srgb, var(--color-tint) 10%, transparent);
   --color-accent-foreground: var(--color-chalk);
   --color-destructive: var(--color-danger);
-  --color-border: color-mix(in srgb, var(--color-chalk) 15%, transparent);
-  --color-input: color-mix(in srgb, var(--color-chalk) 30%, transparent);
+  --color-border: color-mix(in srgb, var(--color-tint) 15%, transparent);
+  --color-input: color-mix(in srgb, var(--color-tint) var(--field-line), transparent);
   --color-ring: var(--color-primary);
 }
 
@@ -86,7 +95,10 @@
     --color-ink: #f5f7fa;
     --color-card: #ffffff;
     --color-card-hover: #ebeff5;
+    --color-raised: #ffffff;
     --color-chalk: #14181f;
+    --color-tint: #14181f;
+    --field-line: 30%;
     --color-primary: #2456d6;
     --color-on-primary: #ffffff;
     --color-danger: #c62f2f;
@@ -100,7 +112,10 @@
   --color-ink: #f5f7fa;
   --color-card: #ffffff;
   --color-card-hover: #ebeff5;
+  --color-raised: #ffffff;
   --color-chalk: #14181f;
+  --color-tint: #14181f;
+  --field-line: 30%;
   --color-primary: #2456d6;
   --color-on-primary: #ffffff;
   --color-danger: #c62f2f;
@@ -207,7 +222,7 @@
   .field {
     @apply block min-h-12 w-full rounded-lg border border-input bg-ink px-3 py-2 text-base outline-none transition-colors;
     /* Het veld waarin je typt krijgt een accentrand: het enige accent in een formulier. */
-    @apply hover:border-chalk/50 focus-visible:border-primary;
+    @apply hover:border-tint/70 focus-visible:border-primary;
   }
   /* Een veld met een fout: rode rand, samen met de tekst eronder. */
   .field[aria-invalid="true"] {

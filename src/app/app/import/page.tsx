@@ -24,7 +24,7 @@ export default async function ImportPage() {
       </Section>
       {batches.length > 0 && (
         <Section title="Eerdere imports">
-          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4 text-sm">
+          <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4 text-sm">
             {batches.map((batch) => (
               <li key={batch.id} className="flex flex-wrap justify-between gap-2 py-3">
                 <span className="font-semibold">{batch.sheet_tab}</span>

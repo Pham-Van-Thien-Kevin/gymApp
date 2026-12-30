@@ -47,7 +47,7 @@ export function NotificationBell({ userId, initialCount, href, className }: { us
     <Link
       href={href}
       aria-label={label}
-      className={cn("relative inline-flex size-11 items-center justify-center rounded-lg text-chalk/70 hover:bg-chalk/10 hover:text-chalk", className)}
+      className={cn("relative inline-flex size-11 items-center justify-center rounded-lg text-chalk/70 hover:bg-tint/10 hover:text-chalk", className)}
     >
       <BellIcon aria-hidden="true" className="size-5" />
       {count > 0 && (

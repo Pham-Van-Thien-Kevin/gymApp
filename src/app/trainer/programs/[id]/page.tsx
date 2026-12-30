@@ -80,7 +80,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
         <div className="min-w-0">
           <Section title="Dagen">
             {program.block_weeks !== null && (
-              <p className="-mt-2 mb-4 rounded-lg bg-chalk/10 px-3 py-2 text-sm">
+              <p className="-mt-2 mb-4 rounded-lg bg-tint/10 px-3 py-2 text-sm">
                 Blokopbouw staat aan: voor squat, bench, deadlift en hun varianten (paused, close grip, tempo, Larsen) wordt de RPE hieronder elke week vervangen door die van de blokweek. Accessoires houden hun RPE.
               </p>
             )}
@@ -117,7 +117,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
           </Section>
           <Section title="Toewijzen">
             {activeAssignments.length > 0 && (
-              <ul className="mb-4 divide-y divide-chalk/10 rounded-xl bg-card px-4 text-sm">
+              <ul className="mb-4 divide-y divide-tint/10 rounded-xl bg-card px-4 text-sm">
                 {activeAssignments.map((assignment) => {
                   const block = currentBlock(blockSettings, assignment.start_date, todayISO());
                   return (
@@ -223,7 +223,7 @@ function IconAction({ action, label, children }: { action: () => Promise<void>; 
         type="submit"
         aria-label={label}
         title={label}
-        className="flex size-11 items-center justify-center rounded-lg text-chalk/60 hover:bg-chalk/10 hover:text-chalk"
+        className="flex size-11 items-center justify-center rounded-lg text-chalk/60 hover:bg-tint/10 hover:text-chalk"
       >
         <span aria-hidden="true">{children}</span>
       </button>
@@ -261,7 +261,7 @@ function DayEditor({
 }) {
   return (
     <Card className="p-0 sm:p-0">
-      <div className="flex flex-wrap items-end gap-3 border-b border-chalk/15 p-4">
+      <div className="flex flex-wrap items-end gap-3 border-b border-tint/15 p-4">
         <ActionForm action={updateDay.bind(null, programId, day.id)} className="min-w-0 flex-1">
           <div className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
             <Field label={`Dag ${index + 1}`} name="name" defaultValue={day.name} required id={`day-name-${day.id}`} />
@@ -291,7 +291,7 @@ function DayEditor({
       {day.program_exercises.length === 0 ? (
         <p className="p-4 text-sm text-chalk/60">Nog geen oefeningen op deze dag.</p>
       ) : (
-        <ol className="divide-y divide-chalk/10">
+        <ol className="divide-y divide-tint/10">
           {day.program_exercises.map((row, rowIndex) => (
             <li key={row.id} className="px-4 py-2">
               <ExerciseRow programId={programId} row={row} index={rowIndex} total={day.program_exercises.length} />
@@ -300,7 +300,7 @@ function DayEditor({
         </ol>
       )}
 
-      <div className="border-t border-chalk/15 p-4">
+      <div className="border-t border-tint/15 p-4">
         {exercises.length === 0 ? (
           // Zonder oefeningen in je bibliotheek valt er niets te kiezen: zeg dat
           // duidelijk in plaats van een leeg keuzemenu te tonen.

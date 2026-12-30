@@ -44,7 +44,7 @@ export default async function TrainerOverview() {
             <table className="w-full text-left">
               <caption className="sr-only">Cliënten met laatste training, trainingen deze week en laatste check-in</caption>
               <thead className="text-sm text-chalk/60">
-                <tr className="border-b border-chalk/15">
+                <tr className="border-b border-tint/15">
                   <th scope="col" className="py-3 font-medium">Cliënt</th>
                   <th scope="col" className="font-medium">Laatste training</th>
                   <th scope="col" className="font-medium">Deze week (schema)</th>
@@ -56,7 +56,7 @@ export default async function TrainerOverview() {
               </thead>
               <tbody>
                 {clients.map(({ client, flags }) => (
-                  <tr key={client.member_id} className="border-b border-chalk/10 last:border-0">
+                  <tr key={client.member_id} className="border-b border-tint/10 last:border-0">
                     <th scope="row" className="py-2 pr-4">
                       <Link href={`/trainer/clients/${client.member_id}`} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
                         {client.full_name}
@@ -142,7 +142,7 @@ function Adherence({ done, planned }: { done: number; planned: number }) {
         <span className="text-xl font-bold">{done}</span>
         <span className="text-chalk/60"> / {planned}</span>
       </span>
-      <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-chalk/15">
+      <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-tint/15">
         <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (done / planned) * 100)}%` }} />
       </span>
     </span>

@@ -30,7 +30,7 @@ export function ProgramView({
             {day.program_exercises.length === 0 ? (
               <p className="mt-3 text-sm text-chalk/60">Nog geen oefeningen.</p>
             ) : (
-              <ol className="mt-3 divide-y divide-chalk/10 border-t border-chalk/10">
+              <ol className="mt-3 divide-y divide-tint/10 border-t border-tint/10">
                 {day.program_exercises.map((exercise) => (
                   <li key={exercise.id} className="py-2">
                     <div className="flex items-baseline justify-between gap-3">

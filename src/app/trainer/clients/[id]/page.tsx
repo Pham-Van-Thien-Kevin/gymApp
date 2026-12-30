@@ -252,7 +252,7 @@ async function SchemaTab({ id, trainerId }: { id: string; trainerId: string }) {
 
       <Section title="Blokken">
         {blocks.length > 0 ? (
-          <ul className="mb-4 divide-y divide-chalk/10 rounded-xl bg-card px-4">
+          <ul className="mb-4 divide-y divide-tint/10 rounded-xl bg-card px-4">
             {blocks.map((block) => (
               <li key={block.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div>
@@ -302,7 +302,7 @@ async function CheckinsTab({ id }: { id: string }) {
       </Section>
       {imports.length > 0 && (
         <Section title="Imports">
-          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4 text-sm">
+          <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4 text-sm">
             {imports.map((batch) => (
               <li key={batch.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span className="font-semibold">{batch.sheet_tab}</span>

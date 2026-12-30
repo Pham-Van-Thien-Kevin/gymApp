@@ -69,7 +69,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section aria-labelledby="features-title" className="border-t border-chalk/15 py-16">
+        <section aria-labelledby="features-title" className="border-t border-tint/15 py-16">
           <h2 id="features-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
             Gemaakt voor de grote drie
           </h2>
@@ -97,7 +97,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-chalk/15 py-6 text-sm text-chalk/60">
+      <footer className="border-t border-tint/15 py-6 text-sm text-chalk/60">
         © {APP_NAME} · Gemaakt voor powerlifters en hun coaches
       </footer>
     </div>

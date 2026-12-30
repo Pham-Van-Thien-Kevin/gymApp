@@ -17,7 +17,7 @@ const more = NAV_ITEMS.member.slice(4);
 const linkClass = (active: boolean) =>
   cn(
     "flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-medium whitespace-nowrap",
-    active ? "bg-primary text-on-primary" : "text-chalk/70 hover:bg-chalk/10 hover:text-chalk",
+    active ? "bg-primary text-on-primary" : "text-chalk/70 hover:bg-tint/10 hover:text-chalk",
   );
 
 export function MemberNav() {

@@ -11,7 +11,7 @@ const REPS = Array.from({ length: 12 }, (_, i) => i + 1);
 export function RpeTable() {
   return (
     <details className="overflow-hidden rounded-xl bg-card">
-      <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold hover:bg-chalk/5">
+      <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold hover:bg-tint/5">
         RPE-tabel: % van je 1RM
       </summary>
       <div className="px-4 pb-4">
@@ -36,7 +36,7 @@ export function RpeTable() {
             </thead>
             <tbody>
               {RPES.map((rpe) => (
-                <tr key={rpe} className="border-t border-chalk/10">
+                <tr key={rpe} className="border-t border-tint/10">
                   <th scope="row" className="py-1 pr-2 text-left font-semibold">
                     {formatNumber(rpe)}
                   </th>

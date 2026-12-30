@@ -63,7 +63,7 @@ export function WorkoutList({
 
 function Rows({ workouts, hrefBase, currentBlock }: { workouts: WorkoutListItem[]; hrefBase: string; currentBlock: string | null }) {
   return (
-    <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+    <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
       {workouts.map((workout) => (
         <li key={workout.id}>
           <Link

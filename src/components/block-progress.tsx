@@ -29,7 +29,7 @@ export function BlockProgress({ assignment }: { assignment: ActiveAssignment }) 
               aria-current={current ? "step" : undefined}
               className={cn(
                 "rounded-lg px-1 py-2 text-center text-sm tabular-nums",
-                current ? "bg-primary font-semibold text-on-primary" : week < block.week || block.finished ? "bg-chalk/5 text-chalk/60" : "bg-chalk/10",
+                current ? "bg-primary font-semibold text-on-primary" : week < block.week || block.finished ? "bg-tint/5 text-chalk/60" : "bg-tint/10",
               )}
             >
               <span className="block text-xs">W{week}</span>

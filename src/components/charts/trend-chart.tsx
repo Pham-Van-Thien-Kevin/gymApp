@@ -188,7 +188,7 @@ export function TrendChart({
           </thead>
           <tbody>
             {[...data].reverse().map((point) => (
-              <tr key={point.date} className="border-t border-chalk/10">
+              <tr key={point.date} className="border-t border-tint/10">
                 <th scope="row" className="py-1 font-normal">{formatDate(point.date, { day: "numeric", month: "short", year: "numeric" })}{ongoingText(point.date)}</th>
                 {series.map((s) => (
                   <td key={s.key}>{formatValue(point[s.key], unit)}</td>

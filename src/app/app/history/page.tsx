@@ -58,7 +58,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
       {overview && planned.total > 0 && (
         <Section title={`Nog af te werken (${planned.total})`}>
           <p className="-mt-2 mb-4 text-sm text-chalk/60">Uit je sheet, nog niet gelogd. Ze blijven open tot je aan een nieuwer blok begint. Tip: klik op een week hierboven.</p>
-          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+          <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
             {planned.items.map((workout) => (
               <li key={workout.id} className="flex min-h-16 items-center gap-4 py-3 sm:px-2">
                 <div className="w-14 shrink-0 text-center">

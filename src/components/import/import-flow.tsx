@@ -100,7 +100,7 @@ export function ImportFlow({
     return (
       <div className="flex flex-col gap-6">
         <ImportPreviewView preview={preview} choices={choices} onChange={setChoices} />
-        <div className="sticky bottom-0 z-10 flex flex-col gap-3 border-t border-chalk/15 bg-ink pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 z-10 flex flex-col gap-3 border-t border-tint/15 bg-ink pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           <FormMessage state={error ? { error } : null} />
           <p className="text-sm text-chalk/60">
             Al eerder geïmporteerd? Dan wordt de vorige import van dezelfde tab vervangen: geen dubbels.
@@ -161,7 +161,7 @@ export function ImportFlow({
             id="sheet-file"
             type="file"
             accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="field file:mr-4 file:border-0 file:rounded-md file:bg-chalk/10 file:px-3 file:py-1 file:font-semibold file:text-chalk"
+            className="field file:mr-4 file:border-0 file:rounded-md file:bg-tint/10 file:px-3 file:py-1 file:font-semibold file:text-chalk"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           />
           <p className="mt-1 text-sm text-chalk/60">In Google Sheets: Bestand → Downloaden → Microsoft Excel (.xlsx).</p>

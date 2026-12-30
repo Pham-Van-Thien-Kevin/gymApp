@@ -46,7 +46,7 @@ export default async function BlockWeekPage({ searchParams }: PageProps<"/app/we
       {sessions.length === 0 ? (
         <EmptyState title="Geen sessies in deze week">Deze week staat niet (meer) in je geïmporteerde sheet.</EmptyState>
       ) : (
-        <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+        <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
           {sessions.map((session) => (
             <li key={session.id} className="flex min-h-16 items-center gap-4 py-3 sm:px-2">
               <div className="min-w-0 flex-1">

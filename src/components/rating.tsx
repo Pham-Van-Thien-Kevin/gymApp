@@ -21,7 +21,7 @@ export function RatingBadge({ value, label, kind }: { value: Rating | null; labe
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-semibold",
-        value === "BAD" ? "bg-chalk text-ink" : "bg-chalk/10",
+        value === "BAD" ? "bg-chalk text-ink" : "bg-tint/10",
       )}
     >
       {/* ▲ en ▼ zeggen iets over goed of slecht; bij pijn zou "▼ Veel" net verwarren. */}

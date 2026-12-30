@@ -36,7 +36,7 @@ export default async function ExercisesPage({ searchParams }: PageProps<"/traine
                     aria-current={filter === category ? "page" : undefined}
                     className={cn(
                       "flex min-h-11 items-center rounded-full px-3 text-sm font-medium",
-                      filter === category ? "bg-primary text-on-primary" : "bg-chalk/10 text-chalk/80 hover:bg-chalk/20",
+                      filter === category ? "bg-primary text-on-primary" : "bg-tint/10 text-chalk/80 hover:bg-tint/20",
                     )}
                   >
                     {category ?? "Alle"}
@@ -49,7 +49,7 @@ export default async function ExercisesPage({ searchParams }: PageProps<"/traine
           {exercises.length === 0 ? (
             <EmptyState title="Geen oefeningen in deze categorie" />
           ) : (
-            <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+            <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
               {exercises.map((exercise) => (
                 <li key={exercise.id}>
                   <ExerciseItem exercise={exercise} editable={exercise.created_by === trainer.id} />

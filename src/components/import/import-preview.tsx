@@ -53,7 +53,7 @@ export function ImportPreviewView({ preview, choices, onChange }: Props) {
               <span aria-hidden="true">▲ </span>
               {workbook.warnings.length} waarschuwingen: rijen die niet (helemaal) gelezen konden worden
             </summary>
-            <ul className="mt-3 max-h-72 divide-y divide-chalk/10 overflow-y-auto border-y border-chalk/10 text-sm">
+            <ul className="mt-3 max-h-72 divide-y divide-tint/10 overflow-y-auto border-y border-tint/10 text-sm">
               {workbook.warnings.map((warning, index) => (
                 <li key={index} className="flex gap-3 py-2">
                   <span className="w-28 shrink-0 font-mono text-chalk/60">
@@ -109,7 +109,7 @@ export function ImportPreviewView({ preview, choices, onChange }: Props) {
           <p className="mb-3 text-sm text-chalk/70">
             Deze namen staan niet (exact) in de bibliotheek. Koppel ze aan een bestaande oefening of maak ze nieuw aan.
           </p>
-          <ul className="divide-y divide-chalk/10 rounded-xl bg-card px-4">
+          <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
             {unknown.map((name) => {
               const choice = choices.names[name.key];
               const selectValue = choice?.kind === "existing" ? choice.exerciseId : "new";
@@ -201,7 +201,7 @@ function MonthPreview({
 }) {
   return (
     <section aria-labelledby={`month-${month.tab}`} className={cn("overflow-hidden rounded-xl bg-card", !include && "opacity-60")}>
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-chalk/15 p-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-tint/15 p-4">
         <div>
           <label className="flex min-h-11 items-center gap-3">
             <input type="checkbox" className="size-5 accent-primary" checked={include} onChange={(event) => onChange({ include: event.target.checked, week1 })} />
@@ -229,10 +229,10 @@ function MonthPreview({
         </div>
       </div>
 
-      <div className="divide-y divide-chalk/10">
+      <div className="divide-y divide-tint/10">
         {month.weeks.map((week) => (
           <details key={week.number} className="group">
-            <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 hover:bg-chalk/5">
+            <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 hover:bg-tint/5">
               <span className="font-semibold">Week {week.number}</span>
               <span className="text-sm text-chalk/60">
                 {week.sessions.length} sessies
@@ -274,7 +274,7 @@ function MonthPreview({
                           <ExerciseRow key={exercise.cell} exercise={exercise} isNew={names[nameKey(exercise.name)]?.kind === "new"} />
                         ))}
                         {session.cardio.map((cardio, index) => (
-                          <tr key={`cardio-${index}`} className="border-t border-chalk/10">
+                          <tr key={`cardio-${index}`} className="border-t border-tint/10">
                             <th scope="row" className="py-1 font-normal">
                               Cardio: {cardio.type}
                             </th>
@@ -305,7 +305,7 @@ function MonthPreview({
 function ExerciseRow({ exercise, isNew }: { exercise: ParsedExercise; isNew: boolean }) {
   const first = exercise.sets[0];
   return (
-    <tr className={cn("border-t border-chalk/10", !exercise.performed && "text-chalk/60")}>
+    <tr className={cn("border-t border-tint/10", !exercise.performed && "text-chalk/60")}>
       <th scope="row" className="py-1 pr-2 font-normal">
         {exercise.name}
         {exercise.optional && <span className="ml-1 text-chalk/60">(opt.)</span>}

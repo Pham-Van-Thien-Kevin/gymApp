@@ -218,7 +218,7 @@ function RpeResult({ max, weight, reps }: { max: number | null; weight: number |
 function LoadChart({ max, reps, rpe }: { max: number; reps: number; rpe: number }) {
   return (
     <details className="overflow-hidden rounded-xl bg-card">
-      <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold hover:bg-chalk/5">
+      <summary className="flex min-h-12 cursor-pointer items-center px-4 font-semibold hover:bg-tint/5">
         Alle gewichten voor een 1RM van {formatNumber(max, 2)} kg
       </summary>
       <div className="overflow-x-auto px-4 pb-4">
@@ -238,7 +238,7 @@ function LoadChart({ max, reps, rpe }: { max: number; reps: number; rpe: number 
           </thead>
           <tbody>
             {RPES.map((rowRpe) => (
-              <tr key={rowRpe} className="border-t border-chalk/10">
+              <tr key={rowRpe} className="border-t border-tint/10">
                 <th scope="row" className="py-1 pr-2 text-left font-semibold">
                   {formatNumber(rowRpe)}
                 </th>

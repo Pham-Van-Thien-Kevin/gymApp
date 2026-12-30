@@ -72,7 +72,7 @@ export function Badge({ children, strong = false }: { children: ReactNode; stron
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide",
         // strong = omgekeerde kleuren: valt op, maar de felle kleur blijft voor knoppen.
-        strong ? "bg-chalk text-ink" : "bg-chalk/10 text-chalk/80",
+        strong ? "bg-chalk text-ink" : "bg-tint/10 text-chalk/80",
       )}
     >
       {children}
@@ -91,7 +91,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn("animate-pulse rounded-lg bg-chalk/10", className)} />;
+  return <div aria-hidden="true" className={cn("animate-pulse rounded-lg bg-tint/10", className)} />;
 }
 
 /** Standaard laadscherm voor loading.tsx-bestanden. */

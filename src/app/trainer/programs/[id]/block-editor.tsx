@@ -29,7 +29,7 @@ export function BlockEditor({ programId, settings }: { programId: string; settin
       <div className="flex flex-col gap-3">
         <p className="text-sm">
           Status:{" "}
-          <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold uppercase", savedOn ? "bg-chalk text-ink" : "bg-chalk/10")}>
+          <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold uppercase", savedOn ? "bg-chalk text-ink" : "bg-tint/10")}>
             {savedOn ? "Aan" : "Uit"}
           </span>
           {on !== savedOn && <span className="ml-2 text-chalk/60">(nog niet opgeslagen)</span>}

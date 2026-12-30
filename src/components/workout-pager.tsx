@@ -15,7 +15,7 @@ export function WorkoutPager({
 }) {
   if (!older && !newer) return null;
   return (
-    <nav aria-label="Andere trainingen" className="mt-10 grid grid-cols-2 gap-3 border-t border-chalk/15 pt-6">
+    <nav aria-label="Andere trainingen" className="mt-10 grid grid-cols-2 gap-3 border-t border-tint/15 pt-6">
       {older ? <PagerLink workout={older} href={`${hrefBase}/${older.id}`} direction="older" /> : <span />}
       {newer ? <PagerLink workout={newer} href={`${hrefBase}/${newer.id}`} direction="newer" /> : <span />}
     </nav>
