@@ -1,5 +1,5 @@
 import { WEEKDAYS, addDays, daysBetween, startOfWeek, weekdayIndex } from "@/lib/dates";
-import { followsBlockRpe } from "@/lib/exercises";
+import { bigThreeLift } from "@/lib/exercises";
 import type { ProgramDay, ProgramExercise } from "@/lib/types";
 
 export type TodayPlan =
@@ -105,15 +105,15 @@ export function upcomingProgramDays(days: ProgramDay[], settings: BlockSettings,
 }
 
 /**
- * De schemadagen met de RPE van deze blokweek. Voor de wedstrijdlifts (squat,
- * bench, deadlift) en hun varianten (paused, close grip, tempo, larsen, …, zie
- * followsBlockRpe). Accessoires houden de RPE die de coach invulde.
+ * De schemadagen met de RPE van deze blokweek. Enkel voor de wedstrijdlifts zelf
+ * (squat, bench, deadlift, zie bigThreeLift). Varianten (paused, close grip, …) en
+ * accessoires houden de RPE die de coach invulde.
  */
 export function withBlockRpe(days: ProgramDay[], block: BlockStatus | null): ProgramDay[] {
   if (!block) return days;
   const target = formatRpeTarget(block.rpe);
   return days.map((day) => ({
     ...day,
-    program_exercises: day.program_exercises.map((pe) => (pe.exercise && followsBlockRpe(pe.exercise.name) ? { ...pe, target_rpe: target } : pe)),
+    program_exercises: day.program_exercises.map((pe) => (pe.exercise && bigThreeLift(pe.exercise.name) !== null ? { ...pe, target_rpe: target } : pe)),
   }));
 }

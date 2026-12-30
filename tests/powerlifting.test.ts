@@ -158,7 +158,7 @@ describe("blokopbouw", () => {
     expect(currentBlock(block, "2026-10-07", "2026-11-02")).toMatchObject({ week: 4, rpe: 9, finished: true });
   });
 
-  it("verhoogt squat, bench, deadlift en hun varianten; accessoires houden de RPE van de coach", async () => {
+  it("verhoogt enkel squat, bench en deadlift; varianten en accessoires houden de RPE van de coach", async () => {
     const { withBlockRpe } = await import("@/lib/program");
     const pe = (id: string, name: string, rpe: string) => ({
       id, position: 0, target_sets: 3, target_reps: "5", target_rpe: rpe, notes: null, optional: false,
@@ -177,7 +177,7 @@ describe("blokopbouw", () => {
       ],
     };
     const rpes = withBlockRpe([day], { week: 2, weeks: 4, rpe: 7.5, finished: false })[0].program_exercises.map((x) => x.target_rpe);
-    expect(rpes).toEqual(["7,5", "7,5", "7,5", "7,5", "7,5", "7", "6"]);
+    expect(rpes).toEqual(["7,5", "7,5", "7,5", "6", "6", "7", "6"]);
     expect(withBlockRpe([day], null)[0].program_exercises.map((x) => x.target_rpe)).toEqual(["6", "6", "6", "6", "6", "7", "6"]);
   });
 
@@ -194,13 +194,16 @@ describe("blokopbouw", () => {
     expect(currentBlock(block, startDateForBlockWeek(4, today), today)).toMatchObject({ week: 4, rpe: 9 });
   });
 
-  it("herkent varianten van de wedstrijdlifts, maar geen accessoires", async () => {
-    const { followsBlockRpe } = await import("@/lib/exercises");
-    for (const name of ["Squat", "Comp bench", "Deadlift", "Paused bench press", "Larsen press", "Close grip bench", "Tempo bench 3-2-0", "Pause squat", "Deficit deadlift", "Spoto press", "Wide grip bench"]) {
-      expect(followsBlockRpe(name), name).toBe(true);
+  it("herkent enkel de wedstrijdlifts zelf, geen varianten of accessoires", async () => {
+    const { bigThreeLift } = await import("@/lib/exercises");
+    for (const name of ["Squat", "Comp bench", "Bench press", "Deadlift", "Sumo deadlift"]) {
+      expect(bigThreeLift(name), name).not.toBeNull();
+    }
+    for (const name of ["Paused bench press", "Larsen press", "Close grip bench", "Tempo bench 3-2-0", "Pause squat", "Deficit deadlift", "Spoto press", "Wide grip bench"]) {
+      expect(bigThreeLift(name), name).toBeNull();
     }
     for (const name of ["Romanian deadlifts", "Beltsquat", "Belt squat (hack squat)", "Leg press", "Legpress", "Chest press", "Incline chest press", "Seated cable chest press", "Hip trust", "Leg extension", "DB press", "Pull ups(weighted)"]) {
-      expect(followsBlockRpe(name), name).toBe(false);
+      expect(bigThreeLift(name), name).toBeNull();
     }
   });
 });
