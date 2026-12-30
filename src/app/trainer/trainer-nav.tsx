@@ -31,10 +31,10 @@ export function TrainerNav({ variant }: { variant: "side" | "bottom" }) {
                 aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
                   "flex min-h-16 flex-col items-center justify-center text-xs font-semibold",
-                  isActive(item.href) ? "text-accent" : "text-chalk/60",
+                  isActive(item.href) ? "text-primary" : "text-chalk/60",
                 )}
               >
-                <span aria-hidden="true" className={cn("mb-1 h-0.5 w-5", isActive(item.href) ? "bg-accent" : "bg-transparent")} />
+                <span aria-hidden="true" className={cn("mb-1 h-0.5 w-5", isActive(item.href) ? "bg-primary" : "bg-transparent")} />
                 {item.label}
               </Link>
             </li>
@@ -54,7 +54,7 @@ export function TrainerNav({ variant }: { variant: "side" | "bottom" }) {
               aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
                 "flex min-h-11 items-center rounded-lg px-3 font-medium whitespace-nowrap",
-                isActive(item.href) ? "bg-lime text-on-lime" : "text-chalk/70 hover:bg-chalk/10 hover:text-chalk",
+                isActive(item.href) ? "bg-primary text-on-primary" : "text-chalk/70 hover:bg-chalk/10 hover:text-chalk",
               )}
             >
               {item.label === "RPE" ? "RPE-calculator" : item.label}

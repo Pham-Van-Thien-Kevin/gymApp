@@ -10,7 +10,7 @@ import { summarizeMonths } from "@/lib/blocks";
 import { MonthOverview } from "@/components/month-overview";
 import { shiftMonth } from "./actions";
 import { addDays, formatDate, relativeDays, todayISO } from "@/lib/dates";
-import { ButtonLink, buttonClasses } from "@/components/ui/button";
+import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { EmptyState, PageHeader, Section } from "@/components/ui/layout";
 import { WorkoutList } from "@/components/workout-list";
 
@@ -44,7 +44,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
         actions={
           (total > 0 || filtered) && (
             // Een gewone <a>: het is een bestand, geen pagina. "download" vraagt de browser het op te slaan.
-            <a href="/app/export" download className={buttonClasses("secondary", "sm")}>
+            <a href="/app/export" download className={buttonVariants({ variant: "secondary", size: "sm" })}>
               Exporteren (.xlsx)
             </a>
           )

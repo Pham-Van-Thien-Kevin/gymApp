@@ -13,7 +13,7 @@ import { isUuid } from "@/lib/parse";
 import { requireClient } from "@/lib/trainer";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
-import { ButtonLink, buttonClasses } from "@/components/ui/button";
+import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, SelectField } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -70,7 +70,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
               Importeren uit Google Sheets
             </ButtonLink>
             {/* Gewone <a>: een bestand, geen pagina. */}
-            <a href={`${base}/export`} download className={buttonClasses("secondary", "sm")}>
+            <a href={`${base}/export`} download className={buttonVariants({ variant: "secondary", size: "sm" })}>
               Exporteren (.xlsx)
             </a>
           </>
@@ -88,7 +88,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
                 scroll={false}
                 className={cn(
                   "flex min-h-12 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap",
-                  item.id === tab ? "border-accent text-chalk" : "border-transparent text-chalk/60 hover:text-chalk",
+                  item.id === tab ? "border-primary text-chalk" : "border-transparent text-chalk/60 hover:text-chalk",
                 )}
               >
                 {item.label}
@@ -281,8 +281,8 @@ async function SchemaTab({ id, trainerId }: { id: string; trainerId: string }) {
                     {block.weeks} {block.weeks === 1 ? "week" : "weken"}
                   </p>
                 </div>
-                <ActionForm action={deleteBlock.bind(null, id, block.id)} confirm={`Blok ${block.number} verwijderen? De trainingen zelf blijven staan.`}>
-                  <SubmitButton variant="secondary" size="sm">
+                <ActionForm action={deleteBlock.bind(null, id, block.id)} confirm={{ title: `Blok ${block.number} verwijderen?`, description: "De trainingen zelf blijven staan.", confirmLabel: "Verwijderen" }}>
+                  <SubmitButton variant="destructive" size="sm">
                     Verwijderen
                   </SubmitButton>
                 </ActionForm>

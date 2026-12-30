@@ -27,7 +27,7 @@ export function NotificationList({ notifications }: { notifications: AppNotifica
             </>
           );
           return (
-            <li key={n.id} className={n.read_at ? "py-3 sm:px-2" : "border-l-4 border-accent py-3 pl-3 sm:px-3"}>
+            <li key={n.id} className={n.read_at ? "py-3 sm:px-2" : "border-l-4 border-primary py-3 pl-3 sm:px-3"}>
               {n.read_at ? null : <span className="sr-only">Nieuw: </span>}
               {n.link ? (
                 <Link href={n.link} className="block hover:underline">

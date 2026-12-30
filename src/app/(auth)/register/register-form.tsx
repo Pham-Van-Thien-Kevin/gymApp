@@ -24,8 +24,8 @@ export function RegisterForm() {
             <label
               key={option}
               className={cn(
-                "flex min-h-12 cursor-pointer items-center justify-center font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent",
-                role === option ? "bg-lime text-on-lime" : "text-chalk/80 hover:bg-chalk/10",
+                "flex min-h-12 cursor-pointer items-center justify-center font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary",
+                role === option ? "bg-primary text-on-primary" : "text-chalk/80 hover:bg-chalk/10",
               )}
             >
               <input

@@ -160,7 +160,7 @@ function ChoosePlanned({ sessions }: { sessions: WorkoutListItem[] }) {
               href={`/app/log?gepland=${session.id}`}
               className={
                 index === 0
-                  ? "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-lime px-5 font-semibold text-on-lime"
+                  ? "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-primary px-5 font-semibold text-on-primary"
                   : "flex min-h-16 items-center justify-between gap-4 rounded-xl border border-chalk/20 px-5 font-semibold hover:border-chalk"
               }
             >
@@ -198,7 +198,7 @@ function ChooseSession({ programName, days, nextId }: { programName: string; day
               href={`/app/log?day=${day.id}`}
               className={
                 day.id === nextId
-                  ? "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-lime px-5 font-semibold text-on-lime"
+                  ? "flex min-h-16 items-center justify-between gap-4 rounded-xl bg-primary px-5 font-semibold text-on-primary"
                   : "flex min-h-16 items-center justify-between gap-4 rounded-xl border border-chalk/20 px-5 font-semibold hover:border-chalk"
               }
             >

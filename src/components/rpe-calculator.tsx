@@ -51,7 +51,7 @@ export function RpeCalculator({ presets = [] }: { presets?: OneRepMaxPreset[] })
             role="radio"
             aria-checked={mode === option.id}
             onClick={() => setMode(option.id)}
-            className={cn("min-h-12 font-semibold", mode === option.id ? "bg-lime text-on-lime" : "text-chalk/80 hover:bg-chalk/10")}
+            className={cn("min-h-12 font-semibold", mode === option.id ? "bg-primary text-on-primary" : "text-chalk/80 hover:bg-chalk/10")}
           >
             {option.label}
           </button>
@@ -244,7 +244,7 @@ function LoadChart({ max, reps, rpe }: { max: number; reps: number; rpe: number 
                 {REPS.map((value) => {
                   const selected = value === reps && rowRpe === rpe;
                   return (
-                    <td key={value} className={cn("px-1", selected ? "bg-lime font-bold text-on-lime" : "text-chalk/80")}>
+                    <td key={value} className={cn("px-1", selected ? "bg-primary font-bold text-on-primary" : "text-chalk/80")}>
                       {formatNumber(suggestLoad(max, value, rowRpe), 2)}
                     </td>
                   );

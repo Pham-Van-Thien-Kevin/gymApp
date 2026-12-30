@@ -1,23 +1,22 @@
-"use client";
-// Client Component: vraagt eerst om bevestiging (confirm()) in de browser
-// voordat de Server Action de training echt verwijdert.
-import { useTransition } from "react";
-import { Button } from "@/components/ui/button";
+// Vraagt eerst bevestiging voordat de Server Action de training echt verwijdert.
+// Geen "use client" nodig: ConfirmAction is zelf een Client Component.
+import { ConfirmAction } from "@/components/ui/confirm-dialog";
 import { deleteWorkout } from "../actions";
 
-export function DeleteWorkoutButton({ workoutId }: { workoutId: string }) {
-  const [isPending, startTransition] = useTransition();
+export function DeleteWorkoutButton({ workoutId, title }: { workoutId: string; title: string }) {
   return (
-    <Button
-      variant="ghost"
+    <ConfirmAction
+      variant="destructive"
       size="sm"
-      disabled={isPending}
-      onClick={() => {
-        if (!window.confirm("Deze training definitief verwijderen?")) return;
-        startTransition(() => deleteWorkout(workoutId));
+      action={deleteWorkout.bind(null, workoutId)}
+      pendingLabel="Verwijderen…"
+      question={{
+        title: `${title} verwijderen?`,
+        description: "De training en al haar sets verdwijnen definitief.",
+        confirmLabel: "Verwijderen",
       }}
     >
-      {isPending ? "Verwijderen…" : "Verwijderen"}
-    </Button>
+      Verwijderen
+    </ConfirmAction>
   );
 }

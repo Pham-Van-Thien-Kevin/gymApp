@@ -36,7 +36,7 @@ export default async function ExercisesPage({ searchParams }: PageProps<"/traine
                     aria-current={filter === category ? "page" : undefined}
                     className={cn(
                       "flex min-h-10 items-center rounded-full border px-3 text-sm font-medium",
-                      filter === category ? "border-lime bg-lime text-on-lime" : "border-chalk/30 text-chalk/80 hover:border-chalk",
+                      filter === category ? "border-primary bg-primary text-on-primary" : "border-chalk/30 text-chalk/80 hover:border-chalk",
                     )}
                   >
                     {category ?? "Alle"}
@@ -105,8 +105,8 @@ function ExerciseItem({ exercise, editable }: { exercise: Exercise; editable: bo
             Opslaan
           </SubmitButton>
         </ActionForm>
-        <ActionForm action={deleteExercise.bind(null, exercise.id)} confirm={`${exercise.name} verwijderen?`}>
-          <SubmitButton variant="ghost" size="sm">
+        <ActionForm action={deleteExercise.bind(null, exercise.id)} confirm={{ title: `${exercise.name} verwijderen?`, confirmLabel: "Verwijderen" }}>
+          <SubmitButton variant="destructive" size="sm">
             Verwijderen
           </SubmitButton>
         </ActionForm>

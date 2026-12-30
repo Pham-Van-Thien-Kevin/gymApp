@@ -19,13 +19,13 @@ export default async function MemberLayout({ children }: LayoutProps<"/app">) {
 
   return (
     <div className="flex min-h-full flex-1 flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-lime focus:px-4 focus:py-2 focus:text-on-lime">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
         Naar inhoud
       </a>
       <header className="sticky top-0 z-30 border-b border-chalk/15 bg-ink">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
           <p className="text-sm font-bold uppercase tracking-[0.3em]">
-            <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-accent align-middle" />
+            <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-primary align-middle" />
             {APP_NAME}
           </p>
           <div className="flex items-center gap-1">

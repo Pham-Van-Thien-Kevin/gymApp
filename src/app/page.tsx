@@ -7,7 +7,7 @@
 // volgorde en beschrijvende links.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { buttonClasses } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { APP_NAME } from "@/lib/config";
 
 // Canonical enkel hier: in de root layout zou elke pagina zeggen "ik ben de homepage".
@@ -45,7 +45,7 @@ export default function LandingPage() {
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5">
       <header className="flex h-16 items-center justify-between">
         <p className="text-sm font-bold uppercase tracking-[0.3em]">
-          <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-accent align-middle" />
+          <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-primary align-middle" />
           {APP_NAME}
         </p>
         <Link href="/login" className="text-sm font-semibold underline underline-offset-4">
@@ -55,17 +55,17 @@ export default function LandingPage() {
 
       <main id="main" className="flex-1">
         <section className="py-16 sm:py-24">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent">Powerlift tracker</p>
+          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-primary">Powerlift tracker</p>
           <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">Train volgens schema. Zie wat je echt kan.</h1>
           <p className="mt-6 max-w-2xl text-lg text-chalk/75">
             {APP_NAME} is het trainingslogboek voor powerlifters en hun coach: sets loggen met RPE, voorgestelde gewichten,
             progressie op squat, bench en deadlift, en het schema van je trainer altijd bij de hand.
           </p>
           <div className="mt-10 flex flex-wrap gap-3">
-            <Link href="/register" className={buttonClasses("primary", "lg")}>
+            <Link href="/register" className={buttonVariants({ size: "lg" })}>
               Gratis account maken
             </Link>
-            <Link href="/login" className={buttonClasses("secondary", "lg")}>
+            <Link href="/login" className={buttonVariants({ variant: "secondary", size: "lg" })}>
               Ik heb al een account
             </Link>
           </div>
@@ -85,7 +85,7 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="coach-title" className="mb-16 rounded-xl bg-lime p-8 text-on-lime sm:p-12">
+        <section aria-labelledby="coach-title" className="mb-16 rounded-xl bg-primary p-8 text-on-primary sm:p-12">
           <h2 id="coach-title" className="text-2xl font-bold tracking-tight sm:text-3xl">
             Coach je sporters?
           </h2>
@@ -95,7 +95,7 @@ export default function LandingPage() {
           </p>
           <Link
             href="/register"
-            className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-on-lime px-5 font-semibold text-lime hover:opacity-90"
+            className="mt-6 inline-flex min-h-12 items-center rounded-lg bg-on-primary px-5 font-semibold text-primary hover:opacity-90"
           >
             Start als trainer
           </Link>

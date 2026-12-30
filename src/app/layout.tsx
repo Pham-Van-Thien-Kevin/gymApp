@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk } from "next/font/google";
 import { APP_DESCRIPTION, APP_NAME, SITE_URL } from "@/lib/config";
 import { themeScript } from "@/components/theme/theme";
+import { Toaster } from "@/components/ui/toast";
 import "./globals.css";
 
 // next/font downloadt het lettertype tijdens de build en serveert het zelf:
@@ -47,6 +48,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           van <body> zelf, niet voor wat erin staat. */}
       <body className="flex min-h-full flex-col" suppressHydrationWarning>
         {children}
+        {/* Hier verschijnen meldingen zoals "Oefening verwijderd · Ongedaan maken". */}
+        <Toaster />
       </body>
     </html>
   );

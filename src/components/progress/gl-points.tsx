@@ -34,7 +34,7 @@ export function GlPoints({ total, bodyweight, initialSex }: { total: number; bod
               aria-checked={sex === option}
               aria-label={option === "M" ? "Mannen" : "Vrouwen"}
               onClick={() => choose(option)}
-              className={sex === option ? "bg-lime px-2 py-1 text-on-lime" : "px-2 py-1 text-chalk/70 hover:bg-chalk/10"}
+              className={sex === option ? "bg-primary px-2 py-1 text-on-primary" : "px-2 py-1 text-chalk/70 hover:bg-chalk/10"}
             >
               {option}
             </button>

@@ -43,7 +43,7 @@ export function MemberNav({ variant }: { variant: "top" | "bottom" }) {
                 aria-current={isActive(pathname, item.href) ? "page" : undefined}
                 className={cn(
                   "flex min-h-10 items-center rounded-lg px-3 text-sm font-medium",
-                  isActive(pathname, item.href) ? "bg-lime text-on-lime" : "text-chalk/70 hover:text-chalk",
+                  isActive(pathname, item.href) ? "bg-primary text-on-primary" : "text-chalk/70 hover:text-chalk",
                 )}
               >
                 {item.label}
@@ -56,7 +56,7 @@ export function MemberNav({ variant }: { variant: "top" | "bottom" }) {
               popoverTarget="member-more-top"
               className={cn(
                 "flex min-h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium",
-                moreActive ? "bg-lime text-on-lime" : "text-chalk/70 hover:text-chalk",
+                moreActive ? "bg-primary text-on-primary" : "text-chalk/70 hover:text-chalk",
               )}
             >
               Meer <span aria-hidden="true">▾</span>
@@ -86,11 +86,11 @@ export function MemberNav({ variant }: { variant: "top" | "bottom" }) {
               aria-current={isActive(pathname, item.href) ? "page" : undefined}
               className={cn(
                 "flex min-h-16 flex-col items-center justify-center text-xs font-semibold",
-                item.href === "/app/log" && "m-1.5 min-h-13 rounded-xl bg-lime text-on-lime",
-                item.href !== "/app/log" && (isActive(pathname, item.href) ? "text-accent" : "text-chalk/60"),
+                item.href === "/app/log" && "m-1.5 min-h-13 rounded-xl bg-primary text-on-primary",
+                item.href !== "/app/log" && (isActive(pathname, item.href) ? "text-primary" : "text-chalk/60"),
               )}
             >
-              <span aria-hidden="true" className={cn("mb-1 h-0.5 w-5", isActive(pathname, item.href) && item.href !== "/app/log" ? "bg-accent" : "bg-transparent")} />
+              <span aria-hidden="true" className={cn("mb-1 h-0.5 w-5", isActive(pathname, item.href) && item.href !== "/app/log" ? "bg-primary" : "bg-transparent")} />
               {item.label}
             </Link>
           </li>
@@ -99,9 +99,9 @@ export function MemberNav({ variant }: { variant: "top" | "bottom" }) {
           <button
             type="button"
             popoverTarget="member-more"
-            className={cn("flex min-h-16 w-full flex-col items-center justify-center text-xs font-semibold", moreActive ? "text-accent" : "text-chalk/60")}
+            className={cn("flex min-h-16 w-full flex-col items-center justify-center text-xs font-semibold", moreActive ? "text-primary" : "text-chalk/60")}
           >
-            <span aria-hidden="true" className={cn("mb-1 h-0.5 w-5", moreActive ? "bg-accent" : "bg-transparent")} />
+            <span aria-hidden="true" className={cn("mb-1 h-0.5 w-5", moreActive ? "bg-primary" : "bg-transparent")} />
             Meer
           </button>
         </li>
@@ -133,7 +133,7 @@ function MoreMenu({ id, pathname, className, itemClassName }: { id: string; path
               className={cn(
                 "flex items-center rounded-lg font-semibold",
                 itemClassName,
-                isActive(pathname, item.href) ? "bg-lime text-on-lime" : "hover:bg-chalk/10",
+                isActive(pathname, item.href) ? "bg-primary text-on-primary" : "hover:bg-chalk/10",
               )}
             >
               {item.label}

@@ -29,13 +29,13 @@ export function BlockEditor({ programId, settings }: { programId: string; settin
       <div className="flex flex-col gap-3">
         <p className="text-sm">
           Status:{" "}
-          <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold uppercase", savedOn ? "bg-lime text-on-lime" : "border border-chalk/40")}>
+          <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold uppercase", savedOn ? "bg-primary text-on-primary" : "border border-chalk/40")}>
             {savedOn ? "Aan" : "Uit"}
           </span>
           {on !== savedOn && <span className="ml-2 text-chalk/60">(nog niet opgeslagen)</span>}
         </p>
         <label className="flex items-start gap-3">
-          <input type="checkbox" name="enabled" checked={on} onChange={(event) => setOn(event.target.checked)} className="mt-1 size-5 accent-accent" />
+          <input type="checkbox" name="enabled" checked={on} onChange={(event) => setOn(event.target.checked)} className="mt-1 size-5 accent-primary" />
           <span>
             <span className="font-semibold">Automatisch blok</span>
             <span className="block text-sm text-chalk/60">Elke week gaat de RPE van squat, bench en deadlift en hun varianten (paused, close grip, tempo, Larsen) omhoog. Accessoires houden de RPE die je hieronder invult.</span>

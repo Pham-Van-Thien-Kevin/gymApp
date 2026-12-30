@@ -1,34 +1,37 @@
 @import "tailwindcss";
+@import "tw-animate-css"; /* animate-in, fade-in, …: open- en sluitanimaties van shadcn/ui */
 
 /*
  * Design tokens.
  * Tailwind v4 heeft geen tailwind.config.js meer: de config staat hier in @theme.
  * Elke variabele in @theme wordt (1) een CSS-variabele op :root en (2) een
- * Tailwind-utility. --color-chalk geeft dus `text-chalk`, `border-chalk/15`, ...
+ * Tailwind-utility. --color-chalk geeft dus `text-chalk`, `bg-chalk/10`, ...
  *
  * Rolverdeling (de namen beschrijven een ROL, de waarde hangt af van het thema):
- *  - ink     = achtergrond
- *  - chalk   = gewone tekst en 1px-lijnen
- *  - lime    = vulkleur: primaire knoppen, actieve tab. Altijd felgroen.
- *  - on-lime = tekst óp lime. Altijd donker, ook in light mode.
- *  - accent  = accent als tekst, rand, focusring of grafieklijn. Lime in dark
- *              mode; in light mode donker olijfgroen, want lime op wit is
- *              onleesbaar (contrast 1,1:1 tegenover 5,7:1).
+ *  - ink        = achtergrond van de pagina
+ *  - card       = vlak van een kaart, menu of dialoog; card-hover als je erover gaat
+ *  - chalk      = tekst, en met opacity ook scheidingslijnen (`border-chalk/15`)
+ *  - primary    = de belangrijkste knop en de actieve keuze. Verder zo weinig mogelijk.
+ *  - on-primary = tekst óp primary
+ *  - danger     = fouten en verwijderen. Altijd samen met een woord of icoon.
+ *  - scrim      = de donkere waas achter een open menu of dialoog
  * Varianten maak je met opacity (`text-chalk/60`), nooit met een extra kleur.
  *
  * Uitzondering: de grafiek met squat, bench en deadlift samen heeft drie
- * datakleuren nodig (--color-lift-*), enkel voor grafieklijnen. Per thema
- * getest: even helder en ook voor kleurenblinden te onderscheiden.
+ * datakleuren nodig (--color-lift-*), enkel voor grafieklijnen.
  */
 @theme {
   /* Wis het standaardpalet: alleen onze eigen kleuren bestaan nog. Een class als
      `bg-red-500` doet dan gewoon niets, zo kan er geen andere kleur insluipen. */
   --color-*: initial;
   --color-ink: #0f0f0f;
+  --color-card: #1a1a1a;
+  --color-card-hover: #242424;
   --color-chalk: #ecece4;
-  --color-lime: #d7ff3a;
-  --color-on-lime: #0f0f0f;
-  --color-accent: #d7ff3a;
+  --color-primary: #d7ff3a;
+  --color-on-primary: #0f0f0f;
+  --color-danger: #ff7b7b;
+  --color-scrim: #000000;
 
   /* Geen schaduwen in dit design. */
   --shadow-*: initial;
@@ -46,8 +49,34 @@
 }
 
 /*
+ * De namen die shadcn/ui verwacht (bg-popover, text-muted-foreground, …) zijn
+ * enkel verwijzingen naar de tokens hierboven. Zo is er één kleurensysteem: pas
+ * je `card` aan, dan volgen alle menu's en dialogen mee.
+ * `inline`: de utility krijgt var(--color-ink) zelf mee, en volgt dus het thema.
+ */
+@theme inline {
+  --color-background: var(--color-ink);
+  --color-foreground: var(--color-chalk);
+  --color-card-foreground: var(--color-chalk);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-chalk);
+  --color-primary-foreground: var(--color-on-primary);
+  --color-secondary: color-mix(in srgb, var(--color-chalk) 12%, transparent);
+  --color-secondary-foreground: var(--color-chalk);
+  --color-muted: color-mix(in srgb, var(--color-chalk) 10%, transparent);
+  --color-muted-foreground: color-mix(in srgb, var(--color-chalk) 70%, transparent);
+  /* "accent" is bij shadcn/ui het vlak onder je muis of focus in een menu, geen felle kleur. */
+  --color-accent: color-mix(in srgb, var(--color-chalk) 10%, transparent);
+  --color-accent-foreground: var(--color-chalk);
+  --color-destructive: var(--color-danger);
+  --color-border: color-mix(in srgb, var(--color-chalk) 15%, transparent);
+  --color-input: color-mix(in srgb, var(--color-chalk) 30%, transparent);
+  --color-ring: var(--color-primary);
+}
+
+/*
  * Light mode. Standaard volgen we het systeem (prefers-color-scheme); kies je
- * zelf met de themaknop, dan zet een script data-theme op <html> (zie
+ * zelf bij Instellingen, dan zet een script data-theme op <html> (zie
  * src/app/layout.tsx). Omdat alle utilities var(--color-…) gebruiken, volstaat
  * het om enkel de variabelen te wisselen.
  */
@@ -55,8 +84,12 @@
   :root:not([data-theme="dark"]) {
     color-scheme: light;
     --color-ink: #f6f6f1;
+    --color-card: #ffffff;
+    --color-card-hover: #ecece6;
     --color-chalk: #141414;
-    --color-accent: #4d6b00;
+    --color-primary: #4d6b00;
+    --color-on-primary: #ffffff;
+    --color-danger: #c62f2f;
     --color-lift-squat: #5f7a00;
     --color-lift-bench: #1f78c8;
     --color-lift-deadlift: #d0502f;
@@ -65,12 +98,34 @@
 :root[data-theme="light"] {
   color-scheme: light;
   --color-ink: #f6f6f1;
+  --color-card: #ffffff;
+  --color-card-hover: #ecece6;
   --color-chalk: #141414;
-  --color-accent: #4d6b00;
+  --color-primary: #4d6b00;
+  --color-on-primary: #ffffff;
+  --color-danger: #c62f2f;
   --color-lift-squat: #5f7a00;
   --color-lift-bench: #1f78c8;
   --color-lift-deadlift: #d0502f;
 }
+
+/*
+ * `dark:` in shadcn/ui-componenten moet hetzelfde thema volgen als hierboven:
+ * donker, tenzij je licht koos of je systeem licht is (en je zelf niets koos).
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media not (prefers-color-scheme: light) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+/* De tabbladen van shadcn/ui gebruiken `data-horizontal:`; Base UI zet data-orientation="horizontal". */
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
 /* `inline` omdat --font-space-grotesk pas door next/font op <html> gezet wordt. */
 @theme inline {
@@ -78,6 +133,13 @@
 }
 
 @layer base {
+  /* Een rand zonder kleurclass krijgt de zachte lijnkleur in plaats van de tekstkleur. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
   html {
     color-scheme: dark; /* overschreven in light mode, zie hierboven */
     background-color: var(--color-ink);
@@ -91,15 +153,15 @@
   }
 
   /* Zichtbare focus voor toetsenbordgebruikers (WCAG 2.4.7). Met offset blijft
-     de ring ook zichtbaar rond een lime knop. */
+     de ring ook zichtbaar rond een gevulde knop. */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-primary);
     outline-offset: 3px;
   }
 
   ::selection {
-    background-color: var(--color-lime);
-    color: var(--color-on-lime);
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
   }
 
   input,
@@ -145,7 +207,7 @@
   .field {
     @apply block min-h-12 w-full rounded-lg border border-chalk/25 px-3 py-2 text-base outline-none transition-colors;
     /* Het veld waarin je typt krijgt een accentrand: het enige accent in een formulier. */
-    @apply hover:border-chalk/50 focus-visible:border-accent;
+    @apply hover:border-chalk/50 focus-visible:border-primary;
   }
   .label {
     @apply mb-1 block text-sm font-medium text-chalk/70;

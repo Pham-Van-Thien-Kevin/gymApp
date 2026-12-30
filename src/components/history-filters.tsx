@@ -46,7 +46,7 @@ export function HistoryFilters({
                   scroll={false}
                   className={cn(
                     "flex min-h-10 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap",
-                    active ? "bg-lime text-on-lime" : "border border-chalk/30 text-chalk/80 hover:border-chalk hover:text-chalk",
+                    active ? "bg-primary text-on-primary" : "border border-chalk/30 text-chalk/80 hover:border-chalk hover:text-chalk",
                   )}
                 >
                   {option.label}

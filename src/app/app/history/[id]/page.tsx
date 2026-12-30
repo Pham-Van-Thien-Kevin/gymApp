@@ -43,7 +43,7 @@ export default async function WorkoutPage({ params, searchParams }: PageProps<"/
                 Afwerken
               </ButtonLink>
             )}
-            <DeleteWorkoutButton workoutId={workout.id} />
+            <DeleteWorkoutButton workoutId={workout.id} title={workout.title ?? "Training"} />
           </>
         }
       />

@@ -78,7 +78,7 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
         <div className="min-w-0">
           <Section title="Dagen">
             {program.block_weeks !== null && (
-              <p className="-mt-2 mb-4 rounded-lg border border-accent px-3 py-2 text-sm">
+              <p className="-mt-2 mb-4 rounded-lg border border-primary px-3 py-2 text-sm">
                 Blokopbouw staat aan: voor squat, bench, deadlift en hun varianten (paused, close grip, tempo, Larsen) wordt de RPE hieronder elke week vervangen door die van de blokweek. Accessoires houden hun RPE.
               </p>
             )}
@@ -182,10 +182,14 @@ export default async function ProgramEditor({ params }: PageProps<"/trainer/prog
             </ActionForm>
             <ActionForm
               action={deleteProgram.bind(null, id)}
-              confirm="Dit schema en alle dagen definitief verwijderen? Gelogde trainingen blijven bewaard."
+              confirm={{
+                title: `${program.name} verwijderen?`,
+                description: "Het schema en alle dagen verdwijnen definitief. Gelogde trainingen blijven bewaard.",
+                confirmLabel: "Schema verwijderen",
+              }}
               className="mt-6"
             >
-              <SubmitButton variant="ghost" size="sm" className="self-start">
+              <SubmitButton variant="destructive" size="sm" className="self-start">
                 Schema verwijderen
               </SubmitButton>
             </ActionForm>
@@ -245,7 +249,7 @@ function DayEditor({
           <div className="grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
             <Field label={`Dag ${index + 1}`} name="name" defaultValue={day.name} required id={`day-name-${day.id}`} />
             <WeekdaySelect name="weekday" defaultValue={day.weekday} />
-            <SubmitButton variant="secondary" size="md">
+            <SubmitButton variant="secondary">
               Opslaan
             </SubmitButton>
           </div>
@@ -277,7 +281,7 @@ function DayEditor({
           // duidelijk in plaats van een leeg keuzemenu te tonen.
           <p className="text-sm text-chalk/70">
             Je oefeningenbibliotheek is nog leeg.{" "}
-            <Link href="/trainer/exercises" className="font-semibold text-accent underline underline-offset-4">
+            <Link href="/trainer/exercises" className="font-semibold text-primary underline underline-offset-4">
               Voeg eerst oefeningen toe
             </Link>
             , daarna kan je ze hier inplannen.
@@ -360,7 +364,7 @@ function TargetFields({ idPrefix, row }: { idPrefix: string; row?: ProgramExerci
       </div>
       <Field label="Notitie (optioneel)" name="notes" id={`${idPrefix}-notes`} defaultValue={row?.notes ?? ""} maxLength={300} />
       <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" name="optional" defaultChecked={row?.optional} className="size-5 accent-accent" />
+        <input type="checkbox" name="optional" defaultChecked={row?.optional} className="size-5 accent-primary" />
         Optionele oefening
       </label>
     </>

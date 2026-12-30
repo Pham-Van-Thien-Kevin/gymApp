@@ -56,7 +56,7 @@ export function WorkoutDetail({
         <Section title={feedbackTitle}>
           <ul className="flex flex-col gap-3">
             {workout.workout_feedback.map((feedback) => (
-              <li key={feedback.id} className="rounded-r-xl border-l-4 border-accent bg-chalk/5 p-4">
+              <li key={feedback.id} className="rounded-r-xl border-l-4 border-primary bg-chalk/5 p-4">
                 <p className="whitespace-pre-wrap">{feedback.message}</p>
                 <div className="mt-2 flex items-center justify-between gap-2 text-sm text-chalk/60">
                   <p>
@@ -183,7 +183,7 @@ function PreviousLine({ previous, sets }: { previous: PreviousPerformance; sets:
       </span>
       {comparison && (
         // Symbool + tekst, nooit enkel kleur.
-        <span className={comparison.trend === "up" ? "font-semibold text-accent" : "font-semibold text-chalk/80"}>
+        <span className={comparison.trend === "up" ? "font-semibold text-primary" : "font-semibold text-chalk/80"}>
           <span aria-hidden="true">{symbol}</span> <span className="sr-only">Zwaarste set tegenover vorige keer: </span>
           {comparison.text}
         </span>

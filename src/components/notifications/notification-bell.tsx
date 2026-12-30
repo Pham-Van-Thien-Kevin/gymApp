@@ -53,7 +53,7 @@ export function NotificationBell({ userId, initialCount, href, className }: { us
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
       {count > 0 && (
-        <span aria-hidden="true" className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-lime px-1 text-[10px] font-bold leading-4 text-on-lime">
+        <span aria-hidden="true" className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4 text-on-primary">
           {count > 9 ? "9+" : count}
         </span>
       )}

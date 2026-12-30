@@ -64,7 +64,7 @@ export default async function TrainerOverview() {
               </thead>
               <tbody>
                 {clients.map(({ client, flags }) => (
-                  <tr key={client.member_id} className={flags.needsAttention ? "border-b border-chalk/15 bg-lime/5" : "border-b border-chalk/15"}>
+                  <tr key={client.member_id} className={flags.needsAttention ? "border-b border-chalk/15 bg-primary/5" : "border-b border-chalk/15"}>
                     <th scope="row" className="py-4 pr-4">
                       <Link href={`/trainer/clients/${client.member_id}`} className="font-semibold underline-offset-4 hover:underline">
                         {client.full_name}
@@ -92,7 +92,7 @@ export default async function TrainerOverview() {
                 <li key={client.member_id}>
                   <Link
                     href={`/trainer/clients/${client.member_id}`}
-                    className={flags.needsAttention ? "block rounded-xl border-2 border-accent p-4" : "block rounded-xl border border-chalk/15 p-4"}
+                    className={flags.needsAttention ? "block rounded-xl border-2 border-primary p-4" : "block rounded-xl border border-chalk/15 p-4"}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-lg font-semibold">{client.full_name}</p>
@@ -142,7 +142,7 @@ function Adherence({ done, planned }: { done: number; planned: number }) {
         <span className="text-chalk/60"> / {planned}</span>
       </span>
       <span aria-hidden="true" className="h-1.5 w-24 overflow-hidden rounded-full bg-chalk/15">
-        <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (done / planned) * 100)}%` }} />
+        <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (done / planned) * 100)}%` }} />
       </span>
     </span>
   );

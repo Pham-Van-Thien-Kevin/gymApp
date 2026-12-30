@@ -70,12 +70,12 @@ function WeekCell({ week, href, expired }: { week: WeekSummary; href: string | n
       </p>
       {/* Balk = versiering; de tekst erboven en eronder zegt alles. */}
       <span aria-hidden="true" className="mt-2 block h-1.5 overflow-hidden rounded-full bg-chalk/15">
-        <span className="block h-full rounded-full bg-accent" style={{ width: `${week.total ? (week.done / week.total) * 100 : 0}%` }} />
+        <span className="block h-full rounded-full bg-primary" style={{ width: `${week.total ? (week.done / week.total) * 100 : 0}%` }} />
       </span>
       <p className={cn("mt-1 text-xs", open > 0 && !expired ? "font-semibold" : "text-chalk/60")}>{status}</p>
     </>
   );
-  const box = cn("block rounded-lg border p-3", open > 0 && !expired ? "border-accent" : "border-chalk/15");
+  const box = cn("block rounded-lg border p-3", open > 0 && !expired ? "border-primary" : "border-chalk/15");
   return <li>{href ? <Link href={href} className={cn(box, "hover:border-chalk")} aria-label={`Week ${week.week}: ${week.done} van ${week.total} gedaan, ${status}`}>{content}</Link> : <div className={box}>{content}</div>}</li>;
 }
 

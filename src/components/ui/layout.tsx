@@ -70,7 +70,7 @@ export function Badge({ children, strong = false }: { children: ReactNode; stron
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide",
-        strong ? "bg-lime text-on-lime" : "border border-chalk/40 text-chalk/80",
+        strong ? "bg-primary text-on-primary" : "border border-chalk/40 text-chalk/80",
       )}
     >
       {children}

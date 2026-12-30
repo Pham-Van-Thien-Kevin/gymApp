@@ -19,13 +19,13 @@ export default async function TrainerLayout({ children }: LayoutProps<"/trainer"
 
   return (
     <div className="flex min-h-full flex-1 flex-col lg:flex-row">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-lime focus:px-4 focus:py-2 focus:text-on-lime">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
         Naar inhoud
       </a>
       <aside className="sticky top-0 z-30 border-b border-chalk/15 bg-ink lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-b-0">
         <div className="flex h-14 items-center justify-between gap-4 px-4 sm:px-5 lg:block lg:h-auto lg:py-6">
           <p className="text-sm font-bold uppercase tracking-[0.3em]">
-            <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-accent align-middle" />
+            <span aria-hidden="true" className="mr-2 inline-block size-2.5 rounded-[3px] bg-primary align-middle" />
             {APP_NAME}
           </p>
           <p className="hidden text-sm text-chalk/60 lg:mt-1 lg:block">Trainer</p>
@@ -44,7 +44,7 @@ export default async function TrainerLayout({ children }: LayoutProps<"/trainer"
         <div className="hidden border-t border-chalk/15 p-5 lg:mt-auto lg:block">
           <p className="truncate font-semibold">{profile.full_name}</p>
           <p className="mb-3 text-sm text-chalk/60">
-            Code <span className="font-mono font-semibold text-accent">{profile.invite_code}</span>
+            Code <span className="font-mono font-semibold text-primary">{profile.invite_code}</span>
           </p>
           <div className="flex items-center justify-between">
             <form action={signOut}>

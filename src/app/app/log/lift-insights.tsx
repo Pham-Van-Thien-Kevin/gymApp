@@ -64,7 +64,7 @@ export function PlatesLine({ weight }: { weight: number }) {
 /** Meldt een persoonlijk record: lime, want dit is een moment om te vieren. */
 export function PrLine({ e1rm, previousBest }: { e1rm: number; previousBest: number }) {
   return (
-    <p role="status" className="text-sm font-semibold text-accent">
+    <p role="status" className="text-sm font-semibold text-primary">
       <span aria-hidden="true">▲ </span>
       Nieuw record! Geschat 1RM {formatLoad(e1rm)}
       <span className="font-normal text-chalk/70"> (vorige beste {formatNumber(previousBest, 1)} kg)</span>

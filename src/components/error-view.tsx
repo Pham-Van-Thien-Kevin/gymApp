@@ -14,7 +14,7 @@ export function ErrorView({ error, retry }: { error: unknown; retry: () => void 
   const digest = error instanceof Error && "digest" in error ? String(error.digest) : null;
 
   return (
-    <div role="alert" className="border-2 border-accent p-6 sm:p-8">
+    <div role="alert" className="border-2 border-primary p-6 sm:p-8">
       <p className="text-sm font-semibold uppercase tracking-widest">✕ Fout</p>
       <h2 className="mt-2 text-2xl font-bold">Er ging iets mis bij het laden.</h2>
       <p className="mt-2 max-w-prose text-chalk/70">

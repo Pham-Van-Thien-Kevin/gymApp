@@ -25,7 +25,7 @@ type Point = { date: string } & Record<string, number | string | null | undefine
 
 // Assen, raster en labels zijn chalk (currentColor); de datalijnen hebben de accentkleur (lime of, in light mode, olijfgroen), tenzij een reeks een eigen kleur meekrijgt.
 // Een CSS-variabele werkt ook als SVG-attribuut, zo blijft de kleur in globals.css staan.
-const ACCENT = "var(--color-accent)";
+const ACCENT = "var(--color-primary)";
 
 export function TrendChart({
   data,

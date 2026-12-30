@@ -76,7 +76,7 @@ export function ImportPreviewView({ preview, choices, onChange }: Props) {
           <label className="mb-3 flex min-h-11 items-center gap-3">
             <input
               type="checkbox"
-              className="size-5 accent-accent"
+              className="size-5 accent-primary"
               checked={choices.includeInfo}
               onChange={(event) => onChange({ ...choices, includeInfo: event.target.checked })}
             />
@@ -204,7 +204,7 @@ function MonthPreview({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-chalk/15 p-4">
         <div>
           <label className="flex min-h-11 items-center gap-3">
-            <input type="checkbox" className="size-5 accent-accent" checked={include} onChange={(event) => onChange({ include: event.target.checked, week1 })} />
+            <input type="checkbox" className="size-5 accent-primary" checked={include} onChange={(event) => onChange({ include: event.target.checked, week1 })} />
             <h2 id={`month-${month.tab}`} className="text-xl font-bold">
               {month.tab}
             </h2>

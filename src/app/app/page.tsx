@@ -46,7 +46,7 @@ export default async function MemberHome() {
       <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title={`Hoi ${firstName}`} />
 
       {!profile.trainer_id && (
-        <Card className="mb-8 border-accent">
+        <Card className="mb-8 border-primary">
           <p className="font-semibold">Nog niet gekoppeld aan een trainer</p>
           <p className="mt-1 mb-4 text-chalk/70">Vraag je trainer om de uitnodigingscode en vul die in bij je profiel.</p>
           <ButtonLink href="/app/profile" variant="secondary">
@@ -138,7 +138,7 @@ export default async function MemberHome() {
                 <span className="mt-1 block">
                   {/* Balk = versiering; "1 / 4" zegt het al. */}
                   <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-chalk/15">
-                    <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.min(100, (thisWeek / plannedThisWeek) * 100)}%` }} />
+                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (thisWeek / plannedThisWeek) * 100)}%` }} />
                   </span>
                   <span className="mt-1 block">{thisWeek >= plannedThisWeek ? "week volledig" : `nog ${plannedThisWeek - thisWeek} te gaan`}</span>
                 </span>

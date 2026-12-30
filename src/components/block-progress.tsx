@@ -16,7 +16,7 @@ export function BlockProgress({ assignment }: { assignment: ActiveAssignment }) 
           <>Blok voltooid · vraag je trainer om een nieuw schema</>
         ) : (
           <>
-            Week {block.week} van {block.weeks} · deze week <span className="text-accent">RPE {formatRpeTarget(block.rpe)}</span>
+            Week {block.week} van {block.weeks} · deze week <span className="text-primary">RPE {formatRpeTarget(block.rpe)}</span>
           </>
         )}
       </p>
@@ -29,7 +29,7 @@ export function BlockProgress({ assignment }: { assignment: ActiveAssignment }) 
               aria-current={current ? "step" : undefined}
               className={cn(
                 "rounded-lg border px-2 py-2 text-center text-sm tabular-nums",
-                current ? "border-accent bg-lime font-semibold text-on-lime" : week < block.week || block.finished ? "border-chalk/15 text-chalk/50" : "border-chalk/15",
+                current ? "border-primary bg-primary font-semibold text-on-primary" : week < block.week || block.finished ? "border-chalk/15 text-chalk/50" : "border-chalk/15",
               )}
             >
               <span className="block text-xs">W{week}</span>

@@ -115,7 +115,7 @@ export function FormMessage({ state }: { state: ActionState }) {
       role={isError ? "alert" : "status"}
       className={cn(
         "rounded-lg border px-3 py-2 text-sm",
-        isError ? "border-2 border-accent font-semibold" : "border-chalk/30 bg-chalk/5",
+        isError ? "border-2 border-primary font-semibold" : "border-chalk/30 bg-chalk/5",
       )}
     >
       <span aria-hidden="true">{isError ? "✕ " : "✓ "}</span>
