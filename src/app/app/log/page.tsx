@@ -22,7 +22,7 @@ import {
   getWorkoutDetail,
   getWorkoutDraft,
 } from "@/lib/data";
-import { addDays, formatDate, todayISO } from "@/lib/dates";
+import { addDays, todayISO } from "@/lib/dates";
 import { isExpiredBlock } from "@/lib/blocks";
 import { uniqueByName } from "@/lib/exercises";
 import { isUuid } from "@/lib/parse";
@@ -85,29 +85,18 @@ export default async function LogPage({ searchParams }: PageProps<"/app/log">) {
   ]);
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Training loggen"
-        title={programDay?.name ?? "Vrije training"}
-        description={
-          programDay
-            ? "Vink een set af om hem te loggen: lege velden krijgen je doel en het voorgestelde gewicht."
-            : "Voeg oefeningen toe en log je sets."
-        }
-      />
-      {/* key: bij een andere schemadag begint de logger met een schone lei. */}
-      <WorkoutLogger
-        key={programDay?.id ?? "free"}
-        memberId={profile.id}
-        today={today}
-        programDay={programDay}
-        exercises={exercises}
-        previous={previous}
-        stats={stats}
-        serverDraft={serverDraft}
-        hasTrainer={profile.trainer_id !== null}
-      />
-    </>
+    // key: bij een andere schemadag begint de logger met een schone lei.
+    <WorkoutLogger
+      key={programDay?.id ?? "free"}
+      memberId={profile.id}
+      today={today}
+      programDay={programDay}
+      exercises={exercises}
+      previous={previous}
+      stats={stats}
+      serverDraft={serverDraft}
+      hasTrainer={profile.trainer_id !== null}
+    />
   );
 }
 
@@ -122,25 +111,18 @@ async function LogPlanned({ memberId, today, planned, hasTrainer }: { memberId: 
   ]);
 
   return (
-    <>
-      <PageHeader
-        eyebrow={`Gepland voor ${formatDate(planned.date, { weekday: "long", day: "numeric", month: "long" })}`}
-        title={planned.title ?? "Training"}
-        description="Vink je sets af. Bij opslaan wordt deze geplande sessie een afgewerkte training."
-      />
-      <WorkoutLogger
-        key={planned.id}
-        memberId={memberId}
-        today={today}
-        programDay={null}
-        planned={planned}
-        exercises={uniqueByName(allExercises, memberId)}
-        previous={previous}
-        stats={stats}
-        serverDraft={serverDraft}
-        hasTrainer={hasTrainer}
-      />
-    </>
+    <WorkoutLogger
+      key={planned.id}
+      memberId={memberId}
+      today={today}
+      programDay={null}
+      planned={planned}
+      exercises={uniqueByName(allExercises, memberId)}
+      previous={previous}
+      stats={stats}
+      serverDraft={serverDraft}
+      hasTrainer={hasTrainer}
+    />
   );
 }
 
