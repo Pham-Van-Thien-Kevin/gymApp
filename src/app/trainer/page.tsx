@@ -9,6 +9,9 @@ import { clientFlags, INACTIVE_AFTER_DAYS, type ClientFlags } from "@/lib/flags"
 import type { MemberActivity } from "@/lib/types";
 import { Badge, Card, PageHeader, Section, Stat } from "@/components/ui/layout";
 import { RATING_LABELS, RatingBadge } from "@/components/rating";
+import { CalendarCheckIcon } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
 import { InviteCode } from "./invite-code";
 
 export default async function TrainerOverview() {
@@ -27,7 +30,16 @@ export default async function TrainerOverview() {
 
   return (
     <>
-      <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title="Cliënten" />
+      <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title="Cliënten"
+        actions={
+          clients.length > 0 && (
+            <ButtonLink href="/trainer/opvolging">
+              <CalendarCheckIcon aria-hidden="true" />
+              Dag, week en blok opvolgen
+            </ButtonLink>
+          )
+        }
+      />
 
       {clients.length === 0 ? (
         // Enkel nu groot in beeld: heb je cliënten, dan vind je de code bij Instellingen.
@@ -40,7 +52,7 @@ export default async function TrainerOverview() {
         <>
           <Section>
             {/* Desktop: tabel. Mobiel: kaartjes (een brede tabel past niet op een gsm). */}
-            <div className="hidden rounded-xl bg-card px-5 md:block">
+            <div className="hidden rounded-2xl bg-card px-5 md:block">
             <table className="w-full text-left">
               <caption className="sr-only">Cliënten met laatste training, trainingen deze week en laatste check-in</caption>
               <thead className="text-sm text-chalk/60">
@@ -58,7 +70,8 @@ export default async function TrainerOverview() {
                 {clients.map(({ client, flags }) => (
                   <tr key={client.member_id} className="border-b border-tint/10 last:border-0">
                     <th scope="row" className="py-2 pr-4">
-                      <Link href={`/trainer/clients/${client.member_id}`} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
+                      <Link href={`/trainer/clients/${client.member_id}`} className="inline-flex min-h-11 items-center gap-3 font-semibold underline-offset-4 hover:underline">
+                        <Avatar name={client.full_name} />
                         {client.full_name}
                       </Link>
                     </th>
@@ -85,13 +98,14 @@ export default async function TrainerOverview() {
                 <li key={client.member_id}>
                   <Link
                     href={`/trainer/clients/${client.member_id}`}
-                    className="block rounded-xl bg-card p-4 hover:bg-card-hover"
+                    className="block rounded-2xl bg-card p-4 transition hover:bg-card-hover"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-lg font-semibold">{client.full_name}</p>
+                    <div className="flex items-center gap-3">
+                      <Avatar name={client.full_name} />
+                      <p className="min-w-0 flex-1 text-lg font-semibold">{client.full_name}</p>
                       <Flags flags={flags} />
                     </div>
-                    <dl className="mt-2 grid grid-cols-2 gap-2 text-sm">
+                    <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
                       <div>
                         <dt className="text-chalk/60">Laatste training</dt>
                         <dd>

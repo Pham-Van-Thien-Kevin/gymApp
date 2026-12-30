@@ -7,6 +7,7 @@ import { getActiveAssignment, getBodyMetrics, getCheckins, getCurrentBlockTab, g
 import { historyHref, parseHistoryQuery } from "@/lib/history";
 import { addDays, formatDate, formatLongDate, startOfWeek, todayISO } from "@/lib/dates";
 import { clientFlags } from "@/lib/flags";
+import { followupHref } from "@/lib/followup";
 import { upcomingProgramDays } from "@/lib/program";
 import { isUuid } from "@/lib/parse";
 import { requireClient } from "@/lib/trainer";
@@ -67,6 +68,9 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
         }
         actions={
           <>
+            <ButtonLink href={followupHref({ view: "week", date: todayISO(), client: id })} size="sm">
+              Dag, week en blok opvolgen
+            </ButtonLink>
             <ButtonLink href={`${base}/import`} variant="secondary" size="sm">
               Importeren uit Google Sheets
             </ButtonLink>

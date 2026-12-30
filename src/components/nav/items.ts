@@ -2,6 +2,7 @@
 // en de zijbalk (trainer) lezen allemaal hieruit: een pagina toevoegen doe je hier.
 import {
   CalculatorIcon,
+  CalendarCheckIcon,
   ChartLineIcon,
   ClipboardCheckIcon,
   ClipboardListIcon,
@@ -29,6 +30,7 @@ export const NAV_ITEMS: Record<NavArea, NavItem[]> = {
   ],
   trainer: [
     { href: "/trainer", label: "Cliënten", icon: UsersIcon },
+    { href: "/trainer/opvolging", label: "Opvolging", icon: CalendarCheckIcon },
     { href: "/trainer/programs", label: "Schema's", icon: ClipboardListIcon },
     { href: "/trainer/exercises", label: "Oefeningen", icon: DumbbellIcon },
     { href: "/trainer/rpe", label: "RPE-calculator", icon: CalculatorIcon },

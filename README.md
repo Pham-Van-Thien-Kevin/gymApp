@@ -153,6 +153,7 @@ src/
       schema/ progress/ checkin/ history/ import/ instellingen/
     trainer/                    URL /trainer: dashboard (layout controleert rol "trainer")
       clients/[id]/             Cliëntdetail, trainingen + feedback, import
+      opvolging/                Alle cliënten per dag, week of blok (rekenregels: lib/followup.ts)
       programs/ exercises/      Schema-editor en oefeningenbibliotheek
   components/                   Gedeelde UI (ui/, charts/, progress/, import/)
   lib/
