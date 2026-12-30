@@ -77,7 +77,7 @@ export function RegisterForm() {
           autoCapitalize="characters"
           maxLength={12}
           defaultValue={state?.values?.invite_code}
-          hint="Je kan later ook koppelen via Profiel."
+          hint="Je kan later ook koppelen via Instellingen."
         />
       )}
       <FormMessage state={state} />

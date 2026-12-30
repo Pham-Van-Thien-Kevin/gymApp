@@ -4,7 +4,7 @@
 import { useActionState } from "react";
 import { Field, FormMessage } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { joinTrainer, updateName } from "./actions";
+import { joinTrainer, updateName } from "../profile/actions";
 
 export function NameForm({ fullName }: { fullName: string }) {
   const [state, formAction] = useActionState(updateName, null);
@@ -29,7 +29,7 @@ export function JoinTrainerForm() {
         autoComplete="off"
         autoCapitalize="characters"
         maxLength={12}
-        hint="Je trainer vindt deze code in het dashboard."
+        hint="Je trainer vindt deze code bij Instellingen."
         error={state?.fieldErrors?.invite_code}
       />
       <FormMessage state={state} />

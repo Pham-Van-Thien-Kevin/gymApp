@@ -1,46 +1,49 @@
 "use client";
-// Client Component: kopiëren naar het klembord (navigator.clipboard) en een
-// bevestiging vragen kan enkel in de browser.
-import { useState, useTransition } from "react";
+// Client Component: kopiëren naar het klembord (navigator.clipboard) kan enkel
+// in de browser. Staat bij Instellingen, en op /trainer zolang je geen cliënten hebt.
+import { useState } from "react";
+import { CheckIcon, CopyIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ConfirmAction } from "@/components/ui/confirm-dialog";
 import { regenerateInviteCode } from "./actions";
 
 export function InviteCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
-  const [isPending, startTransition] = useTransition();
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-chalk/20 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-4">
       <div>
-        <p className="text-sm text-chalk/70">Jouw uitnodigingscode</p>
-        <p className="font-mono text-4xl font-bold tracking-[0.2em] text-primary">{code}</p>
-        <p className="mt-1 text-sm text-chalk/60">Cliënten vullen deze code in bij registratie of in hun profiel.</p>
+        <p className="font-mono text-3xl font-bold tracking-[0.2em]">{code}</p>
+        <p className="mt-1 text-sm text-chalk/60">Cliënten vullen deze code in bij registratie of bij hun Instellingen.</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button
-          variant="secondary"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(code);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            } catch {
-              setCopied(false);
-            }
-          }}
-        >
-          <span aria-live="polite">{copied ? "✓ Gekopieerd" : "Kopiëren"}</span>
+        <Button variant="secondary" size="sm" onClick={copy}>
+          {copied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+          <span aria-live="polite">{copied ? "Gekopieerd" : "Kopiëren"}</span>
         </Button>
-        <Button
+        <ConfirmAction
           variant="ghost"
-          disabled={isPending}
-          onClick={() => {
-            if (!window.confirm("Nieuwe code maken? De oude code werkt dan niet meer (bestaande cliënten blijven gekoppeld).")) return;
-            startTransition(() => regenerateInviteCode());
+          size="sm"
+          action={regenerateInviteCode}
+          pendingLabel="Vernieuwen…"
+          question={{
+            title: "Nieuwe uitnodigingscode maken?",
+            description: `De code ${code} werkt dan niet meer. Cliënten die al gekoppeld zijn, blijven gekoppeld.`,
+            confirmLabel: "Vernieuwen",
           }}
         >
-          {isPending ? "Vernieuwen…" : "Vernieuwen"}
-        </Button>
+          Vernieuwen
+        </ConfirmAction>
       </div>
     </div>
   );

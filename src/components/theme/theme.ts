@@ -1,4 +1,4 @@
-// Gedeeld tussen het inline script in de root layout en de themaknop.
+// Gedeeld tussen het inline script in de root layout en de themakeuze bij Instellingen.
 export const THEME_KEY = "liftlog:theme";
 export type Theme = "light" | "dark";
 
