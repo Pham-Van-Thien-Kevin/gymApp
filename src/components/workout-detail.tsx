@@ -51,7 +51,7 @@ export function WorkoutDetail({
     <>
       {/* Wanneer: de datum groot, met alles wat we over het moment weten ernaast. */}
       <div className="mb-3 flex items-center gap-4 rounded-2xl bg-card p-4">
-        <DateTile date={workout.date} large />
+        <DateTile date={workout.date} large trained={workout.status === "completed"} />
         <div className="min-w-0">
           <p className="text-lg leading-snug font-bold first-letter:uppercase">{formatLongDate(workout.date)}</p>
           <p className="text-chalk/70">

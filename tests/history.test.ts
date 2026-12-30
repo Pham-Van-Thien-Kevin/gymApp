@@ -81,3 +81,21 @@ describe("summarizeSets", () => {
     expect(summarizeSets([])).toBe("–");
   });
 });
+
+describe("kalender in de historiek", () => {
+  it("opent op de maand van je laatste training, tenzij je zelf een maand kiest", async () => {
+    const { calendarMonth } = await import("@/lib/history");
+    const today = "2026-12-30";
+    expect(calendarMonth(undefined, "2026-10-15", today)).toBe("2026-10-01");
+    expect(calendarMonth("2026-08", "2026-10-15", today)).toBe("2026-08-01");
+    expect(calendarMonth(undefined, undefined, today)).toBe("2026-12-01");
+    // Onzin of de toekomst in de URL: gewoon de standaard.
+    for (const wrong of ["2027-01", "2026-13", "abc"]) expect(calendarMonth(wrong, "2026-10-15", today)).toBe("2026-10-01");
+  });
+  it("bladert over een jaargrens en korte maanden heen", async () => {
+    const { stepMonth } = await import("@/lib/history");
+    expect(stepMonth("2026-01-01", -1)).toBe("2025-12-01");
+    expect(stepMonth("2026-12-01", 1)).toBe("2027-01-01");
+    expect(stepMonth("2027-02-01", 1)).toBe("2027-03-01");
+  });
+});

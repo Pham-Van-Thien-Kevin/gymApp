@@ -2,10 +2,11 @@
 // via de URL (?pagina=2), zodat elke pagina een deelbare link heeft. Bovenaan:
 // geplande sessies uit je sheet die je nog kan afwerken, en de export naar Excel.
 import type { Metadata } from "next";
-import { DownloadIcon } from "lucide-react";
+import Link from "next/link";
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { getCurrentBlockTab, getLoggedExercises, getPlannedWorkouts, getWorkoutStatuses, getWorkouts } from "@/lib/data";
-import { parseHistoryQuery } from "@/lib/history";
+import { calendarMonth, parseHistoryQuery, stepMonth } from "@/lib/history";
 import { HistoryFilters, HistoryPagination } from "@/components/history-filters";
 import { summarizeMonths } from "@/lib/blocks";
 import { MonthOverview } from "@/components/month-overview";
@@ -23,7 +24,8 @@ const PAGE_SIZE = 20;
 
 export default async function HistoryPage({ searchParams }: PageProps<"/app/history">) {
   const profile = await requireRole("member");
-  const { filter, exercise, page } = parseHistoryQuery(await searchParams);
+  const params = await searchParams;
+  const { filter, exercise, page } = parseHistoryQuery(params);
   const filtered = filter !== "alles" || exercise !== null;
   const today = todayISO();
   const [{ items, total }, planned, statuses, currentBlock, exercises] = await Promise.all([
@@ -37,10 +39,14 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
   // Het maandoverzicht en de open sessies horen bij de gewone lijst, niet bij een gefilterde.
   const overview = page === 1 && !filtered;
   const months = summarizeMonths(statuses, today).slice(0, 2);
-  const thisMonth = `${today.slice(0, 7)}-01`;
-  const lastMonth = `${addDays(thisMonth, -1).slice(0, 7)}-01`;
-  // Dag → training. Twee op één dag? De lijst staat van nieuw naar oud, dus de recentste wint.
-  const hrefs = Object.fromEntries([...items].reverse().map((workout) => [workout.date, `/app/history/${workout.id}`]));
+  // De kalender: een maand met de maand ervoor. 100 trainingen is ruim genoeg voor die twee.
+  const latest = overview ? (await getWorkouts(profile.id, { filter: "gedaan", until: today, limit: 1 })).items[0]?.date : undefined;
+  const month = calendarMonth(params.maand, latest, today);
+  const previousMonth = stepMonth(month, -1);
+  const nextMonth = stepMonth(month, 1);
+  const trained = overview ? await getWorkouts(profile.id, { filter: "gedaan", until: addDays(nextMonth, -1), limit: 100 }) : { items: [], total: 0 };
+  // Is er nog iets ouder dan de twee maanden in beeld? Enkel dan kan je verder terug.
+  const hasOlder = trained.total > trained.items.filter((workout) => workout.date >= previousMonth).length;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -59,11 +65,27 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
         }
       />
       {overview && total > 0 && (
-        <Section title="Wanneer trainde je?">
+        <Section
+          title="Wanneer trainde je?"
+          action={
+            <nav aria-label="Andere maand" className="flex gap-1">
+              {hasOlder && (
+                <Link href={`/app/history?maand=${previousMonth.slice(0, 7)}`} scroll={false} aria-label="Vorige maand" className={buttonVariants({ variant: "secondary", size: "icon" })}>
+                  <ChevronLeftIcon aria-hidden="true" />
+                </Link>
+              )}
+              {nextMonth <= today && (
+                <Link href={`/app/history?maand=${nextMonth.slice(0, 7)}`} scroll={false} aria-label="Volgende maand" className={buttonVariants({ variant: "secondary", size: "icon" })}>
+                  <ChevronRightIcon aria-hidden="true" />
+                </Link>
+              )}
+            </nav>
+          }
+        >
           <div className="grid gap-3 sm:grid-cols-2">
-            {/* Op gsm eerst deze maand; op desktop staan ze naast elkaar. */}
-            {[thisMonth, lastMonth].map((month) => (
-              <TrainingCalendar key={month} month={month} today={today} rows={statuses} hrefs={hrefs} />
+            {/* Op gsm de nieuwste maand eerst; op desktop staan ze naast elkaar. */}
+            {[month, previousMonth].map((shown) => (
+              <TrainingCalendar key={shown} month={shown} today={today} workouts={trained.items} hrefBase="/app/history" />
             ))}
           </div>
         </Section>

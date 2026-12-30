@@ -1,6 +1,7 @@
 // Pure functies voor het herbekijken van trainingen: filters in de URL lezen,
 // links met die filters bouwen en een oefening vergelijken met de vorige keer.
 // Geen database of React hier, zodat alles los te testen is.
+import { addDays, isValidISODate } from "@/lib/dates";
 import { formatNumber } from "@/lib/stats";
 
 export const HISTORY_FILTERS = [
@@ -50,6 +51,23 @@ export function historyHref(base: string, query: Partial<HistoryQuery>, extra: R
   if (query.page && query.page > 1) params.set("pagina", String(query.page));
   const search = params.toString();
   return search ? `${base}?${search}` : base;
+}
+
+/**
+ * Welke maand toont de kalender? Die uit ?maand=2026-10, en anders de maand van je
+ * laatste training: na een pauze zie je zo geen lege kalender. Nooit in de toekomst.
+ * Geeft de eerste dag van de maand terug.
+ */
+export function calendarMonth(asked: string | string[] | undefined, lastTraining: string | undefined, today: string): string {
+  const value = first(asked);
+  const valid = value && isValidISODate(`${value}-01`) && value <= today.slice(0, 7);
+  return `${valid ? value : (lastTraining ?? today).slice(0, 7)}-01`;
+}
+
+/** De eerste dag van de vorige (-1) of volgende (+1) maand. */
+export function stepMonth(month: string, step: -1 | 1): string {
+  // 31 dagen na de 1e zit je altijd in de volgende maand, 1 dag ervoor altijd in de vorige.
+  return `${addDays(month, step === 1 ? 31 : -1).slice(0, 7)}-01`;
 }
 
 type SimpleSet = { reps: number | null; weight: number | null };

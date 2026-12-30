@@ -88,7 +88,7 @@ function Rows({ workouts, hrefBase, currentBlock }: { workouts: WorkoutListItem[
             href={`${hrefBase}/${workout.id}`}
             className="group flex min-h-16 items-center gap-4 py-3"
           >
-            <DateTile date={workout.date} />
+            <DateTile date={workout.date} trained={workout.status === "completed"} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold group-hover:underline">{workout.title ?? "Training"}</p>
               <p className="text-sm text-chalk/60">
