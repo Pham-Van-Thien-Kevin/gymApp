@@ -53,11 +53,11 @@ export async function ProgressPanel({ memberId, exerciseId }: { memberId: string
  * recente punt, met de datum erbij zodat je ziet hoe oud de schatting is.
  */
 function currentEstimate(series: ProgressPoint[], today: string) {
-  const reference = pickReferenceE1rm(series, today) ?? series.at(-1);
-  return reference ? series.find((point) => point.date === reference.date) ?? null : null;
+  const reference = pickReferenceE1rm(series, today);
+  if (reference) return { e1rm: reference.e1rm, hint: `Gemiddelde van je laatste trainingen (tot ${formatDate(reference.date)})` };
+  const last = series.at(-1);
+  return last ? { e1rm: last.e1rm, hint: `Uit ${last.bestSet} (${formatDate(last.date)})` } : null;
 }
-
-const estimateHint = (point: ProgressPoint) => `Uit ${point.bestSet} (${formatDate(point.date)})`;
 
 async function BigThreeChart({ memberId, options }: { memberId: string; options: Option[] }) {
   // Een sporter kan twee oefeningen "Squat" hebben (standaardbibliotheek én
@@ -115,7 +115,7 @@ async function BigThreeChart({ memberId, options }: { memberId: string; options:
               key={lift}
               label={`${LIFT_LABEL[lift]} · geschat`}
               value={formatLoad(estimate?.e1rm)}
-              hint={estimate ? `${estimateHint(estimate)} · nog geen geteste max` : "Nog niet gelogd"}
+              hint={estimate ? `${estimate.hint} · nog geen geteste max` : "Nog niet gelogd"}
             />
           );
         })}
@@ -160,7 +160,7 @@ async function ExerciseChart({ memberId, exercise }: { memberId: string; exercis
   return (
     <>
       <div className="grid grid-cols-2 gap-3">
-        <Stat label="Geschat 1RM" value={formatLoad(estimate?.e1rm)} hint={estimate ? estimateHint(estimate) : undefined} />
+        <Stat label="Geschat 1RM" value={formatLoad(estimate?.e1rm)} hint={estimate?.hint} />
         <Stat label="Zwaarste set ooit" value={formatKg(heaviest.heaviest)} hint={`${heaviest.heaviestSet} (${formatDate(heaviest.date)})`} />
       </div>
       <TrendChart

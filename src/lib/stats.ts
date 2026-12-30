@@ -96,19 +96,46 @@ export function combineByDate<K extends string>(series: Record<K, SeriesPoint[]>
 
 export type ReferenceMax = { e1rm: number; date: string };
 
+/** Zoveel dagen geleden telt een training nog half zo zwaar mee. */
+const HALF_LIFE_DAYS = 7;
+/** Een dag die meer dan 10% van je gewone niveau afwijkt, is een uitschieter. */
+const OUTLIER = 0.1;
+
 /**
  * Op welk geschat 1RM baseren we het voorgestelde gewicht? We krijgen per
- * trainingsdag het beste geschatte 1RM (oud → nieuw) en kiezen er één referentie.
- * Geen bruikbare data → null, en dan toont de logger geen voorstel.
+ * trainingsdag het beste geschatte 1RM (oud → nieuw). Eén dag zegt te weinig: een
+ * lichte training, een slechte nacht of een typfout zou je volgende gewicht bepalen.
+ * Daarom een gewogen gemiddelde van je laatste vijf trainingen:
+ *  1. uitschieters weg: meer dan 10% van de mediaan (de middelste waarde);
+ *  2. recente trainingen wegen zwaarder: elke 7 dagen halveert het gewicht.
+ * Eén afwijkende dag telt dus niet mee, maar houdt het aan, dan verschuift de mediaan
+ * en volgt het voorstel. Geen bruikbare data → null, en dan is er geen voorstel.
  */
 export function pickReferenceE1rm(history: ReferenceMax[], today: string): ReferenceMax | null {
   // Enkel recente trainingen: kracht van een half jaar geleden zegt weinig over vandaag.
-  const recent = history.filter((point) => point.e1rm > 0 && daysBetween(point.date, today) <= 56);
+  const recent = history.filter((point) => point.e1rm > 0 && daysBetween(point.date, today) <= 56).slice(-5);
   if (recent.length === 0) return null;
 
-  // TODO(human): kies welk geschat 1RM de basis van het voorstel wordt (zie de opdracht in de chat).
-  // Tijdelijke keuze: gewoon de meest recente sessie.
-  return recent.at(-1)!;
+  const middle = median(recent.map((point) => point.e1rm));
+  const usual = recent.filter((point) => Math.abs(point.e1rm - middle) <= middle * OUTLIER);
+  // Liggen twee trainingen ver uit elkaar, dan valt alles buiten de 10%: neem ze dan allemaal.
+  const used = usual.length > 0 ? usual : recent;
+
+  const last = used.at(-1)!;
+  let sum = 0;
+  let weights = 0;
+  for (const point of used) {
+    const weight = 0.5 ** (daysBetween(point.date, last.date) / HALF_LIFE_DAYS);
+    sum += point.e1rm * weight;
+    weights += weight;
+  }
+  return { e1rm: Math.round((sum / weights) * 10) / 10, date: last.date };
+}
+
+function median(values: number[]): number {
+  const sorted = values.toSorted((a, b) => a - b);
+  const half = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
 }
 
 export function formatNumber(value: number | null | undefined, digits = 1): string {

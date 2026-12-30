@@ -30,17 +30,38 @@ export function targetFor(exercise: DraftExercise) {
 }
 
 /**
+ * Je geschat 1RM van vandaag, uit de afgevinkte sets waar je zelf een RPE bij zette.
+ * Zonder ingevulde RPE weten we niet hoe zwaar het was, dus die sets tellen niet mee.
+ */
+function todaysE1rm(exercise: DraftExercise): number | null {
+  const rated = exercise.sets.filter((set) => set.done && set.rpe.trim()).flatMap((set) => setE1rm(set, exercise) ?? []);
+  return rated.length > 0 ? rated.reduce((sum, e1rm) => sum + e1rm, 0) / rated.length : null;
+}
+
+/** Zoveel mag één training het 1RM uit je geschiedenis hoogstens bijsturen (10%), ook bij een typfout. */
+const MAX_ADJUSTMENT = 0.1;
+
+/**
  * Voorgesteld gewicht: geschat 1RM × percentage uit de RPE-tabel voor het doel
- * (ondergrens van reps en RPE). Geen doel-RPE of nog geen geschiedenis → geen voorstel.
+ * (ondergrens van reps en RPE). Het 1RM komt uit je laatste trainingen, en schuift
+ * tijdens de training half mee met wat je sets vandaag aangeven: voelde set 1 zwaarder
+ * dan gepland, dan is het voorstel voor set 2 lichter. Geen doel-RPE, of geen
+ * geschiedenis én geen set met RPE → geen voorstel.
  */
 export function suggestionFor(exercise: DraftExercise, stats: Record<string, LiftStats>, coachWeights: Record<string, number>): Suggestion | null {
   // Zette je coach een gewicht voor deze oefening? Dan gaat dat voor op de berekening.
   const coachWeight = coachWeights[exercise.exerciseId];
   if (coachWeight !== undefined) return { source: "coach", weight: coachWeight };
-  const reference = stats[exercise.exerciseId]?.reference ?? null;
+  const history = stats[exercise.exerciseId]?.reference?.e1rm ?? null;
+  const today = todaysE1rm(exercise);
+  let e1rm = history ?? today;
+  if (history !== null && today !== null) {
+    const limit = history * MAX_ADJUSTMENT;
+    e1rm = history + Math.min(limit, Math.max(-limit, (today - history) / 2));
+  }
   const target = targetFor(exercise);
-  const suggestion = suggestFromTarget(reference?.e1rm, target.reps, target.rpe);
-  return suggestion && reference ? { source: "app", ...suggestion, reference } : null;
+  const suggestion = suggestFromTarget(e1rm, target.reps, target.rpe);
+  return suggestion ? { source: "app", ...suggestion, adjusted: today !== null } : null;
 }
 
 /** Is deze afgevinkte set een record? Pas als er al een vorig record was (je eerste keer is altijd "beste"). */

@@ -67,7 +67,8 @@ export function ExerciseStats({
           {reference && (
             <p>
               <span className="text-chalk/60">Het voorstel rekent met je geschat 1RM: </span>
-              {formatLoad(reference.e1rm)} ({formatDate(reference.date)})
+              {formatLoad(reference.e1rm)}, het gemiddelde van je laatste trainingen (tot {formatDate(reference.date)}). Vul je bij een set je RPE in, dan stuurt
+              het voorstel mee bij.
             </p>
           )}
         </div>

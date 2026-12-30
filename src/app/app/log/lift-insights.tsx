@@ -8,7 +8,7 @@ import { formatLoad, formatNumber } from "@/lib/stats";
 /** Een voorgesteld gewicht: van je coach, of berekend door de app uit je geschat 1RM. */
 export type Suggestion =
   | { source: "coach"; weight: number }
-  | { source: "app"; weight: number; reps: number; rpe: number; reference: { e1rm: number; date: string } };
+  | { source: "app"; weight: number; reps: number; rpe: number; /** Bijgestuurd met je sets van vandaag? */ adjusted: boolean };
 
 /**
  * Eén korte regel: "Voorstel 85 kg voor 5 @ RPE 7" of "Je coach stelt 85 kg voor",
@@ -18,7 +18,7 @@ export function SuggestionLine({ suggestion, exerciseName, onFill }: { suggestio
   return (
     <div className="flex items-center justify-between gap-2">
       <p className="min-w-0 truncate text-sm">
-        <span className="text-chalk/60">{suggestion.source === "coach" ? "Je coach stelt " : "Voorstel "}</span>
+        <span className="text-chalk/60">{suggestion.source === "coach" ? "Je coach stelt " : suggestion.adjusted ? "Bijgesteld " : "Voorstel "}</span>
         <span className="font-bold tabular-nums">{formatNumber(suggestion.weight, 2)} kg</span>
         <span className="text-chalk/60">
           {suggestion.source === "coach" ? " voor" : ` voor ${suggestion.reps} @ RPE ${formatNumber(suggestion.rpe)}`}
