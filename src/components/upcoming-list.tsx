@@ -2,9 +2,10 @@
 // één lijst op datum: geplande sessies uit de geïmporteerde sheet en de dagen
 // van het toegewezen schema (uitgerekend op hun weekdag).
 import Link from "next/link";
+import { DateTile } from "@/components/ui/date-tile";
 import { Badge, EmptyState } from "@/components/ui/layout";
 import { placeInBlock, type BlockRange } from "@/lib/blocks";
-import { formatDate, relativeDays } from "@/lib/dates";
+import { relativeDays } from "@/lib/dates";
 import { formatRpeTarget, type UpcomingProgramDay } from "@/lib/program";
 import type { WorkoutListItem } from "@/lib/types";
 
@@ -45,14 +46,11 @@ export function UpcomingList({
   if (rows.length === 0) return <EmptyState title="Geen komende trainingen">Geen geplande sessies uit de sheet en geen schemadagen met een vaste weekdag.</EmptyState>;
 
   return (
-    <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
+    <ul className="divide-y divide-tint/10 rounded-2xl bg-card px-4">
       {rows.map((row) => {
         const content = (
           <>
-            <div className="w-14 shrink-0 text-center">
-              <p className="text-2xl font-bold leading-none tabular-nums">{formatDate(row.date, { day: "numeric" })}</p>
-              <p className="text-xs uppercase text-chalk/60">{formatDate(row.date, { weekday: "short" })}</p>
-            </div>
+            <DateTile date={row.date} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold group-hover:underline">{row.title}</p>
               <p className="text-sm text-chalk/60">

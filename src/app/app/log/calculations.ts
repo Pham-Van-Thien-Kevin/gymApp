@@ -43,6 +43,12 @@ export function suggestionFor(exercise: DraftExercise, stats: Record<string, Lif
   return suggestion && reference ? { source: "app", ...suggestion, reference } : null;
 }
 
+/** Is deze afgevinkte set een record? Pas als er al een vorig record was (je eerste keer is altijd "beste"). */
+export function isPrSet(set: DraftSet, exercise: DraftExercise, best: number | null): boolean {
+  const e1rm = set.done ? setE1rm(set, exercise) : null;
+  return best !== null && e1rm !== null && e1rm > best + 0.05;
+}
+
 /** Geschat 1RM van een ingevulde set. Zonder ingevulde RPE nemen we de doel-RPE. */
 export function setE1rm(set: DraftSet, exercise: DraftExercise): number | null {
   const weight = parseDecimal(set.weight);

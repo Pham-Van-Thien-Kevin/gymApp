@@ -9,9 +9,11 @@ import { HistoryFilters, HistoryPagination } from "@/components/history-filters"
 import { summarizeMonths } from "@/lib/blocks";
 import { MonthOverview } from "@/components/month-overview";
 import { shiftMonth } from "./actions";
-import { addDays, formatDate, relativeDays, todayISO } from "@/lib/dates";
+import { addDays, relativeDays, todayISO } from "@/lib/dates";
 import { ButtonLink, buttonVariants } from "@/components/ui/button";
 import { EmptyState, PageHeader, Section } from "@/components/ui/layout";
+import { DateTile } from "@/components/ui/date-tile";
+import { TrainingCalendar } from "@/components/training-calendar";
 import { WorkoutList } from "@/components/workout-list";
 
 export const metadata: Metadata = { title: "Historiek" };
@@ -34,6 +36,10 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
   // Het maandoverzicht en de open sessies horen bij de gewone lijst, niet bij een gefilterde.
   const overview = page === 1 && !filtered;
   const months = summarizeMonths(statuses, today).slice(0, 2);
+  const thisMonth = `${today.slice(0, 7)}-01`;
+  const lastMonth = `${addDays(thisMonth, -1).slice(0, 7)}-01`;
+  // Dag → training. Twee op één dag? De lijst staat van nieuw naar oud, dus de recentste wint.
+  const hrefs = Object.fromEntries([...items].reverse().map((workout) => [workout.date, `/app/history/${workout.id}`]));
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -50,6 +56,16 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
           )
         }
       />
+      {overview && total > 0 && (
+        <Section title="Wanneer trainde je?">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {/* Op gsm eerst deze maand; op desktop staan ze naast elkaar. */}
+            {[thisMonth, lastMonth].map((month) => (
+              <TrainingCalendar key={month} month={month} today={today} rows={statuses} hrefs={hrefs} />
+            ))}
+          </div>
+        </Section>
+      )}
       {overview && months.length > 0 && (
         <Section title="Per maand">
           <MonthOverview months={months} shiftAction={shiftMonth} currentBlock={currentBlock} />
@@ -61,10 +77,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
           <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
             {planned.items.map((workout) => (
               <li key={workout.id} className="flex min-h-16 items-center gap-4 py-3 sm:px-2">
-                <div className="w-14 shrink-0 text-center">
-                  <p className="text-2xl font-bold leading-none tabular-nums">{formatDate(workout.date, { day: "numeric" })}</p>
-                  <p className="text-xs uppercase text-chalk/60">{formatDate(workout.date, { month: "short" })}</p>
-                </div>
+                <DateTile date={workout.date} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{workout.title ?? "Training"}</p>
                   <p className="text-sm text-chalk/60">
@@ -112,7 +125,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
             Log je eerste training of importeer je oude trainingen.
           </EmptyState>
         ) : (
-          <WorkoutList workouts={items} hrefBase="/app/history" currentBlock={currentBlock} />
+          <WorkoutList workouts={items} hrefBase="/app/history" currentBlock={currentBlock} byMonth />
         )}
         <HistoryPagination base="/app/history" filter={filter} exercise={exercise} page={page} pages={pages} />
       </Section>

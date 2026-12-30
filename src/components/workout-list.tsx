@@ -2,6 +2,7 @@
 // historiek (member) en de cliëntdetailpagina (trainer), met een eigen hrefBase.
 import Link from "next/link";
 import { Badge, EmptyState } from "@/components/ui/layout";
+import { DateTile } from "@/components/ui/date-tile";
 import { formatWeekRange, groupByBlockWeek, isExpiredBlock, type BlockRange } from "@/lib/blocks";
 import { formatDate, relativeDays } from "@/lib/dates";
 import type { WorkoutListItem } from "@/lib/types";
@@ -12,6 +13,7 @@ export function WorkoutList({
   emptyText = "Nog geen trainingen gelogd.",
   currentBlock = null,
   byWeek = false,
+  byMonth = false,
   blocks = [],
 }: {
   workouts: WorkoutListItem[];
@@ -21,10 +23,26 @@ export function WorkoutList({
   currentBlock?: string | null;
   /** Opdelen per blokweek uit de sheet ("Augustus 2026 · Week 4"), zoals de trainer het plant. */
   byWeek?: boolean;
+  /** Opdelen per kalendermaand, met de maand als tussentitel. */
+  byMonth?: boolean;
   /** Blokken van de trainer: een training daarin heet "Blok 1 · Week 2" in plaats van de maand. */
   blocks?: BlockRange[];
 }) {
   if (workouts.length === 0) return <EmptyState title={emptyText} />;
+
+  if (byMonth) {
+    const months = [...new Set(workouts.map((workout) => workout.date.slice(0, 7)))];
+    return (
+      <div className="flex flex-col gap-6">
+        {months.map((month) => (
+          <section key={month}>
+            <h3 className="mb-2 font-semibold first-letter:uppercase">{formatDate(`${month}-01`, { month: "long", year: "numeric" })}</h3>
+            <Rows workouts={workouts.filter((workout) => workout.date.startsWith(month))} hrefBase={hrefBase} currentBlock={currentBlock} />
+          </section>
+        ))}
+      </div>
+    );
+  }
 
   if (!byWeek) return <Rows workouts={workouts} hrefBase={hrefBase} currentBlock={currentBlock} />;
 
@@ -63,22 +81,19 @@ export function WorkoutList({
 
 function Rows({ workouts, hrefBase, currentBlock }: { workouts: WorkoutListItem[]; hrefBase: string; currentBlock: string | null }) {
   return (
-    <ul className="divide-y divide-tint/10 rounded-xl bg-card px-4">
+    <ul className="divide-y divide-tint/10 rounded-2xl bg-card px-4">
       {workouts.map((workout) => (
         <li key={workout.id}>
           <Link
             href={`${hrefBase}/${workout.id}`}
             className="group flex min-h-16 items-center gap-4 py-3"
           >
-            <div className="w-14 shrink-0 text-center">
-              <p className="text-2xl font-bold leading-none tabular-nums">{formatDate(workout.date, { day: "numeric" })}</p>
-              <p className="text-xs uppercase text-chalk/60">{formatDate(workout.date, { month: "short" })}</p>
-            </div>
+            <DateTile date={workout.date} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold group-hover:underline">{workout.title ?? "Training"}</p>
               <p className="text-sm text-chalk/60">
-                {workout.exercise_count} oefeningen
-                {workout.duration_minutes ? ` · ${workout.duration_minutes} min` : ""} · {relativeDays(workout.date)}
+                {relativeDays(workout.date)} · {workout.exercise_count} {workout.exercise_count === 1 ? "oefening" : "oefeningen"}
+                {workout.duration_minutes ? ` · ${workout.duration_minutes} min` : ""}
               </p>
             </div>
             <div className="flex shrink-0 flex-wrap justify-end gap-1">

@@ -22,7 +22,7 @@ export default async function TrainerLayout({ children }: LayoutProps<"/trainer"
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
         Naar inhoud
       </a>
-      <header className="sticky top-0 z-30 border-b border-tint/15 bg-ink lg:hidden">
+      <header className="sticky top-0 z-30 border-b border-tint/15 bg-ink/85 backdrop-blur-lg lg:hidden">
         <MobileHeader area="trainer" userId={profile.id} unread={unread} />
       </header>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-tint/15 lg:flex">

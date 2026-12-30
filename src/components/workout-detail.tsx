@@ -2,7 +2,9 @@
 // trainersfeedback. Gedeeld door de historiek (member) en het trainerdashboard.
 import type { ReactNode } from "react";
 import { Badge, Card, Section } from "@/components/ui/layout";
-import { formatDate, formatLongDate } from "@/lib/dates";
+import { DateTile } from "@/components/ui/date-tile";
+import { cn } from "@/lib/cn";
+import { TIME_ZONE, formatDate, formatLongDate, relativeDays, todayISO } from "@/lib/dates";
 import { formatKg, formatNumber } from "@/lib/stats";
 import { compareTopSets, summarizeSets } from "@/lib/history";
 import type { PreviousPerformance, WorkoutDetail as Workout } from "@/lib/types";
@@ -37,13 +39,33 @@ export function WorkoutDetail({
     0,
   );
 
+  // created_at is het moment van opslaan. Enkel tonen als dat op de trainingsdag zelf was:
+  // bij een import of een later ingevulde training zegt dat uur niets over je training.
+  const created = new Date(workout.created_at);
+  const savedAt =
+    workout.status === "completed" && !workout.import_batch && todayISO(created) === workout.date
+      ? created.toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE })
+      : null;
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-chalk/70">
-        <span>{formatLongDate(workout.date)}</span>
-        {workout.duration_minutes ? <span>· {workout.duration_minutes} min</span> : null}
-        {workout.status === "planned" && <Badge>{expired ? "Verlopen: je bent aan een nieuwer blok begonnen" : "Nog te doen"}</Badge>}
-        {workout.import_batch && <Badge>Import · {workout.import_batch.sheet_tab}</Badge>}
+      {/* Wanneer: de datum groot, met alles wat we over het moment weten ernaast. */}
+      <div className="mb-3 flex items-center gap-4 rounded-2xl bg-card p-4">
+        <DateTile date={workout.date} large />
+        <div className="min-w-0">
+          <p className="text-lg leading-snug font-bold first-letter:uppercase">{formatLongDate(workout.date)}</p>
+          <p className="text-chalk/70">
+            {relativeDays(workout.date)}
+            {workout.duration_minutes ? ` · ${workout.duration_minutes} minuten` : ""}
+          </p>
+          {savedAt && <p className="text-sm text-chalk/60">Opgeslagen om {savedAt}</p>}
+          {(workout.status === "planned" || workout.import_batch) && (
+            <p className="mt-2 flex flex-wrap gap-1">
+              {workout.status === "planned" && <Badge>{expired ? "Verlopen: je bent aan een nieuwer blok begonnen" : "Nog te doen"}</Badge>}
+              {workout.import_batch && <Badge>Import · {workout.import_batch.sheet_tab}</Badge>}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="mb-8 grid grid-cols-3 gap-3">
@@ -78,21 +100,24 @@ export function WorkoutDetail({
         </Section>
       )}
 
-      <Section title="Oefeningen">
+      <Section title={workout.status === "planned" ? "Gepland" : "Wat er gedaan is"}>
         {workout.workout_exercises.length === 0 ? (
           <p className="text-chalk/60">Geen oefeningen in deze training.</p>
         ) : (
           <ol className="flex flex-col gap-4">
-            {workout.workout_exercises.map((we) => (
+            {workout.workout_exercises.map((we, index) => (
               <li key={we.id}>
                 <Card>
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-lg font-bold">
+                      <span className="mr-2 text-chalk/60 tabular-nums">{index + 1}</span>
                       {we.exercise?.name ?? "Onbekende oefening"}
                       {we.optional && <span className="ml-2 text-sm font-normal text-chalk/60">optioneel</span>}
                     </h3>
-                    {!we.performed && <Badge>Niet uitgevoerd</Badge>}
+                    {!we.performed && <Badge>{workout.status === "planned" ? "Nog te doen" : "Niet uitgevoerd"}</Badge>}
                   </div>
+                  {/* In één regel wat je deed ("3 × 5 @ 100 kg"); de tabel toont elke set. */}
+                  {we.performed && we.workout_sets.length > 0 && <p className="mt-1 text-xl font-bold tabular-nums">{summarizeSets(we.workout_sets)}</p>}
                   {(we.target_sets || we.target_reps || we.target_intensity) && (
                     <p className="mt-1 text-sm text-chalk/70">
                       Doel: {we.target_sets ?? "?"} × {we.target_reps ?? "?"}
@@ -101,9 +126,9 @@ export function WorkoutDetail({
                     </p>
                   )}
                   {we.workout_sets.length > 0 && (
-                    <table className="mt-3 w-full text-left text-sm tabular-nums">
+                    <table className="mt-3 w-full text-left tabular-nums">
                       <caption className="sr-only">Sets van {we.exercise?.name}</caption>
-                      <thead className="text-chalk/60">
+                      <thead className="text-sm text-chalk/60">
                         <tr>
                           <th scope="col" className="py-1 font-medium">Set</th>
                           <th scope="col" className="font-medium">Reps</th>
@@ -113,8 +138,8 @@ export function WorkoutDetail({
                       </thead>
                       <tbody>
                         {we.workout_sets.map((set) => (
-                          <tr key={set.id} className="border-t border-tint/10">
-                            <th scope="row" className="py-1.5 font-medium">{set.set_number}</th>
+                          <tr key={set.id} className={cn("border-t border-tint/10", set.id === heaviestSet(we.workout_sets) && "font-bold")}>
+                            <th scope="row" className="py-2 font-medium">{set.set_number}</th>
                             <td>
                               {set.reps ?? "–"}
                               {set.reps_estimated && (
@@ -123,7 +148,10 @@ export function WorkoutDetail({
                                 </abbr>
                               )}
                             </td>
-                            <td>{formatKg(set.weight)}</td>
+                            <td>
+                              {formatKg(set.weight)}
+                              {set.id === heaviestSet(we.workout_sets) && <span className="ml-2 text-xs font-medium text-chalk/70">zwaarst</span>}
+                            </td>
                             <td>{set.rpe !== null ? formatNumber(set.rpe) : "–"}</td>
                           </tr>
                         ))}
@@ -163,9 +191,17 @@ export function WorkoutDetail({
   );
 }
 
+/** De zwaarste set, maar enkel als er verschil is: bij 3 × 100 kg valt er niets aan te duiden. */
+function heaviestSet(sets: { id: string; weight: number | null }[]) {
+  const weights = sets.map((set) => set.weight ?? 0);
+  const max = Math.max(...weights);
+  if (max === 0 || weights.every((weight) => weight === max)) return null;
+  return sets.find((set) => set.weight === max)?.id ?? null;
+}
+
 function SmallStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-card p-3">
+    <div className="rounded-2xl bg-card p-3">
       <p className="text-xs text-chalk/60">{label}</p>
       <p className="mt-0.5 text-xl font-bold tabular-nums">{value}</p>
     </div>

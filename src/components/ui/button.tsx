@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 // cva = "class variance authority": één functie die per variant en maat de juiste
 // classes teruggeeft. buttonVariants({ variant: "ghost", size: "sm" }) → "…".
 export const buttonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold tracking-tight transition-colors select-none " +
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold tracking-tight transition select-none active:scale-[0.97] " +
     "disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {

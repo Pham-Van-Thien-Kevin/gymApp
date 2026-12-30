@@ -2,7 +2,8 @@
 // Client Component: Recharts tekent SVG met JavaScript in de browser (meten van
 // de breedte, hover-tooltip), dus deze grafiek moet een Client Component zijn.
 // De data komt kant-en-klaar van een Server Component.
-import { CartesianGrid, LabelList, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useId } from "react";
+import { Area, CartesianGrid, ComposedChart, LabelList, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatDate, parseISODate, toISODate } from "@/lib/dates";
 import { formatNumber } from "@/lib/stats";
 
@@ -43,6 +44,8 @@ export function TrendChart({
   /** Datum van een periode die nog loopt (bv. deze week): die krijgt het woord "bezig". */
   ongoingDate?: string;
 }) {
+  // Unieke id per grafiek: een SVG-verloop wordt via zijn id opgezocht, op de hele pagina.
+  const fillId = useId();
   // Een tijd-as (getallen) i.p.v. tekstlabels: zo staan trainingen die 3 weken
   // uit elkaar liggen ook echt verder uit elkaar dan twee op opeenvolgende dagen.
   const rows = data.map((point) => ({ ...point, t: parseISODate(point.date).getTime() }));
@@ -81,7 +84,7 @@ export function TrendChart({
       {/* role="img" + label: schermlezers krijgen een samenvatting; de details staan in de tabel eronder. */}
       <div role="img" aria-label={`${title}: ${rows.length} metingen`} style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={{ top: 20, right: 48, bottom: 4, left: 0 }}>
+          <ComposedChart data={rows} margin={{ top: 20, right: 48, bottom: 4, left: 0 }}>
             <CartesianGrid stroke="currentColor" strokeOpacity={0.1} vertical={false} />
             <XAxis
               dataKey="t"
@@ -138,6 +141,26 @@ export function TrendChart({
                 label={{ value: "bezig", position: "top", fill: "currentColor", fontSize: 12, fontWeight: 600 }}
               />
             )}
+            {/* Eén lijn krijgt een verloop eronder. Bij meer lijnen zouden de vlakken over elkaar liggen. */}
+            {series.length === 1 && (
+              <>
+                <defs>
+                  <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={series[0].color ?? PRIMARY} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={series[0].color ?? PRIMARY} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Area
+                  type="monotone"
+                  dataKey={series[0].key}
+                  stroke="none"
+                  fill={`url(#${fillId})`}
+                  connectNulls
+                  isAnimationActive={false}
+                  activeDot={false}
+                />
+              </>
+            )}
             {series.map((s) => (
               <Line
                 key={s.key}
@@ -168,7 +191,7 @@ export function TrendChart({
                 />
               </Line>
             ))}
-          </LineChart>
+          </ComposedChart>
         </ResponsiveContainer>
       </div>
 

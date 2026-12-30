@@ -53,12 +53,12 @@ export function Section({
 
 /** Een kaart heeft een eigen achtergrondvlak, geen rand. */
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-xl bg-card p-4 sm:p-5", className)}>{children}</div>;
+  return <div className={cn("rounded-2xl bg-card p-4 sm:p-5", className)}>{children}</div>;
 }
 
 export function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="rounded-xl bg-card p-4">
+    <div className="rounded-2xl bg-card p-4">
       <p className="text-sm text-chalk/60">{label}</p>
       <p className="mt-1 text-3xl font-bold tabular-nums tracking-tight">{value}</p>
       {hint && <p className="mt-1 text-sm text-chalk/60">{hint}</p>}
@@ -82,7 +82,7 @@ export function Badge({ children, strong = false }: { children: ReactNode; stron
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-xl bg-card p-8 text-center">
+    <div className="rounded-2xl bg-card p-8 text-center">
       <p className="text-lg font-semibold">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-chalk/70">{children}</div>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}

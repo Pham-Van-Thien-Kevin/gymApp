@@ -13,7 +13,7 @@ import { formatTarget } from "@/lib/program";
 import { targetRpeFrom } from "@/lib/rpe";
 import { formatNumber } from "@/lib/stats";
 import type { LiftStats, PreviousPerformance } from "@/lib/types";
-import { lowerBound, repsFor, setE1rm, targetFor, toInput } from "./calculations";
+import { isPrSet, lowerBound, repsFor, setE1rm, targetFor, toInput } from "./calculations";
 import { describePrevious, ExerciseStats } from "./exercise-stats";
 import { PlatesLine, PrLine, SuggestionLine, TargetPicker, type Suggestion } from "./lift-insights";
 import type { DraftExercise, DraftSet } from "./types";
@@ -52,11 +52,9 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
   }, [open]);
 
   const best = stats?.best ?? null;
-  // Een PR telt pas als er al een vorig record was (je eerste keer is altijd "beste").
-  const isPr = (set: DraftSet) => {
-    const e1rm = set.done ? setE1rm(set, exercise) : null;
-    return best !== null && e1rm !== null && e1rm > best + 0.05;
-  };
+  const isPr = (set: DraftSet) => isPrSet(set, exercise, best);
+  // De set die nu aan de beurt is: zijn vakje krijgt de hoofdkleur.
+  const nextKey = sets.find((set) => !set.done)?.key;
   const prE1rm = Math.max(0, ...sets.filter(isPr).map((set) => setE1rm(set, exercise) ?? 0));
   const prLine = prE1rm > 0 && best !== null && <PrLine e1rm={prE1rm} previousBest={best} />;
 
@@ -64,14 +62,14 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
 
   if (!open) {
     return (
-      <li className="rounded-xl bg-card">
+      <li className="animate-rise rounded-2xl bg-card">
         <h2>
           <button
             ref={summaryRef}
             type="button"
             aria-expanded={false}
             onClick={() => setReopened(true)}
-            className="flex min-h-13 w-full items-center gap-3 rounded-xl px-4 text-left hover:bg-card-hover"
+            className="flex min-h-13 w-full items-center gap-3 rounded-2xl px-4 text-left hover:bg-card-hover"
           >
             <span className="min-w-0 flex-1 truncate font-bold">
               {number}
@@ -96,7 +94,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
   const lastWeight = previous?.sets.at(-1)?.weight;
 
   return (
-    <li className="rounded-xl bg-card pb-2">
+    <li className="rounded-2xl bg-card pb-2">
       <div className="flex items-start gap-1 pt-1.5 pr-1.5 pl-4">
         <div className="min-w-0 flex-1 py-1.5">
           <h2 className="text-lg leading-tight font-bold break-words">
@@ -237,7 +235,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
               <th scope="row" className="py-1 pl-4 font-semibold tabular-nums">
                 {setIndex + 1}
                 {isPr(set) && (
-                  <span className="ml-1 text-[10px] font-bold text-primary" title="Persoonlijk record">
+                  <span className="animate-pop ml-1 inline-block rounded bg-primary px-1 text-[10px] font-bold text-on-primary" title="Persoonlijk record">
                     PR
                   </span>
                 )}
@@ -286,7 +284,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
                   }}
                   className={cn(
                     "inline-flex size-11 items-center justify-center rounded-lg border-2 align-middle",
-                    set.done ? "border-primary bg-primary text-on-primary" : "border-tint/50 hover:border-chalk",
+                    set.done ? "animate-pop border-primary bg-primary text-on-primary" : set.key === nextKey ? "border-primary bg-primary/15" : "border-tint/50 hover:border-chalk",
                   )}
                 >
                   {set.done && <CheckIcon aria-hidden="true" className="size-6" strokeWidth={3} />}

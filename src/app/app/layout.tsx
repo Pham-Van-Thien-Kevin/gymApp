@@ -23,7 +23,7 @@ export default async function MemberLayout({ children }: LayoutProps<"/app">) {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary">
         Naar inhoud
       </a>
-      <header className="sticky top-0 z-30 border-b border-tint/15 bg-ink">
+      <header className="sticky top-0 z-30 border-b border-tint/15 bg-ink/85 backdrop-blur-lg">
         <div className="md:hidden">
           <MobileHeader area="member" userId={profile.id} unread={unread} />
         </div>

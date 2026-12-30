@@ -1,0 +1,17 @@
+// Server Component: een datum als kalenderblaadje ("ma / 28 / dec"). Overal waar je
+// een training in een lijst ziet, staat de datum zo op dezelfde plaats.
+import { cn } from "@/lib/cn";
+import { formatDate } from "@/lib/dates";
+
+export function DateTile({ date, large = false }: { date: string; large?: boolean }) {
+  return (
+    <time
+      dateTime={date}
+      className={cn("flex shrink-0 flex-col items-center justify-center rounded-xl bg-tint/10 text-center leading-none", large ? "size-24 gap-1.5" : "h-16 w-14 gap-1")}
+    >
+      <span className={cn("font-medium text-chalk/70", large ? "text-sm" : "text-xs")}>{formatDate(date, { weekday: "short" })}</span>
+      <span className={cn("font-bold tabular-nums", large ? "text-4xl" : "text-xl")}>{formatDate(date, { day: "numeric" })}</span>
+      <span className={cn("text-chalk/70", large ? "text-sm" : "text-xs")}>{formatDate(date, { month: "short" })}</span>
+    </time>
+  );
+}

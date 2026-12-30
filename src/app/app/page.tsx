@@ -4,12 +4,15 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getActiveAssignment, getCheckins, getCurrentBlockTab, getProgramLoads, getWorkoutDates, getWorkoutStatuses, getWorkouts } from "@/lib/data";
 import { nextMonday } from "@/lib/blocks";
-import { addDays, formatDate, startOfWeek, todayISO } from "@/lib/dates";
+import { addDays, formatDate, relativeDays, startOfWeek, todayISO } from "@/lib/dates";
 import { formatTarget, pickTodaysDay, weekdayLabel } from "@/lib/program";
 import { formatNumber, weeklyStreak } from "@/lib/stats";
 import { NAV_ITEMS } from "@/components/nav/items";
+import { FlameIcon } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import { Badge, Card, EmptyState, PageHeader, Section, Stat } from "@/components/ui/layout";
+import { Card, EmptyState, PageHeader, Section } from "@/components/ui/layout";
+import { Ring } from "@/components/ui/ring";
+import { WeekStrip } from "@/components/week-strip";
 import { WorkoutList } from "@/components/workout-list";
 
 const TILES = ["/app/schema", "/app/progress", "/app/history", "/app/checkin"];
@@ -44,6 +47,16 @@ export default async function MemberHome() {
   const firstName = profile.full_name.split(" ")[0] || "sporter";
   // Gewichten voor de training van vandaag, zodat je weet wat je laadt.
   const loads = plan.kind === "training" ? await getProgramLoads(profile.id, plan.day.program_exercises, today) : {};
+
+  const plannedSets = plan.kind === "training" ? plan.day.program_exercises.reduce((sum, e) => sum + (e.target_sets ?? 0), 0) : 0;
+  // Onder elke tegel een regel die al iets vertelt, zodat je soms niet hoeft door te klikken.
+  const lastWorkout = recent.items[0];
+  const hints: Record<string, string> = {
+    "/app/schema": assignment?.program.name ?? "Nog geen schema",
+    "/app/progress": "1RM en volume",
+    "/app/history": lastWorkout ? `Laatst: ${relativeDays(lastWorkout.date)}` : "Nog leeg",
+    "/app/checkin": checkinThisWeek ? `✓ Ingevuld${checkinThisWeek.score ? ` · ${checkinThisWeek.score}/10` : ""}` : "Nog in te vullen",
+  };
 
   return (
     <>
@@ -82,26 +95,30 @@ export default async function MemberHome() {
         )}
 
         {plan.kind === "training" && (
-          <Card>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm text-chalk/60">{assignment?.program.name}</p>
-                <p className="text-2xl font-bold">{plan.day.name}</p>
+          <div className="overflow-hidden rounded-3xl bg-card">
+            {/* Het enige grote kleurvlak van de pagina: hier begin je. */}
+            <div className="relative overflow-hidden bg-linear-to-br from-primary to-glow p-5 text-on-primary sm:p-7">
+              <span aria-hidden="true" className="absolute -top-16 -right-12 size-56 rounded-full border-[2.5rem] border-on-primary/10" />
+              <div className="relative">
+                <p className="font-medium">{doneToday ? "✓ Vandaag al gedaan" : assignment?.program.name}</p>
+                <p className="mt-1 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">{plan.day.name}</p>
+                <p className="mt-2 tabular-nums">
+                  {plan.day.program_exercises.length} {plan.day.program_exercises.length === 1 ? "oefening" : "oefeningen"}
+                  {plannedSets > 0 && ` · ${plannedSets} sets`}
+                </p>
+                <ButtonLink
+                  href={`/app/log?day=${plan.day.id}`}
+                  size="lg"
+                  className="mt-5 w-full bg-on-primary text-primary hover:bg-on-primary/85 sm:w-auto sm:px-10"
+                >
+                  {doneToday ? "Nog een sessie loggen" : "Start training"}
+                </ButtonLink>
               </div>
-              {doneToday && <Badge strong>✓ Gedaan</Badge>}
             </div>
-            {/* Boven de lijst: zo kan je starten zonder te scrollen, ook bij een lange training. */}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <ButtonLink href={`/app/log?day=${plan.day.id}`} size="lg" className="w-full sm:w-auto">
-                {doneToday ? "Nog een sessie loggen" : "Start training"}
-              </ButtonLink>
-              <ButtonLink href="/app/log?vrij=1" variant="ghost" size="sm" className="sm:min-h-14">
-                Vrije training
-              </ButtonLink>
-            </div>
-            <ol className="mt-4 divide-y divide-tint/10 border-t border-tint/10">
+            <div className="px-5 pt-1 pb-3 sm:px-7">
+            <ol className="divide-y divide-tint/10">
               {plan.day.program_exercises.map((exercise) => (
-                <li key={exercise.id} className="flex items-baseline justify-between gap-4 py-2">
+                <li key={exercise.id} className="flex items-baseline justify-between gap-4 py-3">
                   <span className="font-medium">
                     {exercise.exercise?.name ?? "Onbekende oefening"}
                     {exercise.optional && <span className="ml-2 text-sm text-chalk/60">(optioneel)</span>}
@@ -115,8 +132,47 @@ export default async function MemberHome() {
                 </li>
               ))}
             </ol>
-          </Card>
+              <ButtonLink href="/app/log?vrij=1" variant="ghost" size="sm" className="-ml-3">
+                Liever een vrije training
+              </ButtonLink>
+            </div>
+          </div>
         )}
+      </Section>
+
+      <Section title="Deze week">
+        <Card>
+          <WeekStrip
+            today={today}
+            done={weekRows.filter((w) => w.status === "completed").map((w) => w.date)}
+            planned={weekRows.filter((w) => w.status === "planned").map((w) => w.date)}
+          />
+          <div className="mt-4 flex items-center gap-4 border-t border-tint/10 pt-4">
+            <Ring value={plannedThisWeek > 0 ? thisWeek / plannedThisWeek : 0} className="size-16">
+              <span className="font-bold tabular-nums">
+                {thisWeek}
+                {plannedThisWeek > 0 && <span className="text-chalk/60">/{plannedThisWeek}</span>}
+              </span>
+            </Ring>
+            <p className="min-w-0 flex-1 text-sm">
+              <span className="block text-base font-semibold">
+                {plannedThisWeek === 0
+                  ? `${thisWeek} ${thisWeek === 1 ? "training" : "trainingen"}`
+                  : thisWeek >= plannedThisWeek
+                    ? "Week volledig!"
+                    : `Nog ${plannedThisWeek - thisWeek} te gaan`}
+              </span>
+              <span className="text-chalk/60">trainingen deze week</span>
+            </p>
+            <p className="flex items-center gap-2 text-sm">
+              <FlameIcon aria-hidden="true" className="size-6 text-primary" />
+              <span>
+                <span className="block text-xl leading-none font-bold tabular-nums">{streak}</span>
+                <span className="text-chalk/60">{streak === 1 ? "week op rij" : "weken op rij"}</span>
+              </span>
+            </p>
+          </div>
+        </Card>
       </Section>
 
       {/* Grote tegels: alles wat je vaak gebruikt is één tik ver, ook zonder balk onderaan. */}
@@ -124,9 +180,12 @@ export default async function MemberHome() {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {tiles.map(({ href, label, icon: Icon }) => (
             <li key={href}>
-              <Link href={href} className="flex min-h-24 flex-col justify-between gap-3 rounded-xl bg-card p-4 font-semibold hover:bg-card-hover">
-                <Icon aria-hidden="true" className="size-6 text-chalk/60" />
-                {label}
+              <Link href={href} className="flex h-full min-h-28 flex-col justify-between gap-4 rounded-2xl bg-card p-4 transition hover:bg-card-hover active:scale-[0.98]">
+                <Icon aria-hidden="true" className="size-6 text-primary" />
+                <span className="min-w-0">
+                  <span className="block font-semibold">{label}</span>
+                  <span className="block truncate text-sm text-chalk/60">{hints[href]}</span>
+                </span>
               </Link>
             </li>
           ))}
@@ -142,55 +201,6 @@ export default async function MemberHome() {
           </ButtonLink>
         </Card>
       )}
-
-      <Section>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <Stat label="Streak" value={streak} hint={streak === 1 ? "week op rij" : "weken op rij"} />
-          <Stat
-            label="Deze week"
-            value={
-              plannedThisWeek > 0 ? (
-                <>
-                  {thisWeek}
-                  <span className="text-xl font-normal text-chalk/60"> / {plannedThisWeek}</span>
-                </>
-              ) : (
-                thisWeek
-              )
-            }
-            hint={
-              plannedThisWeek > 0 ? (
-                <span className="mt-1 block">
-                  {/* Balk = versiering; "1 / 4" zegt het al. */}
-                  <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-tint/15">
-                    <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (thisWeek / plannedThisWeek) * 100)}%` }} />
-                  </span>
-                  <span className="mt-1 block">{thisWeek >= plannedThisWeek ? "week volledig" : `nog ${plannedThisWeek - thisWeek} te gaan`}</span>
-                </span>
-              ) : thisWeek === 1 ? (
-                "training"
-              ) : (
-                "trainingen"
-              )
-            }
-          />
-          <div className="col-span-2 rounded-xl bg-card p-4 sm:col-span-1">
-            <p className="text-sm text-chalk/60">Check-in</p>
-            {checkinThisWeek ? (
-              <>
-                <p className="mt-1 text-3xl font-bold">✓</p>
-                <p className="mt-1 text-sm text-chalk/60">
-                  Ingevuld{checkinThisWeek.score ? ` · cijfer ${checkinThisWeek.score}` : ""}
-                </p>
-              </>
-            ) : (
-              <Link href="/app/checkin" className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
-                Vul je check-in in →
-              </Link>
-            )}
-          </div>
-        </div>
-      </Section>
 
       <Section
         title="Recent"

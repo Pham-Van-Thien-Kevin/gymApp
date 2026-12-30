@@ -7,18 +7,21 @@
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDownIcon, XIcon } from "lucide-react";
+import { ArrowDownIcon, ChevronDownIcon, TimerIcon, TimerOffIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FormMessage } from "@/components/ui/form";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/dates";
+import { parseDecimal, parseInteger } from "@/lib/parse";
 import type { Exercise, LiftStats, PreviousPerformance, ProgramDay, WorkoutDetail } from "@/lib/types";
 import { RpeTable } from "@/components/rpe-table";
 import { clearDraft, fetchExerciseHistory, saveDraft, saveWorkout } from "./actions";
 import { AddExercise } from "./add-exercise";
-import { repsFor, suggestionFor, toInput } from "./calculations";
+import { isPrSet, repsFor, suggestionFor, toInput } from "./calculations";
 import { ExerciseCard } from "./exercise-card";
+import { FinishCard } from "./finish-card";
+import { RestTimer, formatRest } from "./rest-timer";
 import type { DraftExercise, DraftSet, WorkoutDraft } from "./types";
 
 type Props = {
@@ -56,6 +59,12 @@ const AUTOSAVE_DELAY = 1500;
 
 /** Zolang (ms) kan je een verwijderde oefening terugzetten. */
 const UNDO_TIME = 8000;
+
+/** Rusttijd en aan/uit onthouden we op dit toestel, niet in de database. */
+const REST_KEY = "liftlog:rest-seconds";
+const REST_OFF_KEY = "liftlog:rest-off";
+const DEFAULT_REST = 120;
+const currentTime = () => Date.now();
 
 // Unieke sleutel voor nieuwe rijen. Buiten de component, want React-componenten
 // moeten "puur" zijn tijdens het renderen; dit wordt enkel in klik-handlers aangeroepen.
@@ -174,6 +183,10 @@ export function WorkoutLogger(props: Props) {
   const [autosavePending, setAutosavePending] = useState(false);
   const undoToast = useRef<string | null>(null);
   const [serverDraftDismissed, setServerDraftDismissed] = useState(false);
+  const restSeconds = Number(useSyncExternalStore(subscribeToStorage, () => readStorage(REST_KEY), () => null)) || DEFAULT_REST;
+  const restOff = useSyncExternalStore(subscribeToStorage, () => readStorage(REST_OFF_KEY), () => null) !== null;
+  /** Wanneer de rust begon (ms), of null als er geen timer loopt. */
+  const [restStart, setRestStart] = useState<number | null>(null);
   // Gewichten van de coach per oefening (uit de geplande sessie). Niet in het
   // concept: zo gelden ze ook voor een concept dat je al begon vóór de coach ze zette.
   const coachWeights: Record<string, number> = {};
@@ -254,13 +267,21 @@ export function WorkoutLogger(props: Props) {
   // Optionele oefeningen tellen niet mee.
   const required = draft.exercises.filter((e) => !e.optional && e.sets.length > 0);
   const allDone = required.length > 0 && required.every((e) => e.sets.every((s) => s.done));
+  // Voortgang en cijfers voor de balk bovenaan en de afronding.
+  const allSets = draft.exercises.flatMap((exercise) => exercise.sets.map((set) => ({ exercise, set })));
+  const doneSets = allSets.filter(({ set }) => set.done);
+  const volume = doneSets.reduce((sum, { set }) => sum + (parseDecimal(set.weight) ?? 0) * (parseInteger(set.reps) ?? 0), 0);
+  const records = draft.exercises.filter((e) => e.sets.some((set) => isPrSet(set, e, stats[e.exerciseId]?.best ?? null))).length;
   const saveLabel = props.hasTrainer ? "Opslaan en naar coach sturen" : "Training opslaan";
 
   function toggleDone(exercise: DraftExercise, set: DraftSet) {
     if (set.done) {
       updateSet(exercise.key, set.key, { done: false });
+      setRestStart(null);
       return;
     }
+    // Na de allerlaatste set hoef je niet meer te rusten.
+    setRestStart(restOff || doneSets.length + 1 >= allSets.length ? null : currentTime());
     // Eén tik = "gedaan zoals gepland": lege velden krijgen het doel en het
     // voorgestelde gewicht (of anders het gewicht van de vorige keer).
     const lastWeight = previous[exercise.exerciseId]?.sets.at(-1)?.weight;
@@ -359,24 +380,24 @@ export function WorkoutLogger(props: Props) {
     <div>
       {/* Altijd zichtbaar bovenaan (onder de kop): zo zie je dat je niets kwijt bent.
           aria-live: een schermlezer hoort het als het automatisch opslaan lukt of mislukt. */}
-      <div className="sticky top-14 z-20 -mx-4 -mt-6 mb-1 flex min-h-9 items-center justify-between gap-3 border-b border-tint/15 bg-ink px-4 text-sm">
-        <p aria-live="polite" className={cn(autosave && !autosave.ok ? "text-chalk" : "text-chalk/70")}>
+      <div className="sticky top-14 z-20 -mx-4 -mt-6 mb-1 flex min-h-10 items-center justify-between gap-3 bg-ink/85 px-4 text-sm backdrop-blur-lg">
+        <p aria-live="polite" className={cn("min-w-0 flex-1", autosave && !autosave.ok ? "text-chalk" : "text-chalk/70")}>
           {autosavePending ? (
             "Opslaan…"
           ) : autosave ? (
             autosave.ok ? (
               <>
-                <span aria-hidden="true">✓ </span>Automatisch opgeslagen om {formatTime(autosave.at)}
+                <span aria-hidden="true">✓ </span>Opgeslagen om {formatTime(autosave.at)}
               </>
             ) : (
               "Enkel op dit toestel opgeslagen. We proberen opnieuw bij je volgende wijziging."
             )
           ) : restored ? (
             <>
-              <span aria-hidden="true">✓ </span>Hersteld: je training van {formatTime(restored.savedAt)}
+              <span aria-hidden="true">✓ </span>Hersteld van {formatTime(restored.savedAt)}
             </>
           ) : (
-            "Je training wordt automatisch opgeslagen."
+            "Wordt automatisch opgeslagen"
           )}
         </p>
         {restored && (
@@ -384,6 +405,25 @@ export function WorkoutLogger(props: Props) {
             Opnieuw beginnen
           </button>
         )}
+        {allDone ? (
+          <a href="#afronden" className="inline-flex min-h-11 shrink-0 items-center gap-1 font-semibold text-primary">
+            Afronden
+            <ArrowDownIcon aria-hidden="true" className="size-4" />
+          </a>
+        ) : (
+          allSets.length > 0 && (
+            <span className="shrink-0 font-semibold tabular-nums">
+              {doneSets.length} / {allSets.length} sets
+            </span>
+          )
+        )}
+        {/* Voortgang als lijn onder de balk: versiering, de cijfers staan ernaast. */}
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-tint/15">
+          <span
+            className="block h-full bg-linear-to-r from-primary to-glow transition-[width] duration-500"
+            style={{ width: `${allSets.length ? (doneSets.length / allSets.length) * 100 : 0}%` }}
+          />
+        </span>
       </div>
 
       {restorable && !restored && (
@@ -467,6 +507,19 @@ export function WorkoutLogger(props: Props) {
       <AddExercise library={library} onAdd={addExercise} onCreated={(exercise) => setLibrary((l) => [...l, exercise])} />
 
       <div className="mt-6 flex flex-col gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="self-start px-0"
+          aria-pressed={!restOff}
+          onClick={() => {
+            writeStorage(REST_OFF_KEY, restOff ? null : "1");
+            setRestStart(null);
+          }}
+        >
+          {restOff ? <TimerOffIcon aria-hidden="true" /> : <TimerIcon aria-hidden="true" />}
+          Rusttimer {restOff ? "uit" : `aan (${formatRest(restSeconds)})`}
+        </Button>
         <RpeTable />
         <Link href="/app/rpe" className="inline-flex min-h-11 items-center self-start text-sm text-chalk/70 underline underline-offset-4 hover:text-chalk">
           Open de RPE-calculator
@@ -553,22 +606,35 @@ export function WorkoutLogger(props: Props) {
         </div>
       </section>
 
-      <div className="mt-8 flex flex-col gap-3">
-        {allDone && (
-          <div role="status" className="rounded-xl bg-card p-4">
-            <p className="font-semibold">Alles voltooid!</p>
-            <p className="mt-1 text-sm text-chalk/70">
-              {props.hasTrainer
-                ? "Al je sets zijn afgevinkt. Stuur je training naar je coach: die krijgt meteen een melding."
-                : "Al je sets zijn afgevinkt. Sla je training op."}
-            </p>
-          </div>
-        )}
+      <div id="afronden" className="mt-8 flex scroll-mt-28 flex-col gap-3">
         <FormMessage state={error ? { error } : null} />
-        <Button size="lg" onClick={save} disabled={isSaving}>
-          {isSaving ? "Opslaan…" : saveLabel}
-        </Button>
+        {allDone ? (
+          <FinishCard sets={doneSets.length} volume={volume} records={records} hasTrainer={props.hasTrainer}>
+            {/* Omgekeerde kleuren: op het verloop zou de gewone hoofdknop wegvallen. */}
+            <Button size="lg" onClick={save} disabled={isSaving} className="w-full bg-on-primary text-primary hover:bg-on-primary/85">
+              {isSaving ? "Opslaan…" : saveLabel}
+            </Button>
+          </FinishCard>
+        ) : (
+          <Button size="lg" onClick={save} disabled={isSaving}>
+            {isSaving ? "Opslaan…" : saveLabel}
+          </Button>
+        )}
       </div>
+
+      {restStart !== null && (
+        <>
+          {/* Ruimte onderaan, zodat de timer nooit over de opslaanknop blijft hangen. */}
+          <div aria-hidden="true" className="h-20" />
+          <RestTimer
+            key={restStart}
+            startedAt={restStart}
+            seconds={restSeconds}
+            onAdjust={(change) => writeStorage(REST_KEY, String(Math.min(600, Math.max(30, restSeconds + change))))}
+            onClose={() => setRestStart(null)}
+          />
+        </>
+      )}
     </div>
   );
 }
