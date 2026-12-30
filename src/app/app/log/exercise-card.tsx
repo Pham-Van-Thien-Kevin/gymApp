@@ -243,7 +243,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
                 )}
               </th>
               {/* Reps staan op je doel (bij "8-10" de ondergrens). Haalde je ze niet, typ dan wat je wel deed. */}
-              <td className="px-1">
+              <td className="px-1 py-1">
                 <input
                   aria-label={`${name} set ${setIndex + 1} reps`}
                   inputMode="numeric"
@@ -253,7 +253,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
                   onChange={(event) => onChangeSet(set.key, { reps: event.target.value })}
                 />
               </td>
-              <td className="px-1">
+              <td className="px-1 py-1">
                 <input
                   aria-label={`${name} set ${setIndex + 1} gewicht in kg`}
                   inputMode="decimal"
@@ -263,7 +263,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
                   onChange={(event) => onChangeSet(set.key, { weight: event.target.value })}
                 />
               </td>
-              <td className="px-1">
+              <td className="px-1 py-1">
                 <input
                   aria-label={`${name} set ${setIndex + 1} RPE`}
                   inputMode="decimal"
@@ -273,7 +273,7 @@ export function ExerciseCard({ index, exercise, previous, stats, suggestion, onC
                   onChange={(event) => onChangeSet(set.key, { rpe: event.target.value })}
                 />
               </td>
-              <td className="pr-4 text-right">
+              <td className="py-1 pr-4 text-right">
                 {/* Leeg vakje = nog te doen, gevuld met een vinkje = gedaan. */}
                 <button
                   type="button"

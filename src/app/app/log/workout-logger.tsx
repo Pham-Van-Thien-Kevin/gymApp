@@ -359,7 +359,7 @@ export function WorkoutLogger(props: Props) {
     <div>
       {/* Altijd zichtbaar bovenaan (onder de kop): zo zie je dat je niets kwijt bent.
           aria-live: een schermlezer hoort het als het automatisch opslaan lukt of mislukt. */}
-      <div className="sticky top-14 z-20 -mx-4 mb-1 flex min-h-9 items-center justify-between gap-3 border-b border-chalk/15 bg-ink px-4 text-sm">
+      <div className="sticky top-14 z-20 -mx-4 -mt-6 mb-1 flex min-h-9 items-center justify-between gap-3 border-b border-chalk/15 bg-ink px-4 text-sm">
         <p aria-live="polite" className={cn(autosave && !autosave.ok ? "text-chalk" : "text-chalk/70")}>
           {autosavePending ? (
             "Opslaan…"
