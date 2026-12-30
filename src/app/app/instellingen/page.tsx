@@ -1,7 +1,7 @@
 // Server Component: de instellingen van de sporter. De gegevens worden op de
 // server gelezen; de formulieren zelf zijn kleine Client Components.
 import type { Metadata } from "next";
-import { DownloadIcon, UploadIcon } from "lucide-react";
+import { DownloadIcon, SmartphoneIcon, UploadIcon } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ReadOnly, SettingsGroup, SettingsPage } from "@/components/settings/settings";
@@ -70,9 +70,16 @@ export default async function MemberSettingsPage() {
           {/* Een gewone <a>: het is een bestand, geen pagina. "download" vraagt de browser het op te slaan. */}
           <a href="/app/export" download className={buttonVariants({ variant: "secondary" })}>
             <DownloadIcon aria-hidden="true" />
-            Exporteren (.xlsx)
+            Exporteren naar Excel
           </a>
         </div>
+      </SettingsGroup>
+      <SettingsGroup title="iPhone-widget">
+        <p className="mb-4 text-chalk/70">Je week op je beginscherm of toegangsscherm.</p>
+        <ButtonLink href="/app/widget" variant="secondary">
+          <SmartphoneIcon aria-hidden="true" />
+          Widget instellen
+        </ButtonLink>
       </SettingsGroup>
     </SettingsPage>
   );

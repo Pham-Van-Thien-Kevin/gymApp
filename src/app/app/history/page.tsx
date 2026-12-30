@@ -53,7 +53,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/app/hist
             // Een gewone <a>: het is een bestand, geen pagina. "download" vraagt de browser het op te slaan.
             <a href="/app/export" download className={buttonVariants()}>
               <DownloadIcon aria-hidden="true" />
-              Exporteren (.xlsx)
+              Exporteren naar Excel
             </a>
           )
         }

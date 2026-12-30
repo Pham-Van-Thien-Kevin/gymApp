@@ -3,6 +3,8 @@
 import type { Metadata } from "next";
 import { requireRole } from "@/lib/auth";
 import { ReadOnly, SettingsGroup, SettingsPage } from "@/components/settings/settings";
+import { SmartphoneIcon } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import { InviteCode } from "../invite-code";
 
 export const metadata: Metadata = { title: "Instellingen" };
@@ -20,6 +22,13 @@ export default async function TrainerSettingsPage() {
     >
       <SettingsGroup title="Uitnodigingscode">
         <InviteCode code={trainer.invite_code ?? "------"} />
+      </SettingsGroup>
+      <SettingsGroup title="iPhone-widget">
+        <p className="mb-4 text-chalk/70">Je week op je beginscherm of toegangsscherm.</p>
+        <ButtonLink href="/trainer/widget" variant="secondary">
+          <SmartphoneIcon aria-hidden="true" />
+          Widget instellen
+        </ButtonLink>
       </SettingsGroup>
     </SettingsPage>
   );

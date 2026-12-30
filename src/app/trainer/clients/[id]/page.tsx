@@ -14,8 +14,8 @@ import type { MemberActivity } from "@/lib/types";
 import { requireClient } from "@/lib/trainer";
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
-import { DownloadIcon, UploadIcon } from "lucide-react";
-import { ButtonLink, buttonVariants } from "@/components/ui/button";
+import { UploadIcon } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import { ActionForm } from "@/components/ui/action-form";
 import { Field, SelectField } from "@/components/ui/form";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -32,6 +32,7 @@ import { StrengthTable } from "@/components/progress/strength-table";
 import { HistoryFilters, HistoryPagination } from "@/components/history-filters";
 import { loadClient, loadOptions } from "../../opvolging/load";
 import { FollowupPanel } from "../../opvolging/followup-panel";
+import { ExportMenu } from "@/components/export-menu";
 import { ClientTabs } from "./client-tabs";
 import { assignProgram, createBlock, deleteBlock } from "../../actions";
 
@@ -72,11 +73,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/t
         }
         actions={
           <>
-            {/* Gewone <a>: een bestand, geen pagina. */}
-            <a href={`${base}/export`} download className={buttonVariants()}>
-              <DownloadIcon aria-hidden="true" />
-              Exporteren (.xlsx)
-            </a>
+            <ExportMenu clients={[{ id, name: client.full_name }]} />
             <ButtonLink href={`${base}/import`} variant="secondary">
               <UploadIcon aria-hidden="true" />
               Importeren

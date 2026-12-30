@@ -1,0 +1,104 @@
+// Pure functies voor de widgets (geen database, geen React). De widgets in de app en
+// die op je iPhone rekenen hiermee, zodat ze altijd hetzelfde cijfer tonen.
+import { nextMonday, type StatusRow } from "@/lib/blocks";
+import { addDays, formatDate, startOfWeek } from "@/lib/dates";
+import { clientFlags } from "@/lib/flags";
+import { isSchemaDay, weekScore, type SchemaInfo } from "@/lib/followup";
+import type { Role } from "@/lib/roles";
+import type { Checkin, MemberActivity, WorkoutStatus } from "@/lib/types";
+
+// --- Kiezen welke widgets je ziet --------------------------------------------------
+
+export const WIDGETS = {
+  member: [
+    { id: "volgende", label: "Volgende training" },
+    { id: "blok", label: "Blok" },
+    { id: "kracht", label: "Geschat 1RM" },
+    { id: "gewicht", label: "Lichaamsgewicht" },
+  ],
+  trainer: [
+    { id: "vandaag", label: "Vandaag" },
+    { id: "week", label: "Deze week" },
+    { id: "aandacht", label: "Aandacht nodig" },
+    { id: "checkins", label: "Check-ins" },
+  ],
+} as const satisfies Record<Role, readonly { id: string; label: string }[]>;
+
+/** Een cookie en geen localStorage: zo weet de server al bij het renderen wat hij moet tonen. */
+export const widgetCookie = (role: Role) => `liftlog-widgets-${role}`;
+
+/**
+ * Uit de cookie ("blok.gewicht") welke widgets verborgen zijn. We bewaren wat VERBORGEN
+ * is en niet wat zichtbaar is: een widget die er later bijkomt, zie je dan vanzelf.
+ */
+export function hiddenWidgets(cookie: string | undefined): string[] {
+  return cookie ? cookie.split(".") : [];
+}
+
+// --- Cijfers -------------------------------------------------------------------------
+
+/** De week van een sporter: gedaan tegenover gepland, en welke dagen. */
+export function memberWeek(rows: StatusRow[], programDays: number, today: string) {
+  const week = rows.filter((row) => row.date >= startOfWeek(today) && row.date < nextMonday(today));
+  const done = week.filter((row) => row.status === "completed").map((row) => row.date);
+  const planned = week.filter((row) => row.status === "planned").map((row) => row.date);
+  // Gepland = alles wat er deze week staat (gedaan + nog te doen), of het aantal
+  // dagen in het schema van je trainer als dat meer is.
+  return { done, planned, total: Math.max(week.length, programDays) };
+}
+
+export type ClientWeek = {
+  activity: MemberActivity;
+  sessions: { date: string; status: WorkoutStatus }[];
+  schema: SchemaInfo;
+  checkins: Pick<Checkin, "week_start">[];
+};
+
+/** Alle cliënten van een trainer in een paar cijfers. */
+export function trainerSummary(clients: ClientWeek[], today: string) {
+  const monday = startOfWeek(today);
+  const scores = clients.map((client) => weekScore(client.sessions, monday, client.schema));
+  return {
+    done: scores.reduce((sum, score) => sum + score.done, 0),
+    total: scores.reduce((sum, score) => sum + score.total, 0),
+    checkins: clients.filter((client) => client.checkins.some((checkin) => checkin.week_start === monday)).length,
+    /** Wie traint vandaag? Al gedaan, of nog verwacht (gepland of volgens het schema). */
+    today: clients.flatMap(({ activity, sessions, schema }) => {
+      const now = sessions.filter((session) => session.date === today);
+      const done = now.some((session) => session.status === "completed");
+      return done || now.length > 0 || isSchemaDay(today, schema) ? [{ id: activity.member_id, name: activity.full_name, done }] : [];
+    }),
+    attention: clients.flatMap(({ activity }) => {
+      const flags = clientFlags(activity, today);
+      if (!flags.needsAttention) return [];
+      const reason = flags.pain ? "pijn/klachten" : flags.daysSinceWorkout === null ? "nog niet getraind" : `${flags.daysSinceWorkout} dagen niet getraind`;
+      return [{ id: activity.member_id, name: activity.full_name, reason }];
+    }),
+  };
+}
+
+// --- iPhone-widget --------------------------------------------------------------------
+
+/**
+ * Wat de iPhone-widget krijgt (als JSON van /widget-data). De tekst is hier al klaar:
+ * het script op je iPhone moet enkel tekenen, en weet niets van schema's of rollen.
+ */
+export type PhoneWidget = {
+  value: number;
+  total: number;
+  label: string;
+  title: string;
+  lines: { text: string; detail: string }[];
+  days: { label: string; state: "gedaan" | "gepland" | "leeg"; today: boolean }[];
+  /** Pagina die opent als je op de widget tikt. */
+  path: string;
+};
+
+export function phoneDays(today: string, done: string[], planned: string[]): PhoneWidget["days"] {
+  const monday = startOfWeek(today);
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((day) => ({
+    label: formatDate(day, { weekday: "short" }),
+    state: done.includes(day) ? "gedaan" : planned.includes(day) ? "gepland" : "leeg",
+    today: day === today,
+  }));
+}

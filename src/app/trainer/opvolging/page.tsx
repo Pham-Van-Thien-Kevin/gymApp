@@ -10,6 +10,7 @@ import { getMemberActivity } from "@/lib/data";
 import { todayISO } from "@/lib/dates";
 import { followupHref, parseFollowup, type FollowupQuery } from "@/lib/followup";
 import { EmptyState, PageHeader } from "@/components/ui/layout";
+import { ExportMenu } from "@/components/export-menu";
 import { FollowupPanel } from "./followup-panel";
 import { loadClient, loadOptions } from "./load";
 
@@ -40,7 +41,7 @@ export default async function FollowupPage({ searchParams }: PageProps<"/trainer
 
   return (
     <>
-      <PageHeader title="Opvolging" description="Wie trainde wanneer, en wat deden ze?" />
+      <PageHeader title="Opvolging" description="Wie trainde wanneer, en wat deden ze?" actions={<ExportMenu clients={shown.map((member) => ({ id: member.member_id, name: member.full_name }))} />} />
 
       {/* Iedereen, of inzoomen op één cliënt. Veel cliënten? Dan scrolt enkel deze rij. */}
       <nav aria-label="Cliënt" className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-1">

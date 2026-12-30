@@ -3,16 +3,17 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getActiveAssignment, getCheckins, getCurrentBlockTab, getProgramLoads, getWorkoutDates, getWorkoutStatuses, getWorkouts } from "@/lib/data";
-import { nextMonday } from "@/lib/blocks";
 import { addDays, formatDate, relativeDays, startOfWeek, todayISO } from "@/lib/dates";
 import { formatTarget, pickTodaysDay, weekdayLabel } from "@/lib/program";
 import { formatNumber, weeklyStreak } from "@/lib/stats";
+import { memberWeek } from "@/lib/widgets";
 import { NAV_ITEMS } from "@/components/nav/items";
 import { FlameIcon } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, EmptyState, PageHeader, Section } from "@/components/ui/layout";
 import { Ring } from "@/components/ui/ring";
 import { WeekStrip } from "@/components/week-strip";
+import { MemberWidgets } from "@/components/widgets/member-widgets";
 import { WorkoutList } from "@/components/workout-list";
 
 const TILES = ["/app/schema", "/app/progress", "/app/history", "/app/checkin"];
@@ -37,12 +38,9 @@ export default async function MemberHome() {
   const plan = pickTodaysDay(assignment?.program.program_days ?? [], today, lastProgramDayId);
   const doneToday = plan.kind === "training" && recentDates.some((w) => w.date === today && w.program_day_id === plan.day.id);
   const streak = weeklyStreak(dates, today);
-  // Deze week: afgewerkt tegenover gepland. Gepland = de sessies van deze week
-  // (uit je sheet: afgewerkt + nog te doen), of het aantal dagen in het schema
-  // van je trainer als dat meer is.
-  const weekRows = weekStatuses.filter((w) => w.date < nextMonday(today));
-  const thisWeek = weekRows.filter((w) => w.status === "completed").length;
-  const plannedThisWeek = Math.max(weekRows.length, assignment?.program.program_days.length ?? 0);
+  const week = memberWeek(weekStatuses, assignment?.program.program_days.length ?? 0, today);
+  const thisWeek = week.done.length;
+  const plannedThisWeek = week.total;
   const checkinThisWeek = checkins[0]?.week_start === startOfWeek(today) ? checkins[0] : null;
   const firstName = profile.full_name.split(" ")[0] || "sporter";
   // Gewichten voor de training van vandaag, zodat je weet wat je laadt.
@@ -142,11 +140,7 @@ export default async function MemberHome() {
 
       <Section title="Deze week">
         <Card>
-          <WeekStrip
-            today={today}
-            done={weekRows.filter((w) => w.status === "completed").map((w) => w.date)}
-            planned={weekRows.filter((w) => w.status === "planned").map((w) => w.date)}
-          />
+          <WeekStrip today={today} done={week.done} planned={week.planned} />
           <div className="mt-4 flex items-center gap-4 border-t border-tint/10 pt-4">
             <Ring value={plannedThisWeek > 0 ? thisWeek / plannedThisWeek : 0} className="size-16">
               <span className="font-bold tabular-nums">
@@ -174,6 +168,8 @@ export default async function MemberHome() {
           </div>
         </Card>
       </Section>
+
+      <MemberWidgets memberId={profile.id} assignment={assignment} planned={week.planned} today={today} />
 
       {/* Grote tegels: alles wat je vaak gebruikt is één tik ver, ook zonder balk onderaan. */}
       <nav aria-label="Snel naar" className="mb-10">

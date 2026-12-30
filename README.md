@@ -187,6 +187,11 @@ Alles staat in [`src/lib/rpe.ts`](src/lib/rpe.ts) (pure functies, getest in [`te
   - *1RM*: gewicht + reps + RPE → geschat 1RM.
   - *RPE*: 1RM + gewicht + reps → hoe zwaar dat ongeveer is (bv. "≈ RPE 8 · nog 2 reps in reserve").
 
+## Widgets
+
+- **In de app:** Home (sporter) en Cliënten (trainer) hebben een raster met widgets. Met *Aanpassen* kies je welke je ziet; die keuze staat in een cookie, dus per toestel.
+- **Op je iPhone:** een website kan zelf geen iOS-widget maken. `public/liftlog-widget.js` draait daarom in de gratis app Scriptable. Stappen: Instellingen → iPhone-widget. Het script haalt zijn cijfers op bij `/widget-data`, dat enkel leest en dezelfde rolcontrole en RLS gebruikt als de pagina's. Werkt enkel met de online versie, niet met `localhost`.
+
 ## Beveiliging in drie lagen
 
 1. **Proxy** ([`src/lib/supabase/proxy.ts`](src/lib/supabase/proxy.ts)): niet ingelogd → `/login`; een trainer op `/app` of een member op `/trainer` → eigen startpagina.

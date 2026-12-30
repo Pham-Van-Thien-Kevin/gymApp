@@ -3,38 +3,34 @@
 // en de laatste check-in (RLS beperkt het tot je eigen cliënten).
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { getMemberActivity, getPlannedSessionsPerWeek } from "@/lib/data";
-import { addDays, formatDate, formatWeek, relativeDays, startOfWeek, todayISO } from "@/lib/dates";
+import { getPlannedSessionsPerWeek } from "@/lib/data";
+import { formatDate, formatWeek, relativeDays, startOfWeek, todayISO } from "@/lib/dates";
 import { followupHref } from "@/lib/followup";
 import { clientFlags, INACTIVE_AFTER_DAYS, type ClientFlags } from "@/lib/flags";
 import type { MemberActivity } from "@/lib/types";
-import { Badge, Card, PageHeader, Section, Stat } from "@/components/ui/layout";
+import { Badge, Card, PageHeader, Section } from "@/components/ui/layout";
 import { RATING_LABELS, RatingBadge } from "@/components/rating";
+import { getClientWeeks } from "@/lib/widget-data";
+import { ExportMenu } from "@/components/export-menu";
+import { TrainerWidgets } from "@/components/widgets/trainer-widgets";
 import { Avatar } from "@/components/ui/avatar";
-import { loadClient } from "./opvolging/load";
 import { WeekView } from "./opvolging/views";
 import { InviteCode } from "./invite-code";
 
 export default async function TrainerOverview() {
   const trainer = await requireRole("trainer");
   const today = todayISO();
-  const [activity, plannedPerWeek] = await Promise.all([getMemberActivity(), getPlannedSessionsPerWeek()]);
+  const [weeks, plannedPerWeek] = await Promise.all([getClientWeeks(trainer.id, today), getPlannedSessionsPerWeek()]);
 
   // Wie aandacht nodig heeft, staat bovenaan.
-  const clients = activity
-    .filter((client) => client.trainer_id === trainer.id)
-    .map((client) => ({ client, flags: clientFlags(client, today) }))
+  const clients = weeks
+    .map((week) => ({ client: week.activity, week, flags: clientFlags(week.activity, today) }))
     .sort((a, b) => Number(b.flags.needsAttention) - Number(a.flags.needsAttention) || a.client.full_name.localeCompare(b.client.full_name));
-
   const monday = startOfWeek(today);
-  const week = await Promise.all(clients.map(({ client }) => loadClient(client, { from: monday, until: addDays(monday, 6) })));
-
-  const attention = clients.filter((c) => c.flags.needsAttention).length;
-  const trainedThisWeek = clients.filter((c) => c.client.workouts_this_week > 0).length;
 
   return (
     <>
-      <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title="Cliënten" />
+      <PageHeader eyebrow={formatDate(today, { weekday: "long", day: "numeric", month: "long" })} title="Cliënten" actions={clients.length > 0 && <ExportMenu clients={clients.map(({ client }) => ({ id: client.member_id, name: client.full_name }))} />} />
 
       {clients.length === 0 ? (
         // Enkel nu groot in beeld: heb je cliënten, dan vind je de code bij Instellingen.
@@ -45,6 +41,8 @@ export default async function TrainerOverview() {
         </Card>
       ) : (
         <>
+          <TrainerWidgets clients={weeks} today={today} />
+
           <Section>
             {/* Desktop: tabel. Mobiel: kaartjes (een brede tabel past niet op een gsm). */}
             <div className="hidden rounded-2xl bg-card px-5 md:block">
@@ -135,15 +133,7 @@ export default async function TrainerOverview() {
               </Link>
             }
           >
-            <WeekView clients={week} monday={monday} today={today} named linkTo={(client, view, date) => followupHref({ client, view, date })} />
-          </Section>
-
-          <Section title="Samenvatting">
-            <div className="grid grid-cols-3 gap-3">
-              <Stat label="Cliënten" value={clients.length} />
-              <Stat label="Trainden deze week" value={trainedThisWeek} />
-              <Stat label="Aandacht nodig" value={attention} hint={attention ? "bovenaan de lijst" : "alles in orde"} />
-            </div>
+            <WeekView clients={clients.map(({ week }) => week)} monday={monday} today={today} named linkTo={(client, view, date) => followupHref({ client, view, date })} />
           </Section>
         </>
       )}
