@@ -1,6 +1,6 @@
 // Server Component: de widgets van de trainer, allemaal uit één samenvatting.
 import Link from "next/link";
-import { ActivityRings, RingLegend } from "@/components/ui/activity-rings";
+import { PlateRings, RingLegend } from "@/components/ui/plate-rings";
 import { trainerRings, trainerSummary, type ClientWeek } from "@/lib/widgets";
 import { Widget, WidgetGrid } from "./widget-grid";
 
@@ -23,7 +23,7 @@ export function TrainerWidgets({ clients, today }: { clients: ClientWeek[]; toda
         ringen: () => (
           <Link href="/trainer/opvolging" className="flex h-full items-center justify-between gap-4 rounded-2xl bg-card p-4 transition hover:bg-card-hover active:scale-[0.98] sm:p-5">
             <RingLegend rings={rings} />
-            <ActivityRings rings={rings} className="size-40" />
+            <PlateRings rings={rings} className="size-40" />
           </Link>
         ),
         vandaag: () => (

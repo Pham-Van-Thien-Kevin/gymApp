@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: APP_DESCRIPTION,
     start_url: "/app",
     display: "standalone",
-    background_color: "#000000",
-    theme_color: "#000000",
+    background_color: "#0b0f17",
+    theme_color: "#0b0f17",
     lang: "nl",
     // Het icoon op je beginscherm (Android). Op iPhone gebruikt Safari src/app/apple-icon.png.
     // Het icoontje in je browsertab blijft src/app/icon.svg.

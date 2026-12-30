@@ -5,7 +5,7 @@
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   return (
     <html lang="nl">
-      <body style={{ margin: 0, minHeight: "100vh", background: "#000000", color: "#ffffff", fontFamily: "system-ui, sans-serif" }}>
+      <body style={{ margin: 0, minHeight: "100vh", background: "#0b0f17", color: "#eaeef6", fontFamily: "system-ui, sans-serif" }}>
         <main style={{ maxWidth: 560, margin: "0 auto", padding: "64px 20px" }}>
           <p style={{ fontWeight: 600, letterSpacing: "0.1em", color: "#ff8a8a" }}>✕ FOUT</p>
           <h1 style={{ fontSize: 32, margin: "8px 0" }}>De app kon niet laden.</h1>
@@ -13,7 +13,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           <button
             type="button"
             onClick={() => retry()}
-            style={{ marginTop: 24, minHeight: 48, padding: "0 20px", border: 0, borderRadius: 8, background: "#0a84ff", color: "#000000", fontWeight: 700, cursor: "pointer" }}
+            style={{ marginTop: 24, minHeight: 48, padding: "0 20px", border: 0, borderRadius: 8, background: "#7aa5ff", color: "#0b1020", fontWeight: 700, cursor: "pointer" }}
           >
             Opnieuw proberen
           </button>

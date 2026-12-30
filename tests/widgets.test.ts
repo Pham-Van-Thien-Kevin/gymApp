@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { createServerClient } from "@supabase/ssr";
 import { describe, expect, it } from "vitest";
 import type { MemberActivity } from "@/lib/types";
-import { hiddenWidgets, memberRings, memberWeek, phoneDays, ringFraction, trainerRings, trainerSummary, weekSets, type ClientWeek, type PhoneWidget } from "@/lib/widgets";
+import { hiddenWidgets, memberRings, memberWeek, phoneDays, ringArcs, ringFraction, trainerRings, trainerSummary, weekSets, type ClientWeek, type PhoneWidget } from "@/lib/widgets";
 
 const today = "2026-12-30"; // woensdag
 
@@ -49,11 +49,21 @@ describe("widgets", () => {
   });
 });
 
-describe("ringen", () => {
-  it("vult nooit meer dan een volle ring, en blijft leeg zonder doel", () => {
+describe("weekschijf", () => {
+  it("vult nooit meer dan een volle boog, en blijft leeg zonder doel", () => {
     expect(ringFraction({ value: 1, total: 4 })).toBe(0.25);
     expect(ringFraction({ value: 6, total: 4 })).toBe(1);
     expect(ringFraction({ value: 3, total: 0 })).toBe(0);
+  });
+
+  it("maakt een vakje per training bij een klein doel, anders één boog", () => {
+    const small = ringArcs({ value: 2, total: 4 }, 42);
+    expect([small.track.length, small.fill.length]).toEqual([4, 2]);
+    expect(small.track[3].to).toBeCloseTo(270);
+    expect(small.track[1].from).toBeGreaterThan(small.track[0].to);
+    expect(ringArcs({ value: 9, total: 8 }, 42).fill).toHaveLength(8);
+    expect(ringArcs({ value: 30, total: 60 }, 30)).toEqual({ track: [{ from: 0, to: 270 }], fill: [{ from: 0, to: 135 }] });
+    expect(ringArcs({ value: 0, total: 1 }, 18).fill).toEqual([]);
   });
 
   it("telt gedane sets tegenover het schema of wat er klaarstaat", () => {
@@ -110,10 +120,11 @@ describe("iPhone-script", () => {
         constructor(hex: string) { if (!/^#[0-9a-f]{6}$/.test(hex)) throw new Error(`Geen kleur: ${hex}`); }
       },
       Size: class {},
-      Rect: class {
+      Point: class {
         constructor(...sides: number[]) { if (sides.some((side) => !Number.isFinite(side))) throw new Error("Geen getal"); }
       },
-      DrawContext: class { setStrokeColor() {} setLineWidth() {} strokeEllipse() {} setFillColor() {} fillEllipse() {} getImage() { return {}; } },
+      Path: class { move() {} addLine() {} },
+      DrawContext: class { setStrokeColor() {} setLineWidth() {} addPath() {} strokePath() {} getImage() { return {}; } },
       Font: { boldSystemFont: () => ({}), systemFont: () => ({}) },
       Keychain: { contains: (k: string) => k in store, get: (k: string) => store[k], set: (k: string, v: string) => void (store[k] = v), remove: (k: string) => void delete store[k] },
       Data: { fromString: (text: string) => ({ toBase64String: () => Buffer.from(text).toString("base64") }) },
@@ -136,7 +147,7 @@ describe("iPhone-script", () => {
     expect(requests.map((request) => request.url)).toEqual(["https://app.test/widget-data"]);
   });
 
-  it.each([["small", 1], ["medium", 1], ["accessoryCircular", 1], ["accessoryInline", 0]])("tekent ringen op %s: %i", async (family, count) => {
+  it.each([["small", 1], ["medium", 1], ["accessoryCircular", 1], ["accessoryInline", 0]])("tekent de weekschijf op %s: %i", async (family, count) => {
     expect((await run(family, { "liftlog-session": session(3000) }, () => ({ status: 200, json: data }))).images).toBe(count);
   });
 

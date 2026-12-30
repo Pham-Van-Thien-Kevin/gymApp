@@ -17,7 +17,7 @@ export const WIDGETS = {
     { id: "gewicht", label: "Lichaamsgewicht" },
   ],
   trainer: [
-    { id: "ringen", label: "Ringen" },
+    { id: "ringen", label: "Weekschijf" },
     { id: "vandaag", label: "Vandaag" },
     { id: "aandacht", label: "Aandacht nodig" },
   ],
@@ -76,12 +76,32 @@ export function trainerSummary(clients: ClientWeek[], today: string) {
   };
 }
 
-// --- Ringen ----------------------------------------------------------------------------
+// --- Weekschijf ----------------------------------------------------------------------------
 
 export type RingValue = { id: "trainingen" | "sets" | "vandaag" | "checkin"; label: string; value: number; total: number };
 
-/** Hoe vol is de ring, van 0 tot 1? Meer dan je doel blijft gewoon een volle ring. */
+/** Hoe vol is de boog, van 0 tot 1? Meer dan je doel blijft gewoon een volle boog. */
 export const ringFraction = ({ value, total }: Pick<RingValue, "value" | "total">) => (total > 0 ? Math.min(1, value / total) : 0);
+
+/** Een stuk van een boog, in graden vanaf het begin (links onderaan). Een hele boog is 270°. */
+export type Arc = { from: number; to: number };
+const SWEEP = 270;
+
+/**
+ * Welke stukken teken je? track = het spoor, fill = wat je al deed. Bij een doel van 2
+ * tot 8 krijgt elke stap een eigen vakje, met een spleet ertussen die overal even breed
+ * lijkt (dus meer graden op een kleinere straal). Anders is het één doorlopende boog.
+ */
+export function ringArcs(ring: Pick<RingValue, "value" | "total">, radius: number): { track: Arc[]; fill: Arc[] } {
+  if (ring.total < 2 || ring.total > 8) {
+    const fraction = ringFraction(ring);
+    return { track: [{ from: 0, to: SWEEP }], fill: fraction > 0 ? [{ from: 0, to: SWEEP * fraction }] : [] };
+  }
+  const gap = (3 / radius) * (180 / Math.PI);
+  const size = (SWEEP - gap * (ring.total - 1)) / ring.total;
+  const track = Array.from({ length: ring.total }, (_, i) => ({ from: i * (size + gap), to: i * (size + gap) + size }));
+  return { track, fill: track.slice(0, ring.value) };
+}
 
 type SetSession = { status: WorkoutStatus; workout_exercises: { target_sets: number | null; workout_sets: unknown[] }[] };
 

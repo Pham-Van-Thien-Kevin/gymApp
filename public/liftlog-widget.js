@@ -13,16 +13,11 @@ const KEY = "__SUPABASE_KEY__"; // de publieke sleutel, dezelfde als in de app
 const SESSION = "liftlog-session";
 const LAST_DATA = "liftlog-data";
 
-// Vaste donkere kleuren, zoals de Conditie-widget van Apple.
-const TEXT = new Color("#ffffff");
-const MUTED = new Color("#aeaeb2");
-const CARD = new Color("#1c1c1e");
-// Per ring, van buiten naar binnen: begin en einde van het verloop, en de tekstkleur.
-const RINGS = [
-  { from: [224, 3, 25], to: [255, 53, 139], text: new Color("#ff375f") },
-  { from: [60, 220, 0], to: [185, 255, 0], text: new Color("#92e82a") },
-  { from: [0, 186, 226], to: [0, 255, 170], text: new Color("#1eeaef") },
-];
+// De donkere kleuren van Liftlog.
+const TEXT = new Color("#eaeef6");
+const MUTED = new Color("#a3abba");
+const CARD = new Color("#1a2230");
+const RINGS = ["#7aa5ff", "#b69cff", "#5fd6b4"]; // van buiten naar binnen
 
 const read = (name) => (Keychain.contains(name) ? JSON.parse(Keychain.get(name)) : null);
 const write = (name, value) => Keychain.set(name, JSON.stringify(value));
@@ -138,37 +133,48 @@ const score = ({ value, total }) => (total > 0 ? `${value}/${total}` : String(va
 /** Zeven tekens voor ma t/m zo: gevuld = getraind, open = gepland, streepje = niets. */
 const weekDots = (data) => data.days.map((day) => ({ gedaan: "●", gepland: "○", leeg: "–" })[day.state]).join(" ");
 
-const hex = (rgb) => "#" + rgb.map((part) => Math.round(part).toString(16).padStart(2, "0")).join("");
+/** Welke stukken van de boog (270°) teken je? Zelfde regels als ringArcs() in de app. */
+function ringArcs({ value, total }, radius) {
+  if (total < 2 || total > 8) {
+    const fraction = total > 0 ? Math.min(1, value / total) : 0;
+    return { track: [[0, 270]], fill: fraction > 0 ? [[0, 270 * fraction]] : [] };
+  }
+  const gap = (3 / radius) * (180 / Math.PI);
+  const size = (270 - gap * (total - 1)) / total;
+  const track = Array.from({ length: total }, (_, i) => [i * (size + gap), i * (size + gap) + size]);
+  return { track, fill: track.slice(0, value) };
+}
 
-/**
- * De drie ringen als afbeelding. Scriptable kan geen boog tekenen, dus zetten we veel
- * kleine bolletjes naast elkaar langs de cirkel. Zo zijn de uiteinden vanzelf rond en
- * kan elk bolletje een iets andere kleur krijgen (het verloop). white: voor het toegangsscherm.
- */
+/** De weekschijf als afbeelding. white: voor het toegangsscherm, waar iOS de kleur kiest. */
 function drawRings(rings, size, white = false) {
   const context = new DrawContext();
   context.size = new Size(size, size);
   context.opaque = false;
   context.respectScreenScale = true;
-  const thick = size * 0.11;
-  rings.forEach((ring, index) => {
-    const { from, to } = white ? { from: [255, 255, 255], to: [255, 255, 255] } : RINGS[index];
-    const radius = size * (0.43 - index * 0.12);
-    context.setStrokeColor(new Color(hex(from), 0.25));
-    context.setLineWidth(thick);
-    context.strokeEllipse(new Rect(size / 2 - radius, size / 2 - radius, radius * 2, radius * 2));
+  context.setLineWidth(size * 0.09);
 
-    const fraction = ring.total > 0 ? Math.min(1, ring.value / ring.total) : 0;
-    if (fraction === 0) return;
-    const steps = Math.ceil(fraction * 180); // een bolletje per 2 graden
+  // Scriptable kan geen boog tekenen, dus maken we er korte rechte lijntjes van (3° per stuk).
+  const drawArc = ([from, to], radius) => {
+    const path = new Path();
+    const steps = Math.max(1, Math.ceil((to - from) / 3));
     for (let step = 0; step <= steps; step++) {
-      const part = step / steps;
-      const angle = part * fraction * 2 * Math.PI - Math.PI / 2; // -90°: bovenaan beginnen
-      const x = size / 2 + radius * Math.cos(angle);
-      const y = size / 2 + radius * Math.sin(angle);
-      context.setFillColor(new Color(hex(from.map((start, i) => start + (to[i] - start) * part))));
-      context.fillEllipse(new Rect(x - thick / 2, y - thick / 2, thick, thick));
+      const angle = ((from + ((to - from) * step) / steps + 135) * Math.PI) / 180; // 0° = links onderaan
+      const point = new Point(size * (0.5 + (radius / 100) * Math.cos(angle)), size * (0.5 + (radius / 100) * Math.sin(angle)));
+      if (step === 0) path.move(point);
+      else path.addLine(point);
     }
+    context.addPath(path);
+    context.strokePath();
+  };
+
+  rings.forEach((ring, index) => {
+    const radius = 42 - index * 12;
+    const color = white ? "#ffffff" : RINGS[index];
+    const { track, fill } = ringArcs(ring, radius);
+    context.setStrokeColor(new Color(color, 0.25));
+    track.forEach((arc) => drawArc(arc, radius));
+    context.setStrokeColor(new Color(color));
+    fill.forEach((arc) => drawArc(arc, radius));
   });
   return context.getImage();
 }
@@ -177,12 +183,12 @@ function addRings(stack, rings, size, white) {
   stack.addImage(drawRings(rings, size, white)).imageSize = new Size(size, size);
 }
 
-/** Per ring een regel: "2/4 Trainingen", met het cijfer in de kleur van de ring. */
+/** Per ring een regel: "2/4 Trainingen", met het cijfer in de kleur van de boog. */
 function addScores(stack, rings, size) {
   rings.forEach((ring, index) => {
     const line = stack.addStack();
     line.centerAlignContent();
-    addText(line, score(ring), size, { color: RINGS[index].text, bold: true });
+    addText(line, score(ring), size, { color: new Color(RINGS[index]), bold: true });
     line.addSpacer(4);
     addText(line, ring.label, size - 2, { color: MUTED });
   });

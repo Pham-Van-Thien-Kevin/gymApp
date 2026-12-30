@@ -7,24 +7,21 @@
  * Elke variabele in @theme wordt (1) een CSS-variabele op :root en (2) een
  * Tailwind-utility. --color-chalk geeft dus `text-chalk`, `bg-chalk/10`, ...
  *
- * De waarden zijn de systeemkleuren van iOS, zoals in Apple Gezondheid en Conditie. In
- * light mode de donkerdere "toegankelijke" versie, zodat tekst minstens 4,5:1 contrast haalt.
- *
  * Rolverdeling (de namen beschrijven een ROL, de waarde hangt af van het thema):
  *  - ink        = achtergrond van de pagina
  *  - card       = vlak van een kaart; card-hover als je erover gaat
  *  - raised     = vlak dat boven de pagina zweeft: menu, dialoog, melding
  *  - chalk      = tekst
  *  - tint       = basis voor doorzichtige vlakken en lijnen (`bg-tint/10`, `border-tint/15`).
+ *                 In donker lichtblauw, zodat grijze knoppen niet vaal worden op blauwzwart.
  *  - primary    = de belangrijkste knop en de actieve keuze. Verder zo weinig mogelijk.
  *  - on-primary = tekst óp primary
  *  - glow       = tweede kleur van het verloop (`from-primary to-glow`): enkel voor de
- *                 training van vandaag, de afronding en initialen. on-primary is er leesbaar op.
+ *                 training van vandaag, de afronding, initialen en de weekschijf. on-primary is er leesbaar op.
+ *  - mint       = derde kleur, enkel voor de binnenste boog van de weekschijf (ui/plate-rings.tsx)
  *  - danger     = fouten en verwijderen. Altijd samen met een woord of icoon.
  *  - scrim      = de donkere waas achter een open menu of dialoog
  * Varianten maak je met opacity (`text-chalk/60`), nooit met een extra kleur.
- *
- *  - move, exercise, stand = de drie activiteitsringen (zie ui/activity-rings.tsx)
  *
  * Uitzondering: de grafiek met squat, bench en deadlift samen heeft drie
  * datakleuren nodig (--color-lift-*), enkel voor grafieklijnen.
@@ -35,16 +32,18 @@
   --color-*: initial;
   /* Donker: hoe dichter een vlak bij je ligt, hoe lichter (ink → card → raised).
      Schaduwen zie je op een donkere achtergrond niet, dus toont lichtheid de diepte. */
-  --color-ink: #000000;
-  --color-card: #1c1c1e;
-  --color-card-hover: #2c2c2e;
-  --color-raised: #2c2c2e;
-  --color-chalk: #ffffff;
-  --color-tint: #ebebf5;
-  --color-primary: #0a84ff;
-  --color-on-primary: #000000;
-  --color-glow: #bf5af2;
-  --color-danger: #ff6961;
+  --color-ink: #0b0f17;
+  --color-card: #1a2230;
+  --color-card-hover: #232d3e;
+  --color-raised: #232d3e;
+  --color-chalk: #eaeef6;
+  --color-tint: #a9c4ff;
+  --color-primary: #7aa5ff;
+  --color-on-primary: #0b1020;
+  --color-glow: #b69cff;
+  --color-mint: #5fd6b4;
+  --glow-strength: 14%;
+  --color-danger: #ff8a8a;
   --color-scrim: #000000;
   /* Hoe sterk de rand van een invoerveld is: samen minstens 3:1 (WCAG 1.4.11). */
   --field-line: 48%;
@@ -56,22 +55,12 @@
 }
 
 /* `static`: Tailwind zet normaal enkel variabelen op :root die een class gebruikt.
-   Deze kleuren lezen we alleen via var(...), in Recharts en in de SVG-ringen, dus zonder `static`
-   zouden ze wegvallen en waren de lijnen onzichtbaar of zwart. */
+   Deze kleuren lezen we alleen via var(...) in Recharts, dus zonder `static`
+   zouden ze wegvallen en waren de lijnen onzichtbaar. */
 @theme static {
-  --color-lift-squat: #30d158;
-  --color-lift-bench: #64d2ff;
-  --color-lift-deadlift: #ff9f0a;
-  /* De drie activiteitsringen: begin en einde van het verloop, en een tint voor tekst. */
-  --color-move: #e00319;
-  --color-move-end: #ff358b;
-  --color-move-text: #ff375f;
-  --color-exercise: #3cdc00;
-  --color-exercise-end: #b9ff00;
-  --color-exercise-text: #92e82a;
-  --color-stand: #00bae2;
-  --color-stand-end: #00ffaa;
-  --color-stand-text: #1eeaef;
+  --color-lift-squat: #a8c93a;
+  --color-lift-bench: #4fb3f6;
+  --color-lift-deadlift: #ff8463;
 }
 
 /*
@@ -109,44 +98,42 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --color-ink: #f2f2f7;
+    --color-ink: #f5f7fa;
     --color-card: #ffffff;
-    --color-card-hover: #e5e5ea;
+    --color-card-hover: #ebeff5;
     --color-raised: #ffffff;
-    --color-chalk: #000000;
-    --color-tint: #1c1c1e;
+    --color-chalk: #14181f;
+    --color-tint: #14181f;
     --field-line: 30%;
-    --color-primary: #0040dd;
+    --color-primary: #2456d6;
     --color-on-primary: #ffffff;
-    --color-glow: #8944ab;
-    --color-danger: #d70015;
-    --color-move-text: #d30f45;
-    --color-exercise-text: #1f7a33;
-    --color-stand-text: #0071a4;
-    --color-lift-squat: #248a3d;
-    --color-lift-bench: #0071a4;
-    --color-lift-deadlift: #c93400;
+    --color-glow: #6d3ad6;
+    --color-mint: #0f766e;
+    --glow-strength: 7%;
+    --color-danger: #c62f2f;
+    --color-lift-squat: #5f7a00;
+    --color-lift-bench: #1f78c8;
+    --color-lift-deadlift: #d0502f;
   }
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --color-ink: #f2f2f7;
+  --color-ink: #f5f7fa;
   --color-card: #ffffff;
-  --color-card-hover: #e5e5ea;
+  --color-card-hover: #ebeff5;
   --color-raised: #ffffff;
-  --color-chalk: #000000;
-  --color-tint: #1c1c1e;
+  --color-chalk: #14181f;
+  --color-tint: #14181f;
   --field-line: 30%;
-  --color-primary: #0040dd;
+  --color-primary: #2456d6;
   --color-on-primary: #ffffff;
-  --color-glow: #8944ab;
-  --color-danger: #d70015;
-  --color-move-text: #d30f45;
-  --color-exercise-text: #1f7a33;
-  --color-stand-text: #0071a4;
-  --color-lift-squat: #248a3d;
-  --color-lift-bench: #0071a4;
-  --color-lift-deadlift: #c93400;
+  --color-glow: #6d3ad6;
+  --color-mint: #0f766e;
+  --glow-strength: 7%;
+  --color-danger: #c62f2f;
+  --color-lift-squat: #5f7a00;
+  --color-lift-bench: #1f78c8;
+  --color-lift-deadlift: #d0502f;
 }
 
 /*
@@ -239,6 +226,9 @@
 
   body {
     background-color: var(--color-ink);
+    /* Een zachte gloed bovenaan de pagina: diepte zonder afbeelding. */
+    background-image: radial-gradient(48rem 26rem at 50% -8rem, color-mix(in srgb, var(--color-primary) var(--glow-strength), transparent), transparent);
+    background-repeat: no-repeat;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }

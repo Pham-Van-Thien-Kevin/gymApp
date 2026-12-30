@@ -14,7 +14,7 @@ import { NAV_ITEMS } from "@/components/nav/items";
 import { FlameIcon } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, EmptyState, PageHeader, Section, Skeleton } from "@/components/ui/layout";
-import { ActivityRings, RingLegend } from "@/components/ui/activity-rings";
+import { PlateRings, RingLegend } from "@/components/ui/plate-rings";
 import { WeekStrip } from "@/components/week-strip";
 import { MemberWidgets } from "@/components/widgets/member-widgets";
 import { WorkoutList } from "@/components/workout-list";
@@ -204,7 +204,7 @@ async function WeekRings({ memberId, week, schema, today }: { memberId: string; 
   return (
     <div className="mt-4 flex items-center justify-between gap-4 border-t border-tint/10 pt-4">
       <RingLegend rings={rings} />
-      <ActivityRings rings={rings} className="size-40" />
+      <PlateRings rings={rings} className="size-40" />
     </div>
   );
 }
